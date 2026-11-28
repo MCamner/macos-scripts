@@ -38,20 +38,20 @@ hal() {
 osa_log() { cat "$run_dir/osascript.log" 2>/dev/null || true; }
 fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
 
-echo "[1/5] the menu marks running apps and names the quit keys"
-out="$(hal $'q\n' menu)"
+echo "[1/7] the menu marks running apps and names the quit keys"
+out="$(hal $'/quit\n' menu)"
 grep -q "2. Safari (running)" <<<"$out" || fail "Safari not marked: $out"
 grep -q "4. Spotify (running)" <<<"$out" || fail "Spotify not marked: $out"
 ! grep -q "Xcode (running)" <<<"$out" || fail "Xcode marked although stopped"
 grep -q "q2-q6" <<<"$out" || fail "quit keys not shown: $out"
 echo "  ok"
 
-echo "[2/5] q4 quits Spotify after y"
+echo "[2/7] q4 quits Spotify after y"
 out="$(hal $'y\n' ask q4)"
 [[ "$(osa_log)" == '-e tell application "Spotify" to quit' ]] || fail "no quit sent: $(osa_log) / $out"
 echo "  ok"
 
-echo "[3/5] 'stäng av safari' quits Safari; N cancels"
+echo "[3/7] 'stäng av safari' quits Safari; N cancels"
 hal $'y\n' ask "stäng av safari" >/dev/null
 [[ "$(osa_log)" == '-e tell application "Safari" to quit' ]] || fail "Swedish phrase ignored: $(osa_log)"
 out="$(hal $'n\n' ask "quit spotify")"
@@ -59,16 +59,35 @@ out="$(hal $'n\n' ask "quit spotify")"
 grep -q "Cancelled." <<<"$out" || fail "no cancel message: $out"
 echo "  ok"
 
-echo "[4/5] a stopped app is not asked to quit (that would launch it)"
+echo "[4/7] a stopped app is not asked to quit (that would launch it)"
 out="$(hal $'y\n' ask q5)"
 [[ -z "$(osa_log)" ]] || fail "osascript called for a stopped app: $(osa_log)"
 grep -q "Xcode is not running" <<<"$out" || fail "no not-running message: $out"
 echo "  ok"
 
-echo "[5/5] Finder is not quit; 13 restarts it"
+echo "[5/7] Finder is not quit; 13 restarts it"
 out="$(hal $'y\n' ask q1)"
 [[ -z "$(osa_log)" ]] || fail "Finder was asked to quit: $(osa_log)"
 grep -q "13" <<<"$out" || fail "no pointer to 13: $out"
+echo "  ok"
+
+# Typed at the menu prompt: a bare q used to leave the menu, and " q09" went to
+# the language model as a question.
+echo "[6/7] at the prompt: bare q asks which app; spaces and zeros are ignored"
+out="$(hal $'q\n4\ny\n/quit\n' menu)"
+[[ "$(osa_log)" == '-e tell application "Spotify" to quit' ]] || fail "bare q did not quit Spotify: $(osa_log) / $out"
+grep -q "4. Spotify" <<<"$(sed -n '/Running:/,/Quit which/p' <<<"$out")" || fail "running apps not listed: $out"
+for typed in " q4" "q 4" "q04"; do
+  hal "$typed"$'\ny\n/quit\n' menu >/dev/null
+  [[ "$(osa_log)" == '-e tell application "Spotify" to quit' ]] || fail "'$typed' did not quit Spotify: $(osa_log)"
+done
+echo "  ok"
+
+echo "[7/7] a q number with no app answers directly, not through the model"
+out="$(hal $' q09\n/quit\n' menu)"
+grep -q "q9 is not an app" <<<"$out" || fail "no direct answer for q09: $out"
+! grep -q "HAL thinking" <<<"$out" || fail "q09 was sent to the model: $out"
+[[ -z "$(osa_log)" ]] || fail "osascript called for q09: $(osa_log)"
 echo "  ok"
 
 echo "OK: HAL guide quits running apps"
