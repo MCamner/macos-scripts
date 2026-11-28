@@ -111,7 +111,6 @@ assert_grep 'surface_panel_header "Network"' "$PROJECT_ROOT/terminal/menus/mq-ne
 assert_grep 'surface_row "STATUS"' "$PROJECT_ROOT/terminal/menus/mq-net-menu.sh" "Network menu groups status actions"
 assert_grep 'surface_split_row "1\. Network overview" "2\. Connectivity test"' "$PROJECT_ROOT/terminal/menus/mq-net-menu.sh" "Network menu has overview and connectivity"
 assert_grep 'surface_split_row "7\. Network quality" "8\. Network ghost"' "$PROJECT_ROOT/terminal/menus/mq-net-menu.sh" "Network menu exposes quality and ghost tools"
-assert_grep 'surface_panel_header "Apps / Shortcuts"' "$PROJECT_ROOT/terminal/menus/mq-apps-menu.sh" "Apps menu uses surface panel"
 assert_grep 'surface_panel_header "Release"' "$PROJECT_ROOT/terminal/menus/mq-release-menu.sh" "Release menu uses surface panel"
 assert_grep 'surface_panel_header "Tools Menu"' "$PROJECT_ROOT/terminal/menus/mq-tools-menu.sh" "Tools menu uses surface panel"
 assert_grep 'surface_panel_header "Workflows"' "$PROJECT_ROOT/terminal/menus/mq-workflows-menu.sh" "Workflows menu uses surface panel"

@@ -59,7 +59,7 @@ in `bin/mqlaunch` and nowhere else, so a link straight to
 
 Sourced directly by `terminal/launchers/mqlaunch.sh`:
 
-* `mq-agent-menu.sh`, `mq-ai-menu.sh`, `mq-apps-menu.sh`, `mq-dev-menu.sh`,
+* `mq-agent-menu.sh`, `mq-ai-menu.sh`, `mq-dev-menu.sh`,
   `mq-help-center-menu.sh`, `mq-help-menu.sh`, `mq-login-menu.sh`,
   `mq-main-menu.sh`, `mq-net-menu.sh`, `mq-obsidian-menu.sh`,
   `mq-release-menu.sh`, `mq-shortcuts-menu.sh`, `mq-system-menu.sh`,
