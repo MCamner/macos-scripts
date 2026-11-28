@@ -228,13 +228,48 @@ extract_nav_target() {
   return 1
 }
 
+# Maps a menu number or app name to one of the six menu apps.
+hal_menu_app() {
+  case "$1" in
+    1|finder) echo "Finder" ;;
+    2|safari) echo "Safari" ;;
+    3|chrome|google\ chrome) echo "Google Chrome" ;;
+    4|spotify) echo "Spotify" ;;
+    5|xcode) echo "Xcode" ;;
+    6|settings|system\ settings|systeminställningar) echo "System Settings" ;;
+    *) return 1 ;;
+  esac
+}
+
+# Succeeds when the app has a running process. pgrep needs no Automation
+# permission, unlike asking System Events.
+hal_app_running() {
+  pgrep -xq "$1" 2>/dev/null
+}
+
+# Prints " (running)" for a running app, for the menu rows.
+hal_app_mark() {
+  if hal_app_running "$1"; then printf ' (running)'; fi
+}
+
 # Runs intent command through guardrails before acting.
 safe_intent_command() {
-  local query app path lower
+  local query app path lower key
   query="$1"
   lower="$(lower_text "$query")"
 
   case "$lower" in
+    q[1-6]|quit\ *|stäng\ *|avsluta\ *)
+      if [[ "$lower" == q[1-6] ]]; then
+        key="${lower#q}"
+      else
+        key="${lower#quit }"; key="${key#stäng av }"; key="${key#stäng }"; key="${key#avsluta }"
+      fi
+      if app="$(hal_menu_app "$(trim_text "$key")")"; then
+        printf 'quit|%s|osascript -e '"'"'tell application "%s" to quit'"'"'\n' "$app" "$app"
+        return 0
+      fi
+      ;;
     1|finder|*"öppna finder"*|*"open finder"*|*"starta finder"*)
       app="Finder"
       printf 'app|%s|open -a "%s"\n' "$app" "$app"
@@ -420,6 +455,19 @@ execute_safe_intent() {
   local kind label command confirm
   IFS='|' read -r kind label command <<< "$intent"
 
+  # Checked before asking: "tell application X to quit" launches X when it is
+  # not running, and macOS relaunches Finder at once.
+  if [[ "$kind" == "quit" ]]; then
+    if [[ "$label" == "Finder" ]]; then
+      printf 'HAL: Finder cannot be quit; macOS starts it again. Use 13 to restart it.\n'
+      return 0
+    fi
+    if ! hal_app_running "$label"; then
+      printf 'HAL: %s is not running.\n' "$label"
+      return 0
+    fi
+  fi
+
   printf 'HAL: I found a safe guide action.\n'
   printf 'Target:  %s\n' "$label"
   printf 'Command: %s\n' "$command"
@@ -433,6 +481,10 @@ execute_safe_intent() {
   case "$kind" in
     app)
       open -a "$label"
+      ;;
+    quit)
+      # Same as Cmd-Q: an app with unsaved work still asks.
+      osascript -e "tell application \"$label\" to quit"
       ;;
     path)
       open "$label"
@@ -480,9 +532,10 @@ print_hal_menu() {
   hal_row "Terminal Guide and Safe macOS Actions" "$width"
   hal_row "" "$width"
   hal_row "APPS" "$width"
-  hal_split_row " 1. Finder" " 2. Safari" "$width"
-  hal_split_row " 3. Google Chrome" " 4. Spotify" "$width"
-  hal_split_row " 5. Xcode" " 6. System Settings" "$width"
+  hal_split_row " 1. Finder" " 2. Safari$(hal_app_mark Safari)" "$width"
+  hal_split_row " 3. Google Chrome$(hal_app_mark "Google Chrome")" " 4. Spotify$(hal_app_mark Spotify)" "$width"
+  hal_split_row " 5. Xcode$(hal_app_mark Xcode)" " 6. System Settings$(hal_app_mark "System Settings")" "$width"
+  hal_row "    Quit a running app: q2-q6, or 'quit spotify'" "$width"
   hal_row "" "$width"
   hal_row "FOLDERS" "$width"
   hal_split_row " 7. Downloads" " 8. Home" "$width"
