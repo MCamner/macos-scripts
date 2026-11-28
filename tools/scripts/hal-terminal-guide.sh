@@ -259,14 +259,21 @@ safe_intent_command() {
   lower="$(lower_text "$query")"
 
   case "$lower" in
-    q[1-6]|quit\ *|stäng\ *|avsluta\ *)
-      if [[ "$lower" == q[1-6] ]]; then
-        key="${lower#q}"
+    q[0-9]*|q\ [0-9]*|quit\ *|stäng\ *|avsluta\ *)
+      if [[ "$lower" == q[0-9\ ]* ]]; then
+        # "q4", "q 4" and "q04" are the same choice.
+        key="${lower#q}"; key="${key// /}"
+        [[ "$key" =~ ^[0-9]+$ ]] || return 1
+        key="$((10#$key))"
       else
         key="${lower#quit }"; key="${key#stäng av }"; key="${key#stäng }"; key="${key#avsluta }"
       fi
       if app="$(hal_menu_app "$(trim_text "$key")")"; then
         printf 'quit|%s|osascript -e '"'"'tell application "%s" to quit'"'"'\n' "$app" "$app"
+        return 0
+      fi
+      if [[ "$lower" == q[0-9\ ]* ]]; then
+        printf 'quit_unknown|q%s|\n' "$key"
         return 0
       fi
       ;;
@@ -455,6 +462,11 @@ execute_safe_intent() {
   local kind label command confirm
   IFS='|' read -r kind label command <<< "$intent"
 
+  if [[ "$kind" == "quit_unknown" ]]; then
+    printf 'HAL: %s is not an app. Quit with q2-q6: 2 Safari, 3 Chrome, 4 Spotify, 5 Xcode, 6 System Settings.\n' "$label"
+    return 0
+  fi
+
   # Checked before asking: "tell application X to quit" launches X when it is
   # not running, and macOS relaunches Finder at once.
   if [[ "$kind" == "quit" ]]; then
@@ -523,6 +535,25 @@ execute_safe_intent() {
   esac
 }
 
+# Lists the running menu apps and quits the one picked, after the usual y/N.
+quit_app_chooser() {
+  local n name running="" pick
+  for n in 2 3 4 5 6; do
+    name="$(hal_menu_app "$n")"
+    if hal_app_running "$name"; then running+="  $n. $name"$'\n'; fi
+  done
+  if [[ -z "$running" ]]; then
+    printf 'HAL: none of the apps 2-6 is running.\n'
+    return 0
+  fi
+  printf 'Running:\n%s' "$running"
+  printf 'Quit which (number, Enter to cancel)? '
+  read -r pick || return 0
+  pick="$(trim_text "$pick")"
+  [[ -n "$pick" ]] || return 0
+  handle_query "ask" "q$pick"
+}
+
 # Prints hal menu.
 print_hal_menu() {
   local width
@@ -535,7 +566,7 @@ print_hal_menu() {
   hal_split_row " 1. Finder" " 2. Safari$(hal_app_mark Safari)" "$width"
   hal_split_row " 3. Google Chrome$(hal_app_mark "Google Chrome")" " 4. Spotify$(hal_app_mark Spotify)" "$width"
   hal_split_row " 5. Xcode$(hal_app_mark Xcode)" " 6. System Settings$(hal_app_mark "System Settings")" "$width"
-  hal_row "    Quit a running app: q2-q6, or 'quit spotify'" "$width"
+  hal_row "    Quit a running app: q, q2-q6, or 'quit spotify'" "$width"
   hal_row "" "$width"
   hal_row "FOLDERS" "$width"
   hal_split_row " 7. Downloads" " 8. Home" "$width"
@@ -744,10 +775,12 @@ prompt_loop() {
   while true; do
     print_hal_menu
     read_hal_prompt || return
+    query="$(trim_text "$query")"
 
     case "$query" in
       "" ) continue ;;
-      /quit|quit|exit|q) break ;;
+      /quit|quit|exit) break ;;
+      q|Q) quit_app_chooser ;;
       /guide) open_guide ;;
       *)
         handle_query "ask" "$query"
