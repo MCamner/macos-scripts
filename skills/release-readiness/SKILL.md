@@ -90,6 +90,22 @@ Smoke tests:
 * assume CI is green without checking
 * bump `VERSION` without syncing `.mq/repo-contract.json`
 
+## Gotchas
+
+* `protect-main` requires linear history, signed commits and strict status
+  checks. Update a stale PR branch with `git rebase origin/main` and
+  `git push --force-with-lease`, never `git merge main` or GitHub's "Update
+  branch" merge button: the merge commit is non-linear and unsigned, so the PR
+  shows all checks green but `mergeStateStatus: BLOCKED`, which looks like a CI
+  problem and is not one. Local signing is configured, so a rebase re-signs.
+* If a PR is green but BLOCKED, check
+  `gh api repos/MCamner/macos-scripts/rulesets`, the head commit's parent count
+  and `commit.verification.verified` before reading CI logs.
+* Strict checks mean every merge to main puts other open PRs in BEHIND. Merge
+  one at a time and expect to rebase the next.
+* Tag the squash-merge commit after merging, not the branch head before it.
+  `v2.2.0` sits on an orphaned pre-merge commit for this reason.
+
 ## Report format
 
 Return: status (ready/blocked/uncertain), blockers, checks run, checks skipped and why, next concrete action.
