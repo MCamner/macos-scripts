@@ -7,6 +7,11 @@ description: Improve terminal GUI menus, CLI, TUI, ASCII, ANSI, and command-surf
 
 Use this skill to review and improve terminal-based interfaces.
 
+Read `DESIGN.md` at the repo root first. It holds the colour roles, box drawing,
+panel and prompt components, and the do's and don'ts that every MQ terminal
+surface follows. If a change alters one of them, update `DESIGN.md` in the same
+change.
+
 The goal is to make CLI/TUI tools feel clear, intentional, fast, and product-level while keeping them practical and maintainable.
 
 ## When to use
