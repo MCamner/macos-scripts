@@ -8,6 +8,11 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+* `DESIGN.md`: the terminal design system for agents — colour roles and
+  themes, box drawing, `surface_*` panels, the prompt block, messages and
+  spinner, health tint, layout, do's and don'ts, and ready prompts. Taken from
+  `ui/terminal-ui/mq-ui.sh` and `terminal/themes/mq-theme-manager.sh`;
+  `terminal-ui-polisher` reads it first.
 * `mqlaunch comfyui fg` runs ComfyUI in the current terminal with its output
   there, like starting it by hand; Ctrl-C stops it. Same flags as `start`
   (one shared argument list). Refuses when ComfyUI already runs and points to
