@@ -1,4 +1,19 @@
-# Agent Instructions For macos-scripts
+<!--
+mq-template-lineage: superset-v1
+Generated from mqobsidian agent-entrypoint templates for macos-scripts.
+Do not hand-edit this file directly; edit the mqobsidian templates and regenerate.
+
+Ownership model:
+- mqobsidian owns the contract, templates, schemas, and generators.
+- this repo owns this committed agent surface once published.
+
+Paths use the portable ${MQ_OBSIDIAN_DIR:-$HOME/mqobsidian} shell fallback.
+Regenerate with:
+  MQ_OBSIDIAN_DIR=<path-to-mqobsidian> \
+    python3 "$MQ_OBSIDIAN_DIR"/scripts/generate-agents-md.py --repo macos-scripts --out AGENTS.md
+-->
+
+# AGENTS.md
 
 This repo is part of the MQ stack.
 
@@ -7,52 +22,97 @@ repo-specific build, test, safety, or release instructions.
 
 ## mqobsidian Location
 
-Default local vault path:
+Default local vault path: `$HOME/mqobsidian`. If `MQ_OBSIDIAN_DIR` is set,
+prefer that value.
 
-`$MQ_OBSIDIAN_DIR`
-
-If `MQ_OBSIDIAN_DIR` is set, prefer that value.
-
-## Read Order
+## Read First
 
 For work related to `macos-scripts`:
 
-0. Read `.mq/context/task-pack.md` if it exists and matches the task.
-1. Read `$MQ_OBSIDIAN_DIR/memory/learn/agent/macos-scripts.md` if it exists.
-2. Read `$MQ_OBSIDIAN_DIR/systems/macos-scripts/hot.md` if it exists.
-3. Read `$MQ_OBSIDIAN_DIR/systems/macos-scripts/index.md` if it exists.
-4. Read `$MQ_OBSIDIAN_DIR/memory/learn/repos/macos-scripts.md` if it exists.
-5. Read individual pattern notes only if the compressed notes are insufficient.
+1. Read `.mq/context/task-pack.md` if it exists and matches the task.
+2. Read `.mq/context/repo-card.md` if it exists.
+3. Read `.mq/context/integration-map.md` if it exists.
+4. Read `${MQ_OBSIDIAN_DIR:-$HOME/mqobsidian}/memory/learn/agent/macos-scripts.md` if it exists.
+5. Read `${MQ_OBSIDIAN_DIR:-$HOME/mqobsidian}/systems/macos-scripts/hot.md` if it exists.
+6. Read `${MQ_OBSIDIAN_DIR:-$HOME/mqobsidian}/systems/macos-scripts/index.md` if it exists.
+7. Read `${MQ_OBSIDIAN_DIR:-$HOME/mqobsidian}/memory/learn/repos/macos-scripts.md` if it exists.
+8. Read individual pattern notes only if the compressed notes are insufficient.
 
 Stop reading as soon as the task is grounded.
 
 ## Low-Token Rules
 
-* Prefer task packs and agent views over full notes.
-* Prefer hot/index over pattern notes.
-* Do not scan the whole vault by default.
-* Do not open multiple pattern notes unless clearly needed.
-* Summarize instead of replaying long note bodies.
+- Prefer task packs and agent views over full notes.
+- Prefer hot/index over pattern notes.
+- Do not scan the whole vault or several pattern notes by default.
+- Summarize instead of replaying note bodies.
 
-## Source-Of-Truth Rule
+## Rules
 
-`mqobsidian` is durable memory, not live runtime truth.
+- Do not duplicate logic owned by another MQ repo.
+- Prefer JSON contracts over free-text coupling.
+- Keep repo boundaries explicit; use `mqobsidian` as memory, not runtime truth.
+- Verify current code, tests, contracts, and CLI behavior in this repo.
 
-If the task depends on current code behavior, tests, contracts, CLI behavior,
-or runtime state, verify in this repo before making claims.
+## Durable Memory
+
+MQ-stack memory lives in `mqobsidian`; use context packs before large docs.
+
+`mqobsidian` is durable memory, not live runtime truth. If the task depends on
+current code behavior, tests, contracts, CLI behavior, or runtime state, verify
+in this repo before making claims.
+
+## Observation Emission
+
+After evidence-backed work reveals a reusable pattern or finding, emit one observation:
+
+```bash
+uv --directory ${MQ_OBSIDIAN_DIR:-$HOME/mqobsidian}/memory run python commands/emit_observation.py \
+  --producer codex --repository macos-scripts --workflow task-work --category pattern --confidence 0.70 \
+  --title "Short reusable lesson" --observation "What was learned and when to reuse it" \
+  --evidence-source codex --evidence-reference "commit, test run, review, or session reference" \
+  --evidence-excerpt "Concrete evidence summary" --tag macos-scripts
+```
+
+Use `--producer claude` from Claude Code. Prefer `--dry-run` when uncertain.
+Do not emit secrets, private paths, raw logs, chain-of-thought, or unevidenced opinions.
+
+## Source Intelligence
+
+If `.codegraph/` exists, use CodeGraph MCP before broad scans:
+`codegraph_explore` first; use node/callers/callees/impact as the task requires.
+Treat returned source as read; use targeted reads only for missing, stale, or
+unsupported detail. Use `mqobsidian` for durable memory and repo boundaries.
+
+## MQ Model Routing
+
+Before a non-trivial change, call `mq_route_inspect`; for cross-repo work also
+call `mq_context_pack`. Treat `mq_route_shadow` only as advisory evidence.
+Codex or Claude stays authoritative for medium/high-risk work. Verify against
+repo code/tests and escalate when the router reports an escalation condition.
 
 ## Writing Rules
 
 When creating notes, summaries, or exports:
 
-* separate facts, interpretation, and recommendation
-* keep outputs compact
-* preserve timestamps and provenance when relevant
-* prefer links over duplicated prose
-* avoid raw dumps
+- separate facts, interpretation, and recommendation
+- keep outputs compact; preserve timestamps and provenance when relevant
+- prefer links over duplicated prose
+- avoid raw dumps
 
 Do not store or copy secrets, tokens, internal hostnames, raw enterprise logs,
 or machine-specific private paths.
+
+## MQ Skills
+
+Use `.agents/skills/` (Codex) and `.claude/skills/` (Claude); route by frontmatter
+`description`. Common: `mq-writing-plans`, `mq-worktree-safe`, `mq-secrets-public-safe`.
+
+## Codex Governor
+
+Default to Swedish, concise, direct, no hype. Be honest about uncertainty.
+Make surgical changes; state assumptions, define success, and verify before done.
+Do not invent facts, sources, APIs, or numbers. Ask only before destructive ops.
 
 ## Fallback Rule
 
@@ -61,40 +121,47 @@ in the repo. Do not invent continuity.
 
 ---
 
-## AGENTS.md — Governor (mansys/mcamner)
+## Local Extension
 
-<!-- Läggs i repo-roten eller ~/.codex/AGENTS.md. Codex läser den per session, som CLAUDE.md. -->
+Repo-local additions for `macos-scripts`, layered on the canonical MQ contract above.
+They add; they do not replace. Source: `.mq/agents-local-extension.md`.
+Regenerate with:
 
-## Kommunikation
+```bash
+python3 "$MQ_OBSIDIAN_DIR"/scripts/generate-agents-md.py --repo macos-scripts \
+  --extension .mq/agents-local-extension.md --out AGENTS.md
+```
 
-* Svara på svenska om inget annat sägs. Kort och direkt. Ingen hype, inga superlativ.
-* Ärlig bedömning före artighet. Säg "det här är en dålig idé" när det är det, med skäl.
-* Osäkerhet: säg "kan inte bekräfta" istället för att gissa. Hitta aldrig på källor, siffror eller API:er.
+### MQ Stack Architecture
 
-## Kod
+Whole-stack architecture and the memory loop (this repo owns local shell
+launchers / terminal UX) are documented in mqobsidian:
 
-* Kirurgiska ändringar. Rör inte kod utanför uppgiften. Ingen "passade på att refaktorera".
-* Inga onödiga abstraktioner. Enklaste lösning som håller.
-* Redovisa antaganden explicit innan implementation. Definiera verifierbart framgångskriterium.
-* Verifiera innan du deklarerar klart: kör testet, läs outputen, visa beviset.
-* TDD vid features och bugfixar där det är rimligt: test först.
-* Läs faktiska filer i repot istället för att gissa struktur.
+`https://github.com/MCamner/mqobsidian/blob/main/docs/architecture/mq-stack.md`
 
-## Arbetssätt
+### Continuous Learning
 
-* Kör vidare på självklara nästa steg utan att fråga. Fråga endast vid destruktiva operationer (delete, force-push, prod).
-* Vid felsökning: reproducera → isolera → diagnostisera → fixa. Inte "prova det här och se".
-* En fråga i taget om förtydligande behövs, och bara om svaret inte redan finns i kontexten.
+Durable learning is owned by `mqobsidian`. This repo emits observations; it keeps
+no separate learning store.
 
-## Miljö
+For corrections, successful patterns, anti-patterns, command scores, and repeated
+observations, follow the skill:
 
-* macOS: MQ-stacken. mq-mcp är MCP-servern (hal_repo_report, read_repo_file, run_mqlaunch_doctor, record_learning). Bridget är agenten (bridge.py, bridget_context.py). Repon: mq-mcp, mq-agent, mq-hal, macos-scripts, mqobsidian.
-* Windows (Region Stockholm): PowerShell-svit med mongo-prefix (mongostart, mongoApps, mongoSys, mongoKommand, loggMongo). GPO-begränsad miljö — räkna med workarounds.
-* Fedora-testmaskin (Dell Latitude 5290): Fish/bash.
-* IT-domän: IGEL OS 12, UMS, Citrix CVAD, Intune/Entra ID. Svensk offentlig sektor/vård — säkerhet och spårbarhet väger tungt.
+`$MQ_OBSIDIAN_DIR/skills-src/mq-continuous-learning/SKILL.md`
 
-## Konventioner
+Do not store durable learning in this repo unless explicitly required.
 
-* Namnprefix: mq- (macOS), mongo- (Windows).
-* Estetik: JetBrains Mono, amber/dark terminal, HAL 9000/Amiga-tema.
-* Dokumentation ofta bilingualt SV/EN.
+### Tests And Gates
+
+Run from the repo root. The Python tests need the packages in
+`requirements-dev.txt`:
+
+```bash
+python3 -m pytest tests/contracts tests/test_mq_dashboard.py mqlaunch/b2_tui/tests -q
+./scripts/check-shell-syntax.sh
+./scripts/check-skills.sh
+./scripts/check-runtime-authority.sh
+./release-check.sh          # full release gate, about 80 seconds
+```
+
+`tests/*-smoke.sh` cover individual commands and menus.
