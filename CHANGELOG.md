@@ -6,6 +6,18 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [2.8.1] - 2026-12-04
+
+### Fixed
+
+* The wiki Command-Reference describes `brew-check`, `cleanup`, `env-snap`,
+  `focus`, `overseer` and `port-scan` by their banner subtitles again
+  ("MACOS CLEANUP TOOL", "LOCAL PORT LISTENER SCAN" and so on). v2.8.0
+  published their box titles ("Cleanup", "Port scan"): the generator's
+  `header` rule also matched the new `surface_panel_header` calls. Each script
+  now declares `APP_NAME`, which its banner prints and the generator publishes
+  first (#331).
+
 ## [2.8.0] - 2026-12-04
 
 ### Added
