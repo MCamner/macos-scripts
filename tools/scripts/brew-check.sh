@@ -8,6 +8,10 @@ BASE_DIR="${MACOS_SCRIPTS_HOME:-$HOME/macos-scripts}"
 source "$BASE_DIR/ui/terminal-ui/mq-ui.sh"
 source "$BASE_DIR/tools/cli/mq-ui.sh"
 
+# The banner subtitle, and the description generate-wiki-command-ref.sh
+# publishes for this script (its APP_NAME rule runs before the header rules).
+APP_NAME="HOMEBREW HEALTH CHECK"
+
 # Prints header with ASCII art.
 print_header() {
   clear 2>/dev/null || true
@@ -20,7 +24,7 @@ print_header() {
   ██████╔╝██║  ██║███████╗╚███╔███╔╝
   ╚═════╝ ╚═╝  ╚═╝╚══════╝ ╚══╝╚══╝
 BANNER
-  printf '       -- HOMEBREW HEALTH CHECK --%b\n\n' "$C_RESET"
+  printf '       -- %s --%b\n\n' "$APP_NAME" "$C_RESET"
 }
 
 # Checks brew is installed.

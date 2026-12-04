@@ -21,6 +21,10 @@ fi
 LOG_DIR="${HOME}/.local/share/mq-focus"
 LOG_FILE="${LOG_DIR}/sessions.log"
 
+# The banner subtitle, and the description generate-wiki-command-ref.sh
+# publishes for this script (its APP_NAME rule runs before the header rules).
+APP_NAME="POMODORO FOCUS TIMER"
+
 # Prints header.
 print_header() {
   clear 2>/dev/null || true
@@ -33,7 +37,7 @@ print_header() {
   ██║     ╚██████╔╝╚██████╗╚██████╔╝███████║
   ╚═╝      ╚═════╝  ╚═════╝ ╚═════╝ ╚══════╝
 BANNER
-  printf '       -- POMODORO FOCUS TIMER --%b\n\n' "$NC"
+  printf '       -- %s --%b\n\n' "$APP_NAME" "$NC"
 }
 
 # Sends macOS notification.

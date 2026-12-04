@@ -18,6 +18,10 @@ if [[ ! -t 1 ]]; then
   CYAN='' GREEN='' YELLOW='' RED='' BOLD='' NC=''
 fi
 
+# The banner subtitle, and the description generate-wiki-command-ref.sh
+# publishes for this script (its APP_NAME rule runs before the header rules).
+APP_NAME="MACOS CLEANUP TOOL"
+
 # Prints header.
 print_header() {
   clear 2>/dev/null || true
@@ -30,7 +34,7 @@ print_header() {
   ╚██████╗███████╗███████╗██║  ██║██║ ╚████║╚██████╔╝██║
    ╚═════╝╚══════╝╚══════╝╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝ ╚═╝
 BANNER
-  printf '       -- MACOS CLEANUP TOOL --%b\n\n' "$NC"
+  printf '       -- %s --%b\n\n' "$APP_NAME" "$NC"
 }
 
 # Returns human-readable size of a path.
