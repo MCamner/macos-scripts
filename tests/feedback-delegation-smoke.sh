@@ -40,7 +40,7 @@ dispatch_cli_command feedback run --task "review repo" --repo .
 rc=$?
 set -e
 [[ "$rc" -eq 37 ]]
-head -n 2 "$CAPTURE" | grep -qx $'feedback\nrun'
+grep -qx $'feedback\nrun' < <(head -n 2 "$CAPTURE")
 
 echo "[3/5] delegate exit status is preserved"
 run_agent_command() { return 2; }

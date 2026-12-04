@@ -20,7 +20,7 @@ fail() {
   exit 1
 }
 
-bash "$INSTALLER" --help | grep -q '^Usage:' || fail "help is missing usage"
+grep -q '^Usage:' < <(bash "$INSTALLER" --help) || fail "help is missing usage"
 
 status=0
 bash "$INSTALLER" --unknown >/dev/null 2>&1 || status=$?

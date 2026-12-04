@@ -314,7 +314,7 @@ require_release_branch_absent() {
     exit 1
   fi
 
-  if git ls-remote --heads origin | grep -q "refs/heads/${RELEASE_BRANCH}$"; then
+  if grep -q "refs/heads/${RELEASE_BRANCH}$" < <(git ls-remote --heads origin); then
     error "Branch ${RELEASE_BRANCH} already exists on origin."
     exit 1
   fi
@@ -583,7 +583,7 @@ if git rev-parse "v${VERSION}" >/dev/null 2>&1; then
   exit 1
 fi
 
-if git ls-remote --tags origin | grep -q "refs/tags/v${VERSION}$"; then
+if grep -q "refs/tags/v${VERSION}$" < <(git ls-remote --tags origin); then
   error "Tag v${VERSION} already exists on origin."
   exit 1
 fi

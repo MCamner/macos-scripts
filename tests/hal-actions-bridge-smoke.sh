@@ -23,7 +23,7 @@ expected="$(printf '%s\n' actions --last 5 --json)"
 [[ "$out" == "$expected" ]] || fail "bridge passed: $(tr '\n' ' ' <<<"$out")"
 
 MQ_HAL_BIN="$WORK/mq-hal" BASE_DIR="$ROOT" \
-  bash "$ROOT/terminal/bridges/hal-bridge.sh" --help | grep -q "mqlaunch hal actions" \
+  grep -q "mqlaunch hal actions" < <(bash "$ROOT/terminal/bridges/hal-bridge.sh" --help) \
   || fail "usage does not list mqlaunch hal actions"
 
 grep -q "mqlaunch hal actions" "$ROOT/docs/hal-command-surface.md" \

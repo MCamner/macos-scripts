@@ -57,19 +57,19 @@ echo "[2/5] the message is written for an operator, not by the shell"
 # says `mq-agent-menu.sh: line 36: cd: ...`. Both name the script. Neither is a
 # message. So the shape is what is checked: a deliberate error line, and no
 # shell diagnostic anywhere in the output.
-printf '%s\n' "$out" | grep -qE '(^|[^a-z])(cd|line [0-9]+):' && {
+grep -qE '(^|[^a-z])(cd|line [0-9]+):' <<<"$out" && {
   echo "  still leaking the shell's own error:" >&2
   printf '%s\n' "$out" | head -3 >&2
   exit 1
 }
-printf '%s\n' "$out" | grep -qiE '^(ERROR|mqlaunch:).*mq-agent' || {
+grep -qiE '^(ERROR|mqlaunch:).*mq-agent' <<<"$out" || {
   echo "  no deliberate error line naming mq-agent" >&2
   printf '%s\n' "$out" | head -3 >&2
   exit 1
 }
 
 echo "[3/5] it names the path it looked at"
-printf '%s\n' "$out" | grep -q '/nonexistent-delegate-for-this-test' || {
+grep -q '/nonexistent-delegate-for-this-test' <<<"$out" || {
   echo "  the message does not say where it looked" >&2
   exit 1
 }
@@ -77,7 +77,7 @@ printf '%s\n' "$out" | grep -q '/nonexistent-delegate-for-this-test' || {
 echo "[4/5] it says what to do next"
 # A message that only states the problem leaves the operator where it found
 # them. mq_hal_missing prints two runnable lines; this asks for at least one.
-printf '%s\n' "$out" | grep -qE 'https?://|git clone|ls -l|install' || {
+grep -qE 'https?://|git clone|ls -l|install' <<<"$out" || {
   echo "  the message offers no next step" >&2
   printf '%s\n' "$out" | head -6 >&2
   exit 1

@@ -79,7 +79,7 @@ total=$(( count + letters ))
 echo "[6/6] merge keeps its p binding as well as its number"
 # `p|P` predates this change. Rebinding a Class C mutating action would break
 # muscle memory for no gain, so it stays reachable both ways.
-sed -n '/^git_menu_loop()/,/^}/p' "$MENU" | grep -q 'p|P)' || {
+grep -q 'p|P)' < <(sed -n '/^git_menu_loop()/,/^}/p' "$MENU") || {
   echo "  p is no longer bound to merge_pull_request" >&2
   exit 1
 }

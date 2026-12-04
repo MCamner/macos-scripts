@@ -121,7 +121,7 @@ if command -v zsh >/dev/null 2>&1; then
   # Prints whether a zsh snippet aborts the function it runs in.
   probe() { # SNIPPET -> prints "abort" or "ok"
     printf '#!/usr/bin/env zsh\nf() {\n  %s\n  print REACHED\n}\nf\n' "$1" > "$TMP/probe.zsh"
-    if zsh "$TMP/probe.zsh" 2>&1 | grep -q REACHED; then printf 'ok'; else printf 'abort'; fi
+    if grep -q REACHED < <(zsh "$TMP/probe.zsh" 2>&1); then printf 'ok'; else printf 'abort'; fi
   }
   [[ "$(probe 'local status')"   == "ok" ]]    || fail "'local status' aborted — the matrix is wrong"
   [[ "$(probe 'some_status=0')"  == "ok" ]]    || fail "'some_status=0' aborted — the matrix is wrong"

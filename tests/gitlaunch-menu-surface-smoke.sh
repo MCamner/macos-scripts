@@ -45,11 +45,11 @@ arms="$(sed -n '/^  case \$choice in/,/^  esac/p' "$MENU" |
 echo "[5/5] m and p still reach merge, and the prompt still says so"
 # Both predate the numbers. An operator who has typed `m` for a year should not
 # discover it stopped working because the row grew a digit.
-sed -n '/^  case \$choice in/,/^  esac/p' "$MENU" | grep -qE '^[[:space:]]+[0-9]+\|m\|M\)' || {
+grep -qE '^[[:space:]]+[0-9]+\|m\|M\)' < <(sed -n '/^  case \$choice in/,/^  esac/p' "$MENU") || {
   echo "  m is no longer bound to safe merge" >&2
   exit 1
 }
-sed -n '/^  case \$choice in/,/^  esac/p' "$MENU" | grep -qE '^[[:space:]]+[0-9]+\|p\|P\)' || {
+grep -qE '^[[:space:]]+[0-9]+\|p\|P\)' < <(sed -n '/^  case \$choice in/,/^  esac/p' "$MENU") || {
   echo "  p is no longer bound to PR merge" >&2
   exit 1
 }
@@ -76,15 +76,15 @@ if [[ "$status" -eq 0 ]]; then
   printf '  a bad repo argument exited 0\n%s\n' "$out" >&2
   exit 1
 fi
-printf '%s' "$out" | grep -q 'not found' || {
+grep -q 'not found' <<<"$out" || {
   printf '  a bad repo argument did not say what was wrong:\n%s\n' "$out" >&2
   exit 1
 }
-printf '%s' "$out" | grep -qi 'repo path' || {
+grep -qi 'repo path' <<<"$out" || {
   printf '  the message does not say the argument is a repo path:\n%s\n' "$out" >&2
   exit 1
 }
-printf '%s' "$out" | grep -q '1\. Go to default repo' && {
+grep -q '1\. Go to default repo' <<<"$out" && {
   echo "  it opened the menu anyway after rejecting the argument" >&2
   exit 1
 }

@@ -23,7 +23,7 @@ if ! out="$("$GATE" 2>&1)"; then
   exit 1
 fi
 
-printf '%s\n' "$out" | grep -q '\[PASS\] Runtime authority freeze' || {
+grep -q '\[PASS\] Runtime authority freeze' <<<"$out" || {
   printf '[FAIL] unexpected output from freeze check:\n%s\n' "$out" >&2
   exit 1
 }

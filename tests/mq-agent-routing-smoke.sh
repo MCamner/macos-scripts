@@ -223,7 +223,7 @@ if [[ -e "$ROOT/tools/scripts/srm.sh" ]]; then
 fi
 # Code, not comments: the arm that retired this path explains what it retired,
 # and a plain grep would match that explanation and fail on its own changelog.
-if sed 's/#.*//' "$AGENT_MENU" "$COMMAND_MODE" | grep -q "api\.openai\.com"; then
+if grep -q "api\.openai\.com" < <(sed 's/#.*//' "$AGENT_MENU" "$COMMAND_MODE"); then
   echo "FAIL: an OpenAI endpoint is reachable from the srm route again" >&2
   exit 1
 fi

@@ -43,7 +43,7 @@ PY
 )"
 while read -r target; do
   [[ -z "$target" ]] && continue
-  printf '%s\n' "$menu_code" | grep -qE "(^|[^A-Za-z0-9_])${target//./\\.}([^A-Za-z0-9_]|$)" \
+  grep -qE "(^|[^A-Za-z0-9_])${target//./\\.}([^A-Za-z0-9_]|$)" <<<"$menu_code" \
     || missing+=" $target"
 done <<'TARGETS'
 show_release_status
@@ -169,7 +169,7 @@ routes="$(timeout 60 bash -c '
   done
 ' </dev/null || true)"
 for expected in Changelog Setup; do
-  printf '%s\n' "$routes" | grep -q "┌─ $expected" || {
+  grep -q "┌─ $expected" <<<"$routes" || {
     echo "FAIL: no row opened the $expected submenu" >&2
     printf 'saw:\n%s\n' "$routes" >&2
     exit 1

@@ -26,8 +26,8 @@ echo "[1/4] no menu runs an unrecognised choice through a shell"
 # it, which is why step 2 drives the menu for real rather than trusting this.
 offenders=""
 for menu in "$ROOT"/terminal/menus/*.sh; do
-  if sed 's/^[[:space:]]*#.*//' "$menu" \
-    | grep -qE '(-lc?|eval)[[:space:]]+"\$\{?choice\}?"'; then
+  if grep -qE '(-lc?|eval)[[:space:]]+"\$\{?choice\}?"' \
+    < <(sed 's/^[[:space:]]*#.*//' "$menu"); then
     offenders+=" ${menu##*/}"
   fi
 done

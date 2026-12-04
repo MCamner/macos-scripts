@@ -67,9 +67,9 @@ export COMFYUI_DIR="$TMP/comfy"
 echo "[4/9] start returns once the server answers, and does not block"
 "$SCRIPT" start >/dev/null
 curl -fsS "http://127.0.0.1:$PORT/" >/dev/null
-"$SCRIPT" status | grep -q 'running' || { echo "  status does not report running" >&2; exit 1; }
+grep -q 'running' < <("$SCRIPT" status) || { echo "  status does not report running" >&2; exit 1; }
 # A second start reuses the running server.
-"$SCRIPT" start | grep -q 'already running' || { echo "  second start did not reuse" >&2; exit 1; }
+grep -q 'already running' < <("$SCRIPT" start) || { echo "  second start did not reuse" >&2; exit 1; }
 
 echo "[5/9] stop frees the port"
 "$SCRIPT" stop >/dev/null
@@ -77,8 +77,8 @@ if lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
   echo "  port $PORT still listening after stop" >&2
   exit 1
 fi
-"$SCRIPT" status | grep -q 'not running' || { echo "  status after stop is wrong" >&2; exit 1; }
-"$SCRIPT" stop | grep -q 'not running' || { echo "  stop when stopped is not a no-op" >&2; exit 1; }
+grep -q 'not running' < <("$SCRIPT" status) || { echo "  status after stop is wrong" >&2; exit 1; }
+grep -q 'not running' < <("$SCRIPT" stop) || { echo "  stop when stopped is not a no-op" >&2; exit 1; }
 
 echo "[6/9] stop refuses a listener that is not ComfyUI"
 (cd "$TMP" && exec python3 -m http.server "$PORT" --bind 127.0.0.1 >/dev/null 2>&1) &

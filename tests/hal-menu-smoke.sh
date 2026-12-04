@@ -153,12 +153,12 @@ for hal_shell in /bin/bash /bin/zsh; do
       . '$MENU' >/dev/null 2>&1
       printf 'b\n' | $hal_fn
     " 2>&1 || true)"
-    if printf '%s' "$hal_out" | grep -qiE 'bad substitution|parse error|not found'; then
+    if grep -qiE 'bad substitution|parse error|not found' <<<"$hal_out"; then
       echo "FAIL: $hal_fn breaks under $hal_shell:" >&2
       printf '%s\n' "$hal_out" | grep -iE 'bad substitution|parse error|not found' | head -2 >&2
       exit 1
     fi
-    if ! printf '%s' "$hal_out" | grep -q "$hal_heading"; then
+    if ! grep -q "$hal_heading" <<<"$hal_out"; then
       echo "FAIL: $hal_fn drew no $hal_heading heading under $hal_shell" >&2
       exit 1
     fi

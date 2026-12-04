@@ -201,14 +201,14 @@ cp "$PLANT_BACKUP" "$PLANT_MENU"
 # A duplication: a command another menu already offers.
 printf '\n# planted by %s\nplanted_duplicate() { "$BASE_DIR/bin/mqlaunch" doctor; }\n' \
   "$(basename "$0")" >>"$PLANT_MENU"
-if ! "$TOOL" | grep -q "exposed in several menus"; then
+if ! grep -q "exposed in several menus" < <("$TOOL"); then
   echo "FAIL: a planted cross-menu duplication was not reported" >&2
   exit 1
 fi
 cp "$PLANT_BACKUP" "$PLANT_MENU"
 
 # And with both taken out, the repo reports neither.
-if "$TOOL" | grep -q "exposed in several menus"; then
+if grep -q "exposed in several menus" < <("$TOOL"); then
   echo "FAIL: a command is offered by more than one menu" >&2
   "$TOOL" | sed -n '/exposed in several menus/,$p' >&2
   exit 1
