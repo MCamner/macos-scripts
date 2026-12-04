@@ -2,6 +2,10 @@
 set -euo pipefail
 
 BASE_DIR="${MACOS_SCRIPTS_HOME:-$HOME/macos-scripts}"
+# The box (surface_*) and the separator prompt (read_menu_choice) come from the
+# shared terminal UI, so this menu matches the mqlaunch submenus. tools/cli is
+# sourced second: its colours drive the check output below and stay as they were.
+source "$BASE_DIR/ui/terminal-ui/mq-ui.sh"
 source "$BASE_DIR/tools/cli/mq-ui.sh"
 
 # Prints header with ASCII art.
@@ -137,16 +141,23 @@ run_cleanup() {
   printf '\n'
 }
 
-# Prints interactive menu.
+# Prints the interactive menu as a surface box.
 print_menu() {
-  header "BREW CHECK MENU"
-  printf '  1. Show outdated formulae + casks\n'
-  printf '  2. Disk usage\n'
-  printf '  3. Run brew doctor\n'
-  printf '  4. Upgrade all\n'
-  printf '  5. Cleanup old versions\n'
-  printf '  6. Full check (1+2+3)\n'
-  printf '  q. Quit\n\n'
+  local info="$1"
+  local width panel_color
+  width="$(surface_terminal_width)"
+  panel_color="$(surface_panel_color)"
+
+  surface_panel_header "Brew check" "Maintenance" "$width" "$panel_color"
+  surface_row "$info" "$width" "$panel_color"
+  surface_row "" "$width" "$panel_color"
+  surface_row "BREW CHECK" "$width" "$panel_color"
+  surface_split_row "1. Outdated formulae + casks" "2. Disk usage" "$width" "$panel_color"
+  surface_split_row "3. Run brew doctor" "4. Upgrade all" "$width" "$panel_color"
+  surface_split_row "5. Cleanup old versions" "6. Full check (1+2+3)" "$width" "$panel_color"
+  surface_row "" "$width" "$panel_color"
+  surface_split_row "q. Quit" "" "$width" "$panel_color"
+  surface_bottom "$width" "$panel_color"
 }
 
 # Runs full check.
@@ -161,10 +172,10 @@ run_full_check() {
 main() {
   local cmd="${1:-}"
   require_brew
-  print_header
-  show_brew_info
 
   if [[ -n "$cmd" ]]; then
+    print_header
+    show_brew_info
     case "$cmd" in
       outdated) show_outdated_formulae; show_outdated_casks ;;
       disk)     show_disk_usage ;;
@@ -177,10 +188,13 @@ main() {
     return
   fi
 
-  local choice
+  local choice info
+  info="$(brew --version | head -1)  prefix: $(brew --prefix)"
   while true; do
-    print_menu
-    read -r -p "brew-check > " choice
+    print_header
+    print_menu "$info"
+    read_menu_choice "" "brew-check" || break
+    choice="$REPLY"
     echo
     case "$choice" in
       1) show_outdated_formulae; show_outdated_casks ;;
@@ -189,9 +203,11 @@ main() {
       4) run_upgrade ;;
       5) run_cleanup ;;
       6) run_full_check ;;
-      q|Q|'') printf 'Exiting brew-check.\n'; break ;;
+      q|Q|x|X|exit) printf 'Exiting brew-check.\n'; break ;;
+      '') continue ;;
       *) warn "Unknown option: $choice" ;;
     esac
+    pause_enter
   done
 }
 
