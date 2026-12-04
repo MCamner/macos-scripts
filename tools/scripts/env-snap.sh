@@ -71,7 +71,9 @@ capture_snap() {
     printf '\n'
 
     printf '## TOP PROCESSES (by CPU)\n'
-    ps -Ao pcpu=,comm= 2>/dev/null | sort -rn | head -10 | \
+    # awk, not head: head closes the pipe after ten lines, sort then dies of
+    # SIGPIPE, and under pipefail that ended the whole capture here.
+    ps -Ao pcpu=,comm= 2>/dev/null | sort -rn | awk 'NR <= 10' | \
       while read -r cpu comm; do
         printf '  %s%%  %s\n' "$cpu" "$(basename "$comm")"
       done
@@ -146,8 +148,11 @@ diff_snaps() {
 pick_snap() {
   local prompt="${1:-Select snapshot}"
   list_snaps
-  local files
-  mapfile -t files < <(ls -t "$SNAP_DIR"/*.env 2>/dev/null || true)
+  # A read loop, not mapfile: mapfile is bash 4 and /bin/bash on macOS is 3.2.
+  local files=() f
+  while IFS= read -r f; do
+    files+=("$f")
+  done < <(ls -t "$SNAP_DIR"/*.env 2>/dev/null || true)
   if [[ ${#files[@]} -eq 0 ]]; then
     printf '%b  No snapshots available.%b\n' "$YELLOW" "$NC"
     return 1
@@ -235,4 +240,4 @@ main() {
   done
 }
 
-main "${1:-}"
+main "$@"
