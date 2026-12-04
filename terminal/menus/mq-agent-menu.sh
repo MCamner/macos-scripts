@@ -844,7 +844,7 @@ handle_agent_menu_choice() {
   case "$choice" in
     1) agent_repo_analysis_menu_loop ;;
     2) _run_agent_menu_wait "Auditing repository" _run_agent audit .;    pause_enter ;;
-    3) _run_agent_menu_wait "Running release check" _run_agent release-check; pause_enter ;;
+    3) _run_agent_menu_wait "Running release check" _run_agent release-check --no-dry-run; pause_enter ;;
     4) _run_agent_menu_wait "Diagnosing CI" _run_agent fix-ci;     pause_enter ;;
     5) agent_review_brain_menu_loop ;;
     6) _run_agent_menu_passthrough "Running stack health sweep → brain" _run_agent stack sweep --brain; pause_enter ;;
