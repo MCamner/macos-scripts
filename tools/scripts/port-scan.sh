@@ -18,6 +18,10 @@ if [[ ! -t 1 ]]; then
   CYAN='' GREEN='' YELLOW='' RED='' BOLD='' NC=''
 fi
 
+# The banner subtitle, and the description generate-wiki-command-ref.sh
+# publishes for this script (its APP_NAME rule runs before the header rules).
+APP_NAME="LOCAL PORT LISTENER SCAN"
+
 # Prints header.
 print_header() {
   clear 2>/dev/null || true
@@ -30,7 +34,7 @@ print_header() {
   ██║     ╚██████╔╝██║  ██║   ██║
   ╚═╝      ╚═════╝ ╚═╝  ╚═╝   ╚═╝
 BANNER
-  printf '       -- LOCAL PORT LISTENER SCAN --%b\n\n' "$NC"
+  printf '       -- %s --%b\n\n' "$APP_NAME" "$NC"
 }
 
 # Prints column header.

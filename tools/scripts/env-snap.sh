@@ -19,6 +19,10 @@ fi
 
 SNAP_DIR="${HOME}/.local/share/mq-env-snap"
 
+# The banner subtitle, and the description generate-wiki-command-ref.sh
+# publishes for this script (its APP_NAME rule runs before the header rules).
+APP_NAME="ENVIRONMENT SNAPSHOT"
+
 # Prints header.
 print_header() {
   clear 2>/dev/null || true
@@ -31,7 +35,7 @@ print_header() {
   ███████╗██║ ╚████║ ╚████╔╝     ███████║██║ ╚████║██║  ██║██║
   ╚══════╝╚═╝  ╚═══╝  ╚═══╝      ╚══════╝╚═╝  ╚═══╝╚═╝  ╚═╝╚═╝
 BANNER
-  printf '       -- ENVIRONMENT SNAPSHOT --%b\n\n' "$NC"
+  printf '       -- %s --%b\n\n' "$APP_NAME" "$NC"
 }
 
 # Returns snapshot filename for given label.

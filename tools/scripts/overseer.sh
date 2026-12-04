@@ -26,6 +26,10 @@ if [[ ! -t 1 ]]; then
   NC=''
 fi
 
+# The banner subtitle, and the description generate-wiki-command-ref.sh
+# publishes for this script (its APP_NAME rule runs before the header rules).
+APP_NAME="SYSTEM PROCESS INTERROGATOR v2.0"
+
 # Prints header.
 print_header() {
   clear 2>/dev/null || true
@@ -38,7 +42,7 @@ print_header() {
   ██████╔╝ ╚████╔╝ ███████╗██║  ██║███████║███████╗███████╗██║  ██║
   ╚═════╝   ╚═══╝  ╚══════╝╚═╝  ╚═╝╚══════╝╚══════╝╚══════╝╚═╝  ╚═╝
 BANNER
-  printf '             -- SYSTEM PROCESS INTERROGATOR v2.0 --%b\n\n' "$NC"
+  printf '             -- %s --%b\n\n' "$APP_NAME" "$NC"
 }
 
 # Prints a process name without its path, or unknown.

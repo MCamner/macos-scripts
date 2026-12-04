@@ -136,5 +136,21 @@ offenders="$(awk -F'|' '/^\| `/ && $3 ~ /\$/ { print $2 $3 }' "$generated")"
 
 grep -Fq 'mq-ui' "$generated" || fail "generated page lost the mq-ui rows entirely"
 
+# Boxing the six standalone menus (#323, #324, #328) put a
+# surface_panel_header call in each, which the header rule matched first: the
+# v2.8.0 page described cleanup as "Cleanup" instead of "MACOS CLEANUP TOOL".
+# Each now declares APP_NAME, which its banner prints and rule 1 publishes.
+while IFS='|' read -r script want; do
+  got="$(awk -F'|' -v s=" \`$script\` " '$2 == s { gsub(/^ +| +$/, "", $3); print $3 }' "$generated")"
+  [[ "$got" == "$want" ]] || fail "$script is described as '$got', expected '$want'"
+done <<'ROWS'
+brew-check|HOMEBREW HEALTH CHECK
+cleanup|MACOS CLEANUP TOOL
+env-snap|ENVIRONMENT SNAPSHOT
+focus|POMODORO FOCUS TIMER
+overseer|SYSTEM PROCESS INTERROGATOR v2.0
+port-scan|LOCAL PORT LISTENER SCAN
+ROWS
+
 bash -n "$0"
 echo "OK: no unexpanded shell variable reaches a Command-Reference description"
