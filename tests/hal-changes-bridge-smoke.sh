@@ -22,8 +22,8 @@ out="$(MQ_HAL_BIN="$WORK/mq-hal" BASE_DIR="$ROOT" \
 expected="$(printf '%s\n' changes --since last --json)"
 [[ "$out" == "$expected" ]] || fail "bridge passed: $(tr '\n' ' ' <<<"$out")"
 
-MQ_HAL_BIN="$WORK/mq-hal" BASE_DIR="$ROOT" \
-  grep -q "mqlaunch hal changes" < <(bash "$ROOT/terminal/bridges/hal-bridge.sh" --help) \
+grep -q "mqlaunch hal changes" \
+  < <(MQ_HAL_BIN="$WORK/mq-hal" BASE_DIR="$ROOT" bash "$ROOT/terminal/bridges/hal-bridge.sh" --help) \
   || fail "usage does not list mqlaunch hal changes"
 
 grep -q "mqlaunch hal changes" "$ROOT/docs/hal-command-surface.md" \
