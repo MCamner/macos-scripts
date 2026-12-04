@@ -28,7 +28,7 @@ test "$out" = $'✓ Review complete\nBrain: mqobsidian\nNext: mqlaunch memory re
 
 echo "[4/11] headless output contains no ANSI or cursor controls"
 out="$(MQ_NO_TUI=1 bash -c "source '$UI'; source '$PROGRESS'; ui_progress_steps 'active|Work'; ui_result_panel WARN 'Needs attention' 'Findings: 2'")"
-if printf '%s' "$out" | LC_ALL=C grep -q $'\033'; then
+if LC_ALL=C grep -q $'\033' <<<"$out"; then
   echo "ANSI escape leaked into headless output" >&2
   exit 1
 fi
@@ -54,7 +54,7 @@ PY
 
 echo "[6/12] NO_COLOR removes status color while preserving semantics"
 out="$(NO_COLOR=1 bash -c "source '$UI'; source '$PROGRESS'; ui_progress_steps 'done|Scan'; ui_result_panel PASS 'Done'")"
-if printf '%s' "$out" | LC_ALL=C grep -q $'\033'; then
+if LC_ALL=C grep -q $'\033' <<<"$out"; then
   echo "ANSI escape leaked with NO_COLOR=1" >&2
   exit 1
 fi

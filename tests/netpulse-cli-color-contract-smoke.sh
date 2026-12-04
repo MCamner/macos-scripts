@@ -285,7 +285,7 @@ echo "[9/10] blink_err carries no hard-coded escape of its own"
 # comment that explains the move, which is prose, not an escape.
 blink_body="$(awk '/^blink_err\(\) \{/,/^\}/' "$CLI_UI")"
 test -n "$blink_body"
-if printf '%s' "$blink_body" | grep -q '\\033\['; then
+if grep -q '\\033\[' <<<"$blink_body"; then
   echo "FAIL: blink_err still contains a hard-coded escape sequence" >&2
   printf '%s\n' "$blink_body" >&2
   exit 1

@@ -22,7 +22,7 @@ done
 
 # Enabled: writes to stderr, not stdout.
 err="$(MQ_DEBUG=1 mq_debug "visible-token" 2>&1 1>/dev/null)"
-printf '%s' "$err" | grep -q 'visible-token' || fail "mq_debug did not emit on stderr under MQ_DEBUG=1"
+grep -q 'visible-token' <<<"$err" || fail "mq_debug did not emit on stderr under MQ_DEBUG=1"
 std="$(MQ_DEBUG=1 mq_debug "visible-token" 2>/dev/null)"
 [[ -z "$std" ]] || fail "mq_debug wrote to stdout (must be stderr-only): $std"
 

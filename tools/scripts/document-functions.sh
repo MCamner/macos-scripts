@@ -138,7 +138,7 @@ is_shell_file() {
     *.sh|*.bash|*.zsh) return 0 ;;
   esac
 
-  head -n 1 "$file" 2>/dev/null | grep -Eq '^#!.*\b(bash|zsh|sh)\b'
+  grep -Eq '^#!.*\b(bash|zsh|sh)\b' < <(head -n 1 "$file" 2>/dev/null)
 }
 
 # Collects files.

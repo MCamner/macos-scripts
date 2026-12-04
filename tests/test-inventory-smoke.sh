@@ -49,7 +49,7 @@ echo "[2/5] every test file is classified"
 missing=""
 for file in "$ROOT"/tests/*.sh; do
   base="$(basename "$file")"
-  manifest_rows | cut -f1 | grep -Fxq "$base" || missing+=" $base"
+  grep -Fxq "$base" < <(manifest_rows | cut -f1) || missing+=" $base"
 done
 [[ -z "$missing" ]] || {
   echo "test files with no row in tests/manifest.tsv:$missing" >&2

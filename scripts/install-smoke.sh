@@ -43,7 +43,7 @@ pass "all .sh files pass syntax check"
 
 step "mqlaunch doctor --json"
 if command -v mqlaunch >/dev/null 2>&1; then
-  mqlaunch doctor --json | grep -q '"status"' && pass "mqlaunch doctor --json"
+  grep -q '"status"' < <(mqlaunch doctor --json) && pass "mqlaunch doctor --json"
 else
   printf "[SKIP] mqlaunch not in PATH — run after install\n"
 fi

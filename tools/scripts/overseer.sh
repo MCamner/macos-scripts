@@ -99,7 +99,7 @@ search_by_name() {
   while read -r pid cpu mem state comm; do
     [[ -n "${pid:-}" ]] || continue
     app_name="${comm##*/}"; app_name="${app_name:-unknown}"
-    if echo "$app_name" | grep -qi "$query" 2>/dev/null; then
+    if grep -qi "$query" 2>/dev/null <<<"$app_name"; then
       printf '%-7s %-20s %-10s %-10s %-10s\n' \
         "$pid" "${app_name:0:19}" "${cpu}%" "${mem}%" "$state"
       (( found++ )) || true

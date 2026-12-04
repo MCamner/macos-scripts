@@ -31,8 +31,8 @@ compact="$(cd "$TMP" && MQ_DASHBOARD_LAYOUT=compact MACOS_SCRIPTS_HOME="$ROOT" \
 lines="$(printf '%s\n' "$compact" | grep -c .)"
 [[ "$lines" == 6 ]] || fail "compact header has $lines lines, expected 6"
 grep -q "▄▄████▄▄" <<<"$compact" || fail "figures missing"
-head -1 <<<"$compact" | grep -q "┌─ MQLAUNCH" || fail "box top with MQLAUNCH title missing"
-tail -1 <<<"$compact" | grep -q "└" || fail "box bottom missing"
+grep -q "┌─ MQLAUNCH" < <(head -1 <<<"$compact") || fail "box top with MQLAUNCH title missing"
+grep -q "└" < <(tail -1 <<<"$compact") || fail "box bottom missing"
 # Every row as wide as the menu panel below it, or the two frames do not line up.
 widths="$(printf '%s\n' "$compact" | sed $'s/\e\\[[0-9;:?]*[@-~]//g' | while IFS= read -r l; do printf '%s\n' "${#l}"; done | sort -u)"
 [[ "$(wc -l <<<"$widths" | tr -d ' ')" == 1 ]] || fail "box rows differ in width: $(tr '\n' ' ' <<<"$widths")"

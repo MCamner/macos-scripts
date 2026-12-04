@@ -40,7 +40,7 @@ echo "[2/6] every row goes through the dispatcher"
 # Comments are dropped first. The file explains why it does not call the script,
 # and prose about not doing something reads exactly like doing it to a grep —
 # the same trap docs/AUTHORITY_MAP.md's own gate had to account for.
-if grep -nE 'tools/scripts/pulse\.sh' "$MENU" | grep -qv '^[0-9]*:#'; then
+if grep -qv '^[0-9]*:#' < <(grep -nE 'tools/scripts/pulse\.sh' "$MENU"); then
   echo "FAIL: the menu reaches the entrypoint script directly" >&2
   grep -nE 'tools/scripts/pulse\.sh' "$MENU" | grep -v '^[0-9]*:#' >&2
   exit 1
@@ -57,7 +57,7 @@ grep -qF '"$BASE_DIR/bin/mqlaunch" next' "$MENU" || {
   echo "FAIL: the Next row does not route through bin/mqlaunch" >&2
   exit 1
 }
-if grep -nE 'tools/scripts/next\.sh|lib/next/' "$MENU" | grep -qv '^[0-9]*:#'; then
+if grep -qv '^[0-9]*:#' < <(grep -nE 'tools/scripts/next\.sh|lib/next/' "$MENU"); then
   echo "FAIL: the menu reaches the next entrypoint or the selector directly" >&2
   grep -nE 'tools/scripts/next\.sh|lib/next/' "$MENU" | grep -v '^[0-9]*:#' >&2
   exit 1

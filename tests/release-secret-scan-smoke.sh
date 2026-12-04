@@ -67,7 +67,7 @@ grep -q 'gitleaks git "\$BASE_DIR"' "$CHECK" \
 # Comments are dropped first. The script explains the invocation it replaced,
 # and prose about not doing something reads exactly like doing it to a grep —
 # the same trap tests/pulse-menu-smoke.sh records for `tools/scripts/pulse.sh`.
-if grep -nE -- '--pre-commit' "$CHECK" | grep -qv '^[0-9]*:#'; then
+if grep -qv '^[0-9]*:#' < <(grep -nE -- '--pre-commit' "$CHECK"); then
   fail "the staged-only scan is back — it measures nothing on a clean tree"
 fi
 echo "  ok: gitleaks git \$BASE_DIR, and no --pre-commit"

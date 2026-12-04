@@ -102,11 +102,11 @@ if [[ "$repl_rc" -ne 0 ]]; then
   printf '%s\n' "$repl_out" >&2
   exit 1
 fi
-if printf '%s' "$repl_out" | grep -q 'Unknown command: repl'; then
+if grep -q 'Unknown command: repl' <<<"$repl_out"; then
   echo "FAIL: the installed mqlaunch does not route repl; the link goes past bin/mqlaunch" >&2
   exit 1
 fi
-if printf '%s' "$repl_out" | grep -qF 'mqlaunch >'; then
+if grep -qF 'mqlaunch >' <<<"$repl_out"; then
   echo "FAIL: the installed mqlaunch repl opened an interactive prompt despite stdin EOF" >&2
   exit 1
 fi

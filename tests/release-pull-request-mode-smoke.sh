@@ -304,7 +304,7 @@ run_wiki 1.0.0 > "$WORK/wiki/tagged.log" 2>&1 || {
 }
 [[ "$(git -C "$WIKI_REMOTE" log -1 --format=%s refs/heads/master)" == "Update Command-Reference for v1.0.0" ]] \
   || fail "wiki remote is missing the v1.0.0 commit: $(git -C "$WIKI_REMOTE" log -1 --format=%s refs/heads/master)"
-git -C "$WIKI_REMOTE" show refs/heads/master:Command-Reference.md | grep -Fq 'stub for 1.0.0' \
+grep -Fq 'stub for 1.0.0' < <(git -C "$WIKI_REMOTE" show refs/heads/master:Command-Reference.md) \
   || fail "wiki remote does not carry the regenerated page"
 [[ -z "$(git -C "$WIKI_REPO" status --porcelain)" ]] \
   || fail "--publish-wiki left the working tree dirty"

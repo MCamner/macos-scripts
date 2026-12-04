@@ -82,7 +82,7 @@ grep -Fq "arg=$tmp_dir/project" "$tmp_dir/code.log"
 ! grep -Fq "$secret" <<<"$vscode_output"
 
 # The secret belongs in the child environment, not as a command argument.
-! grep '^arg=' "$tmp_dir/code.log" | grep -Fq "$secret"
+! grep -Fq "$secret" < <(grep '^arg=' "$tmp_dir/code.log")
 
 echo "[7/7] VS Code launch refuses an already-running VS Code process"
 cat >"$tmp_dir/pgrep-running" <<'EOF'

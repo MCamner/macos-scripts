@@ -164,9 +164,9 @@ echo "[8/9] the word 'pulse' does not resolve to the network diagnostic"
 # The rename is the reason v2.1.0 can address `mqlaunch pulse` at all. This step
 # survives the cockpit landing: what it forbids is the word pointing back at
 # netpulse.sh, not the word existing.
-if grep -nE '^\s*pulse\)' "$DISPATCH" | grep -q .; then
+if grep -q . < <(grep -nE '^\s*pulse\)' "$DISPATCH"); then
   arm="$(grep -nA3 -E '^\s*pulse\)' "$DISPATCH")"
-  if printf '%s' "$arm" | grep -q 'netpulse.sh'; then
+  if grep -q 'netpulse.sh' <<<"$arm"; then
     echo "FAIL: the 'pulse' dispatch arm runs the network diagnostic again" >&2
     printf '%s\n' "$arm" >&2
     exit 1

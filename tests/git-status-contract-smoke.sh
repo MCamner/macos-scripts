@@ -65,7 +65,7 @@ git -C "$TMP_REPO" commit -qm "clean"
 pass "release footer reports clean repositories ready"
 
 dashboard="$( (cd "$TMP_REPO" && MACOS_SCRIPTS_HOME="$ROOT" bash "$ROOT/ui/ascii/mqlaunch-dashboard-v7.1.sh") 2>&1)"
-printf '%s\n' "$dashboard" | grep -q 'DIRTY    0 files' && fail "dashboard unexpectedly dirty"
+grep -q 'DIRTY    0 files' <<<"$dashboard" && fail "dashboard unexpectedly dirty"
 pass "dashboard consumes shared Git snapshot"
 
 printf 'OK: shared Git/release status contract passed\n'

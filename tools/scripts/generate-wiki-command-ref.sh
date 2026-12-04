@@ -79,8 +79,7 @@ extract_meta() {
 extract_usage() {
   local file="$1"
   # Grab the first command line under a Usage: block
-  grep -A2 'Usage:' "$file" 2>/dev/null \
-    | grep -m1 -E '^\s+(mqlaunch|mq |\.\/|tools/)' \
+  grep -m1 -E '^\s+(mqlaunch|mq |\.\/|tools/)' < <(grep -A2 'Usage:' "$file" 2>/dev/null) \
     | sed -E 's/^[[:space:]]*//' || true
 }
 
