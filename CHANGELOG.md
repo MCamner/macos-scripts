@@ -6,6 +6,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-04
+
 ### Added
 
 * `DESIGN.md`: the terminal design system for agents — colour roles and
@@ -27,6 +29,45 @@ All notable changes to this project will be documented in this file.
   `~/Library/Logs/mqlaunch/comfyui.log`. Stop frees the memory again. Both
   refuse to touch a port listener whose working directory is not the ComfyUI
   directory. `COMFYUI_DIR` and `COMFYUI_PORT` override the defaults.
+* HAL apps menu (`mqlaunch apps`, `a` on the main menu): rows mark running
+  apps with "(running)", and `q2`–`q6` or `quit <app>` quits one after a
+  y/N, through osascript like Cmd-Q, so unsaved work still prompts. A stopped
+  app is not sent quit, and Finder is refused because macOS relaunches it
+  (#316). A bare `q` lists the running apps and asks which to quit; `/quit`,
+  `quit` and `exit` leave. Input is trimmed, so `q 4` and `q04` mean `q4`
+  (#318).
+
+### Changed
+
+* The standalone menus `brew-check`, `cleanup`, `env-snap`, `focus`,
+  `overseer` and `port-scan` draw the same surface box and separator prompt
+  as the mqlaunch submenus. In all six the screen redraws after each action,
+  behind "Press Enter to continue"; empty input redraws instead of quitting;
+  `q`, `x` and `exit` quit; and without a terminal the menu exits 0 instead of
+  waiting or exiting 1. Subcommands are unchanged (#323, #324, #328).
+* CI pins ShellCheck v0.12.0, the version local installs have (#327). Its new
+  SC2337 (`cmd | grep -q` under pipefail is a race) found 57 sites, rewritten
+  to `grep … <<<"$v"` or `grep … < <(cmd)` (#326). Before that, a local
+  `test-all.sh` with 0.12.0 stopped at `gate-evidence-smoke.sh`.
+
+### Fixed
+
+* `cleanup trash` and `cleanup downloads` skip a directory they cannot read,
+  such as `~/.Trash` without Full Disk Access, with a warning. They used to
+  exit 1 with no message, and from the menu option 1 closed the tool (#325).
+* `env-snap view <file>`, `diff <a> <b>` and `capture <label>` receive their
+  arguments; only the subcommand reached `main` before. `capture` writes the
+  DISK, NETWORK and GIT sections instead of dying of SIGPIPE (exit 141) after
+  TOP PROCESSES. Picking a snapshot (menu options 3 and 4) works under macOS
+  `/bin/bash` 3.2, which has no `mapfile` (#329).
+
+### Removed
+
+* `terminal/menus/mq-apps-menu.sh`, which nothing called: the main menu's
+  apps choice runs the HAL terminal guide (#317).
+* `chatgpt-governor.md`, personal instructions nothing in the repo read
+  (#321). `CLAUDE.md` now imports `AGENTS.md`, so Claude and Codex read the
+  same rules (#320).
 
 ## [2.7.0] - 2026-11-16
 

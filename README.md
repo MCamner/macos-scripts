@@ -2,7 +2,7 @@
 
 ![macOS](https://img.shields.io/badge/platform-macOS-black)
 ![Shell](https://img.shields.io/badge/shell-zsh%20%2B%20bash-1f6feb)
-![Version](https://img.shields.io/badge/version-2.7.0-blue)
+![Version](https://img.shields.io/badge/version-2.8.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-2ea44f)
 ![Status](https://img.shields.io/badge/status-active-success)
 
@@ -536,7 +536,7 @@ Current focus is documented in [ROADMAP.md](ROADMAP.md). The main boundary is:
 mqlaunch shows menu → delegates → mq-agent orchestrates → mq-mcp executes
 ```
 
-v2.5.0 is the current version. No next release is scoped and no version
+v2.8.0 is the current version. No next release is scoped and no version
 number is reserved; see [ROADMAP.md](ROADMAP.md#current-direction).
 
 ---
