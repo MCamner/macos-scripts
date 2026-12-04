@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+BASE_DIR="${MACOS_SCRIPTS_HOME:-$HOME/macos-scripts}"
+# The box (surface_*) and the separator prompt (read_menu_choice) come from the
+# shared terminal UI, so this menu matches the mqlaunch submenus. Sourced before
+# the local colours and print_header below, which keep their own definitions.
+source "$BASE_DIR/ui/terminal-ui/mq-ui.sh"
+
 CYAN='\033[0;36m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
@@ -159,12 +165,16 @@ clean_pip() {
   printf '\n'
 }
 
-# Shows current free disk space.
-show_disk_free() {
+# Prints one line describing free space on /.
+disk_free_line() {
   local free used total pct
   read -r _ total used free pct _ < <(df -h / | tail -1)
-  printf '%b[DISK] / — %s used of %s (%s full), %s free%b\n\n' \
-    "$BOLD" "$used" "$total" "$pct" "$free" "$NC"
+  printf '/ — %s used of %s (%s full), %s free' "$used" "$total" "$pct" "$free"
+}
+
+# Shows current free disk space.
+show_disk_free() {
+  printf '%b[DISK] %s%b\n\n' "$BOLD" "$(disk_free_line)" "$NC"
 }
 
 # Runs full cleanup.
@@ -179,25 +189,31 @@ run_full_cleanup() {
   show_disk_free
 }
 
-# Prints interactive menu.
+# Prints the interactive menu as a surface box.
 print_menu() {
-  printf '%b--- CLEANUP MENU ---%b\n' "$CYAN" "$NC"
-  printf '  1. Empty Trash\n'
-  printf '  2. Old Downloads (>30 days)\n'
-  printf '  3. Xcode DerivedData\n'
-  printf '  4. npm cache\n'
-  printf '  5. pip cache\n'
-  printf '  6. Full cleanup (all of the above)\n'
-  printf '  d. Show disk space\n'
-  printf '  q. Quit\n\n'
+  local width panel_color
+  width="$(surface_terminal_width)"
+  panel_color="$(surface_panel_color)"
+
+  surface_panel_header "Cleanup" "Maintenance" "$width" "$panel_color"
+  surface_row "Disk: $(disk_free_line)" "$width" "$panel_color"
+  surface_row "" "$width" "$panel_color"
+  surface_row "CLEANUP" "$width" "$panel_color"
+  surface_split_row "1. Empty Trash" "2. Old Downloads (>30 days)" "$width" "$panel_color"
+  surface_split_row "3. Xcode DerivedData" "4. npm cache" "$width" "$panel_color"
+  surface_split_row "5. pip cache" "6. Full cleanup (1-5)" "$width" "$panel_color"
+  surface_split_row "d. Show disk space" "" "$width" "$panel_color"
+  surface_row "" "$width" "$panel_color"
+  surface_split_row "q. Quit" "" "$width" "$panel_color"
+  surface_bottom "$width" "$panel_color"
 }
 
 # Runs the main entry point.
 main() {
   local cmd="${1:-}"
-  print_header
 
   if [[ -n "$cmd" ]]; then
+    print_header
     case "$cmd" in
       trash)     clean_trash ;;
       downloads) clean_downloads "${2:-30}" ;;
@@ -213,9 +229,10 @@ main() {
 
   local choice
   while true; do
-    show_disk_free
+    print_header
     print_menu
-    read -r -p "cleanup > " choice
+    read_menu_choice "" "cleanup" || break
+    choice="$REPLY"
     echo
     case "$choice" in
       1) clean_trash ;;
@@ -225,9 +242,11 @@ main() {
       5) clean_pip ;;
       6) run_full_cleanup ;;
       d|D) show_disk_free ;;
-      q|Q|'') printf 'Exiting cleanup.\n'; break ;;
+      q|Q|x|X|exit) printf 'Exiting cleanup.\n'; break ;;
+      '') continue ;;
       *) printf '%b[?] Unknown option%b\n' "$YELLOW" "$NC" ;;
     esac
+    pause_enter
   done
 }
 
