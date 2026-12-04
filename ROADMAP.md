@@ -1,18 +1,18 @@
 # Roadmap
 
-Current version: 2.7.0
+Current version: 2.8.0
 
 ## Current direction
 
 `macos-scripts` is the human terminal entrypoint for the MQ stack.
 
-No next release is scoped. v2.7.0 shows mq-image-analyze as an on-demand CLI
-in the dashboard instead of a launchd service, and fixes the mqlaunch wrapper,
-REPL, HAL menu spinner, stack sweep output and the selftest key rotation smoke:
+No next release is scoped. v2.8.0 starts and stops ComfyUI from mqlaunch,
+quits apps from the HAL apps menu, boxes the six standalone menus like the
+mqlaunch submenus, fixes cleanup and env-snap, and pins ShellCheck v0.12.0:
 
 ```text
-Shipped:  v2.7.0  mq-image-analyze on demand in the dashboard, wrapper and REPL fixes
-Before:   v2.6.0  Pulse review queue, concurrent MEMORY reads, hal actions
+Shipped:  v2.8.0  ComfyUI, quit apps from HAL, boxed standalone menus, ShellCheck 0.12
+Before:   v2.7.0  mq-image-analyze on demand in the dashboard, wrapper and REPL fixes
 Next:     unscoped — no version number is reserved
 ```
 
