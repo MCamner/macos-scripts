@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+BASE_DIR="${MACOS_SCRIPTS_HOME:-$HOME/macos-scripts}"
+# The box (surface_*) and the separator prompt (read_menu_choice) come from the
+# shared terminal UI, so this menu matches the mqlaunch submenus. Sourced before
+# the local colours and print_header below, which keep their own definitions.
+source "$BASE_DIR/ui/terminal-ui/mq-ui.sh"
+
 CYAN='\033[0;36m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
@@ -117,22 +123,27 @@ show_log() {
   printf '\n  Total work sessions logged: %b%s%b\n\n' "$BOLD" "$total" "$NC"
 }
 
-# Prints interactive menu.
+# Prints the interactive menu as a surface box.
 print_menu() {
-  printf '%b--- FOCUS MENU ---%b\n' "$CYAN" "$NC"
-  printf '  1. Start 25/5 Pomodoro (standard)\n'
-  printf '  2. Start 50/10 deep work session\n'
-  printf '  3. Custom timer\n'
-  printf '  4. View session log\n'
-  printf '  q. Quit\n\n'
+  local width panel_color
+  width="$(surface_terminal_width)"
+  panel_color="$(surface_panel_color)"
+
+  surface_panel_header "Focus" "Focus" "$width" "$panel_color"
+  surface_row "FOCUS" "$width" "$panel_color"
+  surface_split_row "1. Start 25/5 Pomodoro" "2. Start 50/10 deep work" "$width" "$panel_color"
+  surface_split_row "3. Custom timer" "4. View session log" "$width" "$panel_color"
+  surface_row "" "$width" "$panel_color"
+  surface_split_row "q. Quit" "" "$width" "$panel_color"
+  surface_bottom "$width" "$panel_color"
 }
 
 # Runs the main entry point.
 main() {
   local cmd="${1:-}"
-  print_header
 
   if [[ -n "$cmd" ]]; then
+    print_header
     case "$cmd" in
       start)  run_cycle 25 5 "Focus" ;;
       deep)   run_cycle 50 10 "Deep Work" ;;
@@ -144,8 +155,10 @@ main() {
 
   local choice work_mins break_mins label
   while true; do
+    print_header
     print_menu
-    read -r -p "focus > " choice
+    read_menu_choice "" "focus" || break
+    choice="$REPLY"
     echo
     case "$choice" in
       1) run_cycle 25 5 "Focus" ;;
@@ -160,9 +173,11 @@ main() {
         run_cycle "$work_mins" "$break_mins" "$label"
         ;;
       4) show_log ;;
-      q|Q|'') printf 'Exiting focus.\n'; break ;;
+      q|Q|x|X|exit) printf 'Exiting focus.\n'; break ;;
+      '') continue ;;
       *) printf '%b[?] Unknown option%b\n' "$YELLOW" "$NC" ;;
     esac
+    pause_enter
   done
 }
 
