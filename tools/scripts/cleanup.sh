@@ -44,10 +44,30 @@ count_old_files() {
   find "$dir" -maxdepth 1 -type f -mtime +"$days" 2>/dev/null | wc -l | tr -d ' '
 }
 
+# True when the directory can be listed.
+#
+# The counts below are `find | wc -l` under `set -euo pipefail`, so a directory
+# find cannot read — ~/.Trash without Full Disk Access — failed the assignment
+# and exited the script with no message. Callers check this first and skip.
+can_list_dir() {
+  find "$1" -mindepth 1 -maxdepth 1 >/dev/null 2>&1
+}
+
+# Warns that a directory was skipped because it could not be read.
+warn_unreadable() {
+  printf '%b[%s] Cannot read %s — skipping. Grant the terminal Full Disk Access to clean it.%b\n\n' \
+    "$YELLOW" "$1" "$2" "$NC"
+}
+
 # Empties trash with confirmation.
 clean_trash() {
   local trash_path="${HOME}/.Trash"
   local size count confirm
+
+  if ! can_list_dir "$trash_path"; then
+    warn_unreadable TRASH "$trash_path"
+    return 0
+  fi
 
   size="$(dir_size "$trash_path")"
   count="$(find "$trash_path" -mindepth 1 -maxdepth 1 2>/dev/null | wc -l | tr -d ' ')"
@@ -74,6 +94,11 @@ clean_downloads() {
   local days="${1:-30}"
   local downloads="${HOME}/Downloads"
   local count confirm
+
+  if ! can_list_dir "$downloads"; then
+    warn_unreadable DOWNLOADS "$downloads"
+    return 0
+  fi
 
   count="$(count_old_files "$downloads" "$days")"
   printf '%b[DOWNLOADS] Files older than %d days: %s%b\n' "$CYAN" "$days" "$count" "$NC"
