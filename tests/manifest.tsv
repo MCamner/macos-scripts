@@ -102,6 +102,7 @@ command-discovery-inventory-smoke.sh	active	-
 panel-color-smoke.sh	active	-
 ui-zsh-surface-smoke.sh	active	-
 system-menu-smoke.sh	active	-
+env-snap-smoke.sh	active	subcommand args reach main; capture writes every section; picker runs on /bin/bash 3.2
 cleanup-unreadable-dir-smoke.sh	active	unreadable ~/.Trash or ~/Downloads is skipped with a warning, exit 0
 dev-menu-smoke.sh	active	-
 menu-shell-guard-smoke.sh	active	-
