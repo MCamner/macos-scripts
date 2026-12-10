@@ -1979,6 +1979,56 @@
       "local_role": "terminal-ux"
     },
     {
+      "name": "follow-up",
+      "aliases": [],
+      "namespace": null,
+      "summary": "Opt-in LaunchAgent for mq-agent follow-up runs",
+      "owner": "macos-scripts",
+      "safety": "local-write",
+      "output_modes": [
+        "human"
+      ],
+      "json": false,
+      "interactive": false,
+      "compat_only": false,
+      "delegates_to": null,
+      "unknown_subcommand": "reject",
+      "subcommands": [
+        {
+          "name": "status",
+          "aliases": [],
+          "summary": "Show the LaunchAgent and run mq-agent follow-up doctor"
+        },
+        {
+          "name": "install",
+          "aliases": [],
+          "summary": "Install and load the agent; registers it with mq-agent"
+        },
+        {
+          "name": "enable",
+          "aliases": [],
+          "summary": "Load an installed agent again and register it"
+        },
+        {
+          "name": "disable",
+          "aliases": [],
+          "summary": "Unload and unregister; keeps the plist and all tasks"
+        },
+        {
+          "name": "uninstall",
+          "aliases": [],
+          "summary": "Unload, unregister and remove the plist; keeps all tasks"
+        },
+        {
+          "name": "run",
+          "aliases": [],
+          "summary": "Run one follow-up cycle now"
+        }
+      ],
+      "operator_surface": false,
+      "local_role": "host-operation"
+    },
+    {
       "name": "verify-changes",
       "aliases": [],
       "namespace": "agent",
