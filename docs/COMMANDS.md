@@ -943,6 +943,25 @@ verbs stay the only list — an unknown one exits `1`.
 `mqlaunch b2tui` and `mq b2` open the same surface; see
 [B2 Atlas Prompt OS](#b2-atlas-prompt-os) for the full verb list.
 
+### Follow-up scheduler
+
+```bash
+mqlaunch follow-up                  # same as status
+mqlaunch follow-up status           # LaunchAgent state + mq-agent follow-up doctor
+mqlaunch follow-up install --interval 300  # write and load se.mq.follow-up (60-3600 s)
+mqlaunch follow-up disable          # unload and keep off across logins; plist stays
+mqlaunch follow-up enable           # load the installed plist again
+mqlaunch follow-up uninstall        # unload and remove the plist
+mqlaunch follow-up run              # one `mq-agent follow-up run` in the foreground
+```
+
+The LaunchAgent runs `mq-agent follow-up run` every N seconds. mq-agent owns the
+tasks, the state and the reports; this command only manages the agent and tells
+mq-agent about it (`mq-agent follow-up scheduler register|unregister`). Nothing
+here deletes follow-up tasks. launchd skips firings while the Mac sleeps and
+does not catch up on wake. Errors go to `~/Library/Logs/mq/follow-up.err.log`.
+An unknown verb exits `2`.
+
 ---
 
 ## Environment variables

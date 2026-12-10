@@ -63,6 +63,20 @@ Via `mqlaunch`:
 
 * `mqlaunch workflows`
 
+### `follow-up/`
+
+LaunchAgent `se.mq.follow-up` that runs `mq-agent follow-up run` on an
+interval. mq-agent owns the follow-up state; this script only installs,
+loads and unloads the agent.
+
+Script:
+
+* `follow-up-schedule.sh`
+
+Via `mqlaunch`:
+
+* `mqlaunch follow-up`
+
 ---
 
 ## Usage
@@ -100,6 +114,7 @@ Current launcher-facing entrypoints include:
 * `mqlaunch login`
 * `mqlaunch shortcuts`
 * `mqlaunch workflows`
+* `mqlaunch follow-up`
 
 ---
 
