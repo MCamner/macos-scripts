@@ -1,19 +1,21 @@
 # Roadmap
 
-Current version: 2.8.1
+Current version: 2.9.0
 
 ## Current direction
 
 `macos-scripts` is the human terminal entrypoint for the MQ stack.
 
-No next release is scoped. v2.8.1 corrects the wiki descriptions of the
-boxed menus. v2.8.0 starts and stops ComfyUI from mqlaunch,
+No next release is scoped. v2.9.0 schedules mq-agent's follow-up watcher
+through launchd and makes the agent menu's release check run each repo's
+gate. v2.8.1 corrected the wiki descriptions of the boxed menus. v2.8.0
+starts and stops ComfyUI from mqlaunch,
 quits apps from the HAL apps menu, boxes the six standalone menus like the
 mqlaunch submenus, fixes cleanup and env-snap, and pins ShellCheck v0.12.0:
 
 ```text
-Shipped:  v2.8.1  wiki descriptions for the boxed standalone menus
-Before:   v2.8.0  ComfyUI, quit apps from HAL, boxed standalone menus, ShellCheck 0.12
+Shipped:  v2.9.0  launchd scheduler for mq-agent follow-up, release check runs the gate
+Before:   v2.8.1  wiki descriptions for the boxed standalone menus
 Next:     unscoped — no version number is reserved
 ```
 

@@ -6,6 +6,28 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [2.9.0] - 2026-12-11
+
+### Added
+
+* `mqlaunch follow-up [status|install|enable|disable|uninstall|run]` installs
+  and manages the LaunchAgent `se.mq.follow-up`, which runs
+  `mq-agent follow-up run` every `--interval` seconds (60–3600, default 300).
+  It registers the scheduler with mq-agent (`follow-up scheduler register`),
+  so `mq-agent follow-up doctor` and `mq-hal follow-up` can tell a disabled
+  scheduler from a broken one. `disable` survives login (`launchctl
+  disable`); `uninstall` removes the plist and keeps tasks, reports and the
+  error log. The job's PATH starts with the directory of the `gh` found at
+  install time. mq-agent comes from `$MQ_AGENT_BIN/.venv/bin/mq-agent`
+  (default `~/mq-agent`). Needs mq-agent v1.42.0 or later (#334).
+
+### Fixed
+
+* Agent menu option 3 (release check) passes `--no-dry-run`, so
+  `mq-agent release-check` runs the repository's own read-only
+  `release-check.sh` instead of only planning and ending "Not checked"
+  (#333).
+
 ## [2.8.1] - 2026-12-04
 
 ### Fixed
