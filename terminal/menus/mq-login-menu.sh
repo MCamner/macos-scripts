@@ -119,7 +119,7 @@ print_login_menu() {
   surface_split_row "3. Start session check" "4. Inline menu session" "$width" "$panel_color"
   surface_split_row "5. Inline about session" "6. Quiet inline menu" "$width" "$panel_color"
   surface_split_row "7. Quiet inline about" "8. Show mqlogin help" "$width" "$panel_color"
-  surface_menu_section "" "$width" "$panel_color"
+  surface_row "" "$width" "$panel_color"
   surface_split_row "b. Back" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"

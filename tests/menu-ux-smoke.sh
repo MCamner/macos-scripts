@@ -79,7 +79,7 @@ class MenuUX(unittest.TestCase):
             with self.subTest(menu=file):
                 text = self.run_shell(self.ui() +
                     f'source "$BASE_DIR/terminal/menus/{file}"; '
-                    'print_header() { printf "header\\n%.0s" {1..7}; }; '
+                    'print_header() { printf "header\\n%.0s" {1..6}; }; '
                     f'{function}; read_menu_choice "" test || :',
                     MQ_TERM_LINES="24", MQ_USE_DASHBOARD_HEADER="1")
                 self.assertLessEqual(len(text.splitlines()), 24, text)
@@ -117,7 +117,7 @@ class MenuUX(unittest.TestCase):
             with self.subTest(panel=function):
                 body = defs + '\nsource "$BASE_DIR/terminal/menus/mq-hal-menu.sh"\n' + \
                     'source "$BASE_DIR/terminal/menus/mq-performance-menu.sh"\n' + \
-                    'print_header() { printf "header\\n%.0s" {1..7}; }\n' + \
+                    'print_header() { printf "header\\n%.0s" {1..6}; }\n' + \
                     'surface_terminal_width() { printf 80; }\n' + \
                     f'{function}\nread_menu_choice "" test || :'
                 text = self.run_shell(body, "zsh", MQ_TERM_LINES="24",
@@ -125,8 +125,36 @@ class MenuUX(unittest.TestCase):
                 # Main/system/performance renderers let their caller draw the header.
                 if function in ("render_main_menu_panel", "render_system_panel",
                                 "render_performance_panel"):
-                    text = "header\n" * 7 + text
+                    text = "header\n" * 6 + text
                 self.assertLessEqual(len(text.splitlines()), 24, text)
+
+    def test_compact_groups_have_breathing_room(self):
+        defs = (ROOT / "terminal/launchers/mqlaunch.sh").read_text().split("# --- Entry ")[0]
+        panels = {
+            "print_agent_menu": ("STACK  (writes to mqobsidian)", "9. MCP server", "b. Back"),
+            "render_system_panel": ("4. Doctor", "7. Maintenance", "b. Back"),
+            "print_release_menu": ("4. Dry run release", "8. Changelog", "Status:"),
+            "print_tools_menu": ("5. Boot Maker", "8. Skills", "b. Back"),
+            "print_workflows_menu": ("7. Open workflows README", "9. Validate workflows", "b. Back"),
+            "print_pulse_menu": ("4. System", "7. Memory", "10. Refresh"),
+            "render_mq_obsidian_panel": ("5. Public-safe checks", "11. Show memory inbox"),
+            "print_dev_menu": ("5. Create repo", "7. Comment scripts", "a. B2 Atlas"),
+            "render_hal_panel": ("5. Intelligence", "6. Doctor", "9. Diagnostics", "b. Back"),
+            "print_net_menu": ("5. Copy network report",),
+            "render_performance_panel": ("8. Create Snapshot",),
+        }
+        for function, starts in panels.items():
+            with self.subTest(panel=function):
+                body = defs + '\nsource "$BASE_DIR/terminal/menus/mq-hal-menu.sh"\n' + \
+                    'source "$BASE_DIR/terminal/menus/mq-performance-menu.sh"\n' + \
+                    'print_header() { :; }\nsurface_terminal_width() { printf 80; }\n' + function
+                text = self.run_shell(body, "zsh", MQ_TERM_LINES="24",
+                                      MQ_USE_DASHBOARD_HEADER="1", NO_COLOR="1")
+                rows = [line for line in text.splitlines() if line.startswith("│")]
+                for start in starts:
+                    index = next(i for i, line in enumerate(rows) if start in line)
+                    self.assertGreater(index, 0, start)
+                    self.assertEqual(rows[index - 1].strip("│ "), "", start)
 
     def test_banner_color_roles_no_color_and_art(self):
         for name in ("brew-check", "cleanup", "env-snap", "focus", "overseer", "port-scan"):

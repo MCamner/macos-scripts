@@ -51,7 +51,7 @@ render_performance_panel() {
   surface_split_row "5. Disk Usage" "6. Network Overview" "$width" "$panel_color"
   surface_split_row "7. Battery Status" "" "$width" "$panel_color"
 
-  surface_menu_section "" "$width" "$panel_color"
+  surface_row "" "$width" "$panel_color"
   surface_menu_section "TOOLS" "$width" "$panel_color"
   surface_split_row "8. Create Snapshot" "9. Quick Watch" "$width" "$panel_color"
   surface_split_row "10. MQ Scan" "b. Back" "$width" "$panel_color"

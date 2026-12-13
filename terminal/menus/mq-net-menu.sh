@@ -11,7 +11,7 @@ print_net_menu() {
   surface_menu_section "STATUS" "$width" "$panel_color"
   surface_split_row "1. Network overview" "2. Connectivity test" "$width" "$panel_color"
   surface_split_row "3. DNS + gateway" "4. Wi-Fi / netpulse" "$width" "$panel_color"
-  surface_menu_section "" "$width" "$panel_color"
+  surface_row "" "$width" "$panel_color"
   surface_menu_section "TOOLS" "$width" "$panel_color"
   surface_split_row "5. Copy network report" "6. Port scan" "$width" "$panel_color"
   surface_split_row "7. Network quality" "8. Network ghost" "$width" "$panel_color"

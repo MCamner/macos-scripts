@@ -83,11 +83,11 @@ render_hal_panel() {
   surface_menu_section "OBSERVE" "$width" "$panel_color"
   surface_split_row "1. Brief" "2. Repo status" "$width" "$panel_color"
   surface_split_row "3. Release readiness" "4. CI status" "$width" "$panel_color"
-  surface_menu_section "" "$width" "$panel_color"
+  surface_row "" "$width" "$panel_color"
 
   surface_menu_section "INTELLIGENCE" "$width" "$panel_color"
   surface_split_row "5. Intelligence" "" "$width" "$panel_color"
-  surface_menu_section "" "$width" "$panel_color"
+  surface_row "" "$width" "$panel_color"
 
   surface_menu_section "HEALTH" "$width" "$panel_color"
   surface_split_row "6. Doctor" "7. Fix plan" "$width" "$panel_color"
@@ -95,11 +95,11 @@ render_hal_panel() {
 
   surface_menu_section "MEMORY" "$width" "$panel_color"
   surface_split_row "8. Memory" "" "$width" "$panel_color"
-  surface_menu_section "" "$width" "$panel_color"
+  surface_row "" "$width" "$panel_color"
 
   surface_menu_section "DEBUG / ADVANCED" "$width" "$panel_color"
   surface_split_row "9. Diagnostics" "10. Prompt" "$width" "$panel_color"
-  surface_menu_section "" "$width" "$panel_color"
+  surface_row "" "$width" "$panel_color"
 
   surface_split_row "b. Back" "x. Exit launcher" "$width" "$panel_color"
   surface_row "Shell needs an explicit prefix:  ! ls -la" "$width" "$panel_color"
@@ -203,6 +203,7 @@ _hal_submenu_panel() {
   for row in "$@"; do
     surface_split_row "$row" "" "$width" "$panel_color"
   done
+  surface_row "" "$width" "$panel_color"
   surface_split_row "b. Back" "" "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'

@@ -37,15 +37,15 @@ render_help_center_panel() {
   surface_menu_section "REFERENCE" "$width" "$panel_color"
   surface_split_row "1. Command index" "2. About / Status" "$width" "$panel_color"
 
-  surface_menu_section "" "$width" "$panel_color"
+  surface_row "" "$width" "$panel_color"
   surface_menu_section "INFO" "$width" "$panel_color"
   surface_split_row "3. Version" "4. Release Notes" "$width" "$panel_color"
 
-  surface_menu_section "" "$width" "$panel_color"
+  surface_row "" "$width" "$panel_color"
   surface_menu_section "SUPPORT" "$width" "$panel_color"
   surface_split_row "5. Repo in browser" "6. Repo folder" "$width" "$panel_color"
 
-  surface_menu_section "" "$width" "$panel_color"
+  surface_row "" "$width" "$panel_color"
   surface_split_row "b. Back" "" "$width" "$panel_color"
 
   surface_menu_section "" "$width" "$panel_color"

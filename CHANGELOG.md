@@ -8,6 +8,9 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+* Compact menus retain selected gaps between work groups and before navigation,
+  keeping the primary 80×24 views readable without removing actions.
+
 * Menu prompts advertise only supported input. Long panel rows wrap within their
   frame; Network and Review to Brain keep short labels at 60 columns. Menus
   omit decorative sections on low terminals while keeping every action.

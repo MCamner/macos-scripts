@@ -69,6 +69,7 @@ _dev_submenu_panel() {
   for row in "$@"; do
     surface_split_row "$row" "" "$width" "$panel_color"
   done
+  surface_row "" "$width" "$panel_color"
   surface_split_row "b. Back" "" "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
@@ -157,17 +158,17 @@ print_dev_menu() {
   surface_menu_section "" "$width" "$panel_color"
   surface_menu_section "FOLDERS" "$width" "$panel_color"
   surface_split_row "4. Folders" "" "$width" "$panel_color"
-  surface_menu_section "" "$width" "$panel_color"
+  surface_row "" "$width" "$panel_color"
   surface_menu_section "REPO" "$width" "$panel_color"
   surface_split_row "5. Create repo" "${C_WARN}6. Repo signal folder check${C_RESET}" "$width" "$panel_color"
-  surface_menu_section "" "$width" "$panel_color"
+  surface_row "" "$width" "$panel_color"
   surface_menu_section "TOOLS" "$width" "$panel_color"
   surface_split_row "7. Comment scripts" "8. Env snapshot" "$width" "$panel_color"
   surface_split_row "9. Excalidraw" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_menu_section "MENUS" "$width" "$panel_color"
   surface_split_row "10. Menus" "" "$width" "$panel_color"
-  surface_menu_section "" "$width" "$panel_color"
+  surface_row "" "$width" "$panel_color"
   surface_menu_section "B2 ATLAS" "$width" "$panel_color"
   surface_split_row "a. B2 Atlas Prompt TUI" "b. Back" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
