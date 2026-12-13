@@ -817,7 +817,7 @@ _release_submenu_panel() {
   done
   surface_split_row "b. Back" "" "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
-  printf '\n'
+  surface_menu_compact || printf '\n'
 }
 
 # Runs the changelog submenu.
@@ -871,26 +871,26 @@ print_release_menu() {
   print_header
   surface_panel_header "Release" "Release" "$width" "$panel_color"
   surface_row "Repo: $RELEASE_REPO" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_row "CHECKS" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "CHECKS" "$width" "$panel_color"
   surface_split_row "1. Release status" "${C_WARN}2. Repo signal check${C_RESET}" "$width" "$panel_color"
   surface_split_row "3. Latest tags" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_row "SHIP" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "SHIP" "$width" "$panel_color"
   surface_split_row "4. Dry run release" "5. Run release" "$width" "$panel_color"
   surface_split_row "6. Auto release" "7. Create GitHub release" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_row "CHANGELOG" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "CHANGELOG" "$width" "$panel_color"
   surface_split_row "8. Changelog" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_row "SETUP" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "SETUP" "$width" "$panel_color"
   surface_split_row "9. Setup" "b. Back" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_row "STATUS" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "STATUS" "$width" "$panel_color"
   surface_split_row "Status: $(release_status_line)" "$(release_status_next)" "$width" "$panel_color"
   surface_row "$(release_status_detail)" "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
-  printf '\n'
+  surface_menu_compact || printf '\n'
 }
 
 # Runs the menu loop.

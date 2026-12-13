@@ -122,34 +122,34 @@ render_main_menu_panel() {
   # Under the dashboard header host, user and git state are already on screen.
   if [[ "${MQ_USE_DASHBOARD_HEADER:-0}" != "1" ]]; then
     surface_row "Host: $host   User: $user   Mode: $mode   Git: $git_state" "$width" "$panel_color"
-    surface_row "" "$width" "$panel_color"
+    surface_menu_section "" "$width" "$panel_color"
   fi
 
-  surface_row "${c_core}CORE${C_RESET}${panel_color}" "$width" "$panel_color"
+  surface_menu_section "${c_core}CORE${C_RESET}${panel_color}" "$width" "$panel_color"
   surface_split_row "1. Workflows" "2. System" "$width" "$panel_color"
   surface_split_row "3. Git" "4. Release" "$width" "$panel_color"
   surface_split_row "5. Dev" "6. Repos" "$width" "$panel_color"
   surface_split_row "7. MQ HAL" "8. Agent" "$width" "$panel_color"
   surface_split_row "9. MQ Obsidian" "10. Recommendations" "$width" "$panel_color"
 
-  surface_row "" "$width" "$panel_color"
-  surface_row "${c_quick}QUICK ACCESS${C_RESET}${panel_color}" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "${c_quick}QUICK ACCESS${C_RESET}${panel_color}" "$width" "$panel_color"
   surface_split_row "p. Performance" "n. Network" "$width" "$panel_color"
   surface_split_row "h. Health Check" "z. Restart mqlaunch" "$width" "$panel_color"
   surface_split_row "v. VS Code MQ (Keychain)" "f. Full header" "$width" "$panel_color"
 
-  surface_row "" "$width" "$panel_color"
-  surface_row "${c_discover}DISCOVER${C_RESET}${panel_color}" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "${c_discover}DISCOVER${C_RESET}${panel_color}" "$width" "$panel_color"
   surface_split_row "/  Palette" "?  Help index" "$width" "$panel_color"
   surface_split_row "<command>  Run mqlaunch" "!<command>  Run shell" "$width" "$panel_color"
   surface_split_row "more: mqlaunch help" "x. Exit" "$width" "$panel_color"
 
   if [[ "${MQ_USE_DASHBOARD_HEADER:-0}" != "1" ]]; then
-    surface_row "" "$width" "$panel_color"
+    surface_menu_section "" "$width" "$panel_color"
     surface_row "Ready: choose number, type command, / palette, ? help" "$width" "$panel_color"
   fi
   surface_bottom "$width" "$panel_color"
-  printf '\n'
+  surface_menu_compact || printf '\n'
 }
 
 # Formats dual figure row for the compact terminal surface.
@@ -261,12 +261,12 @@ render_command_surface() {
   else
     surface_split_row "Welcome back ${USER_NAME}!" "Tips: $tip" "$width" "$SURFACE_COLOR"
     surface_split_row "Mode: Interactive" "Git: $git_state" "$width" "$SURFACE_COLOR"
-    surface_row "" "$width" "$SURFACE_COLOR"
+    surface_menu_section "" "$width" "$SURFACE_COLOR"
     surface_dual_figure_row "▄▄████▄▄" " ▄▄██▄▄ " "" "$width" "$SURFACE_COLOR" "$FIGURE_COLOR" "$ALT_FIGURE_COLOR"
     surface_dual_figure_row "████████" "█▀████▀█" "$system_state" "$width" "$SURFACE_COLOR" "$FIGURE_COLOR" "$ALT_FIGURE_COLOR"
     surface_dual_figure_row "██▄██▄██" "██▀██▀██" "Repo: macos-scripts" "$width" "$SURFACE_COLOR" "$FIGURE_COLOR" "$ALT_FIGURE_COLOR"
     surface_dual_figure_row " ▄█▀▀█▄ " " ▀▄██▄▀ " "$activity" "$width" "$SURFACE_COLOR" "$FIGURE_COLOR" "$ALT_FIGURE_COLOR"
-    surface_row "" "$width" "$SURFACE_COLOR"
+    surface_menu_section "" "$width" "$SURFACE_COLOR"
     surface_split_row "Host: ${HOST_NAME}" "User: ${USER_NAME}" "$width" "$SURFACE_COLOR"
     surface_split_row "Time: ${TIME}" "X. Exit launcher" "$width" "$SURFACE_COLOR"
   fi
@@ -532,7 +532,7 @@ read_main_choice() {
   local prompt_line prompt_hint prompt_color prompt_width prompt_text summary
   prompt_width="${MQ_SURFACE_WIDTH:-$(surface_terminal_width)}"
   prompt_line="$(repeat_char "$prompt_width" "─")"
-  prompt_hint=">> option, command, / palette, ? help, !shell, x exit"
+  prompt_hint=">> ${2:-option or shown key}"
   prompt_text="${label} > "
 
   prompt_color="$(surface_panel_color)"
@@ -571,7 +571,7 @@ main_loop() {
 
   while true; do
     print_main_menu
-    read_main_choice || return
+    read_main_choice "mqlaunch" "option, command, / palette, ? help, !shell, x exit" || return
     echo
     handle_main_menu_choice "$choice"
   done

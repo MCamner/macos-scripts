@@ -61,36 +61,36 @@ render_mq_obsidian_panel() {
 
   surface_panel_header "MQ Obsidian / Memory" "MEMORY" "$width" "$panel_color"
 
-  surface_row "OBSERVE" "$width" "$panel_color"
+  surface_menu_section "OBSERVE" "$width" "$panel_color"
   surface_split_row "1. Open repo" "2. Open vault" "$width" "$panel_color"
   surface_split_row "3. Open roadmap" "4. Open context docs" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
 
-  surface_row "CHECK" "$width" "$panel_color"
+  surface_menu_section "CHECK" "$width" "$panel_color"
   surface_split_row "5. Public-safe checks" "6. Token budget" "$width" "$panel_color"
   surface_split_row "7. Doctor" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
 
-  surface_row "CONTEXT" "$width" "$panel_color"
+  surface_menu_section "CONTEXT" "$width" "$panel_color"
   surface_split_row "8. Generate task-pack" "9. Open latest task-pack" "$width" "$panel_color"
   surface_split_row "10. Export repo context" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
 
-  surface_row "INBOX" "$width" "$panel_color"
+  surface_menu_section "INBOX" "$width" "$panel_color"
   surface_split_row "11. Show memory inbox" "12. Triage learning inbox" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
 
-  surface_row "MAINTAIN" "$width" "$panel_color"
+  surface_menu_section "MAINTAIN" "$width" "$panel_color"
   surface_split_row "13. Regenerate memory views" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
 
-  surface_row "NAVIGATE" "$width" "$panel_color"
+  surface_menu_section "NAVIGATE" "$width" "$panel_color"
   surface_split_row "14. Open any view (manifest)" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
 
   surface_split_row "b. Back" "x. Exit launcher" "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
-  printf "\n"
+  surface_menu_compact || printf "\n"
 }
 
 # Shows missing mqobsidian repo message.
@@ -103,7 +103,7 @@ mq_obsidian_missing() {
   fi
   surface_panel_header "MQ Obsidian / Memory" "MEMORY" "$width" "$panel_color"
   surface_row "Repo not found: $MQ_OBSIDIAN_DIR" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
   surface_row "Expected local repo: ~/mqobsidian" "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   _mq_obsidian_pause_enter

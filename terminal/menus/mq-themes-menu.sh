@@ -45,7 +45,7 @@ print_themes_menu() {
   surface_split_row " 3. Apply green" " 4. Apply minimal" "$width" "$color"
   surface_split_row " 5. Apply ice" " 6. Apply macos" "$width" "$color"
   surface_split_row " 7. Reset theme" " b. Back" "$width" "$color"
-  surface_row "" "$width" "$color"
+  surface_menu_section "" "$width" "$color"
   surface_bottom "$width" "$color"
   printf '\n'
 }

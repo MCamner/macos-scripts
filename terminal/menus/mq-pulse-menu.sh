@@ -23,24 +23,24 @@ print_pulse_menu() {
 
   print_header
   surface_panel_header "MQ Pulse" "Operator Status" "$width" "$panel_color"
-  surface_row "OVERVIEW" "$width" "$panel_color"
+  surface_menu_section "OVERVIEW" "$width" "$panel_color"
   surface_split_row "1. Full Pulse" "2. Attention" "$width" "$panel_color"
   surface_split_row "3. Next action" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_row "ENVIRONMENT" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "ENVIRONMENT" "$width" "$panel_color"
   surface_split_row "4. System" "5. Repositories" "$width" "$panel_color"
   surface_split_row "6. MQ Stack" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_row "STATE" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "STATE" "$width" "$panel_color"
   surface_split_row "7. Memory" "8. Git / GitHub" "$width" "$panel_color"
   surface_split_row "9. Quality" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_row "TOOLS" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "TOOLS" "$width" "$panel_color"
   surface_split_row "10. Refresh" "b. Back" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
   surface_row "Read-only. Every row runs mqlaunch pulse or next." "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
-  printf '\n'
+  surface_menu_compact || printf '\n'
 }
 
 # Runs one Pulse view and remembers it, so Refresh repeats what was last read

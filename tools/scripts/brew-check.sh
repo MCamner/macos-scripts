@@ -3,10 +3,10 @@ set -euo pipefail
 
 BASE_DIR="${MACOS_SCRIPTS_HOME:-$HOME/macos-scripts}"
 # The box (surface_*) and the separator prompt (read_menu_choice) come from the
-# shared terminal UI, so this menu matches the mqlaunch submenus. tools/cli is
-# sourced second: its colours drive the check output below and stay as they were.
-source "$BASE_DIR/ui/terminal-ui/mq-ui.sh"
+# shared terminal UI, so this menu matches the mqlaunch submenus. Load CLI
+# helpers first, then let the shared theme own the colours for both surfaces.
 source "$BASE_DIR/tools/cli/mq-ui.sh"
+source "$BASE_DIR/ui/terminal-ui/mq-ui.sh"
 
 # The banner subtitle, and the description generate-wiki-command-ref.sh
 # publishes for this script (its APP_NAME rule runs before the header rules).

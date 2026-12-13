@@ -777,19 +777,19 @@ print_document_functions_menu() {
 
   clear_screen
   surface_panel_header "Document Functions" "Docs" "$width" "$panel_color"
-  surface_row "PREVIEW" "$width" "$panel_color"
+  surface_menu_section "PREVIEW" "$width" "$panel_color"
   surface_split_row "1. Preview active areas" "2. Preview selected" "$width" "$panel_color"
   surface_split_row "3. Diff selected" "4. Check selected" "$width" "$panel_color"
   surface_split_row "5. Quality selected" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_row "UPDATE" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "UPDATE" "$width" "$panel_color"
   surface_split_row "6. Update selected" "7. Auto comment" "$width" "$panel_color"
   surface_split_row "8. Ollama review" "9. mq-agent review" "$width" "$panel_color"
   surface_split_row "b. Back" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
-  printf '\n'
+  surface_menu_compact || printf '\n'
 }
 
 # Documents functions menu loop.
@@ -837,14 +837,14 @@ print_tools_skills_menu() {
 
   clear_screen
   surface_panel_header "Skills" "Tools" "$width" "$panel_color"
-  surface_row "SKILLS" "$width" "$panel_color"
+  surface_menu_section "SKILLS" "$width" "$panel_color"
   surface_split_row "1. Audit" "2. Validate" "$width" "$panel_color"
   surface_split_row "3. Ecosystem validate" "4. Browse" "$width" "$panel_color"
   surface_split_row "b. Back" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
-  printf '\n'
+  surface_menu_compact || printf '\n'
 }
 
 # Runs the skills submenu loop.
@@ -890,10 +890,10 @@ print_tools_skills_browse() {
     (( ${#text} > inner )) && text="${text:0:$(( inner - 1 ))}…"
     surface_row "$text" "$width" "$panel_color"
   done <<<"$listing"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
   surface_row "Number opens SKILL.md · b. Back" "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
-  printf '\n'
+  surface_menu_compact || printf '\n'
 }
 
 # Runs the skill browser: pick a number, read that SKILL.md in a pager.
@@ -944,14 +944,14 @@ print_tools_repos_menu() {
 
   clear_screen
   surface_panel_header "Repos" "Tools" "$width" "$panel_color"
-  surface_row "REPOS" "$width" "$panel_color"
+  surface_menu_section "REPOS" "$width" "$panel_color"
   surface_split_row "1. Summary" "2. Diff summary" "$width" "$panel_color"
   surface_split_row "3. Status" "" "$width" "$panel_color"
   surface_split_row "b. Back" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
-  printf '\n'
+  surface_menu_compact || printf '\n'
 }
 
 # Runs the repos submenu loop.
@@ -984,13 +984,13 @@ print_tools_markdown_menu() {
 
   clear_screen
   surface_panel_header "Markdown" "Tools" "$width" "$panel_color"
-  surface_row "MARKDOWN" "$width" "$panel_color"
+  surface_menu_section "MARKDOWN" "$width" "$panel_color"
   surface_split_row "1. Markdown lint" "2. Markdown fix" "$width" "$panel_color"
   surface_split_row "b. Back" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
-  printf '\n'
+  surface_menu_compact || printf '\n'
 }
 
 # Runs the markdown submenu loop.
@@ -1020,22 +1020,22 @@ print_tools_menu() {
 
   print_header
   surface_panel_header "Tools Menu" "Tools" "$width" "$panel_color"
-  surface_row "REFERENCE" "$width" "$panel_color"
+  surface_menu_section "REFERENCE" "$width" "$panel_color"
   surface_split_row "1. Open dashboard" "2. Open terminal guide" "$width" "$panel_color"
   surface_split_row "3. Show key paths" "4. Show git status" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_row "WORKBENCH" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "WORKBENCH" "$width" "$panel_color"
   surface_split_row "5. Boot Maker" "6. Document functions" "$width" "$panel_color"
   surface_split_row "7. Smoke test" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_row "ECOSYSTEM" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "ECOSYSTEM" "$width" "$panel_color"
   surface_split_row "8. Skills" "9. Repos" "$width" "$panel_color"
   surface_split_row "10. Markdown" "" "$width" "$panel_color"
   surface_split_row "b. Back" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
-  printf '\n'
+  surface_menu_compact || printf '\n'
 }
 
 # Runs the menu loop.

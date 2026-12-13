@@ -80,31 +80,31 @@ render_hal_panel() {
 
   surface_panel_header "MQ HAL" "HAL" "$width" "$panel_color"
 
-  surface_row "OBSERVE" "$width" "$panel_color"
+  surface_menu_section "OBSERVE" "$width" "$panel_color"
   surface_split_row "1. Brief" "2. Repo status" "$width" "$panel_color"
   surface_split_row "3. Release readiness" "4. CI status" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
 
-  surface_row "INTELLIGENCE" "$width" "$panel_color"
+  surface_menu_section "INTELLIGENCE" "$width" "$panel_color"
   surface_split_row "5. Intelligence" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
 
-  surface_row "HEALTH" "$width" "$panel_color"
+  surface_menu_section "HEALTH" "$width" "$panel_color"
   surface_split_row "6. Doctor" "7. Fix plan" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
 
-  surface_row "MEMORY" "$width" "$panel_color"
+  surface_menu_section "MEMORY" "$width" "$panel_color"
   surface_split_row "8. Memory" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
 
-  surface_row "DEBUG / ADVANCED" "$width" "$panel_color"
+  surface_menu_section "DEBUG / ADVANCED" "$width" "$panel_color"
   surface_split_row "9. Diagnostics" "10. Prompt" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
 
   surface_split_row "b. Back" "x. Exit launcher" "$width" "$panel_color"
   surface_row "Shell needs an explicit prefix:  ! ls -la" "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
-  printf '\n'
+  surface_menu_compact || printf '\n'
 }
 
 # Shows the missing mq-hal message.
@@ -120,7 +120,7 @@ hal_menu_missing() {
   fi
   surface_panel_header "MQ HAL" "HAL" "$width" "$panel_color"
   surface_row "HAL backend not found: $MQ_HAL_BIN" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
   surface_row "Check: ls -l ~/mq-hal/bin/mq-hal" "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   _hal_pause_enter
@@ -205,7 +205,7 @@ _hal_submenu_panel() {
   done
   surface_split_row "b. Back" "" "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
-  printf '\n'
+  surface_menu_compact || printf '\n'
 }
 
 # Reads a submenu choice into REPLY, falling back when read_menu_choice is absent.
@@ -411,7 +411,7 @@ mq_hal_menu_main() {
     render_hal_panel
 
     if command -v read_main_choice >/dev/null 2>&1; then
-      read_main_choice "hal" || break
+      read_main_choice "hal" "option or shown key, !shell, b back, x exit" || break
     else
       printf '\nhal> '
       read -r choice

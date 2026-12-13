@@ -32,26 +32,26 @@ render_help_center_panel() {
 
   surface_top "Help" "$width" "$panel_color"
   surface_row "Host: $host   User: $user   Mode: $mode   Git: $git_state" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
 
-  surface_row "REFERENCE" "$width" "$panel_color"
+  surface_menu_section "REFERENCE" "$width" "$panel_color"
   surface_split_row "1. Command index" "2. About / Status" "$width" "$panel_color"
 
-  surface_row "" "$width" "$panel_color"
-  surface_row "INFO" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "INFO" "$width" "$panel_color"
   surface_split_row "3. Version" "4. Release Notes" "$width" "$panel_color"
 
-  surface_row "" "$width" "$panel_color"
-  surface_row "SUPPORT" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "SUPPORT" "$width" "$panel_color"
   surface_split_row "5. Repo in browser" "6. Repo folder" "$width" "$panel_color"
 
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
   surface_split_row "b. Back" "" "$width" "$panel_color"
 
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
-  printf '\n'
+  surface_menu_compact || printf '\n'
 }
 
 # Opens help center menu.

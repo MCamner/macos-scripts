@@ -8,18 +8,18 @@ print_net_menu() {
 
   print_header
   surface_panel_header "Network" "Network" "$width" "$panel_color"
-  surface_row "STATUS" "$width" "$panel_color"
+  surface_menu_section "STATUS" "$width" "$panel_color"
   surface_split_row "1. Network overview" "2. Connectivity test" "$width" "$panel_color"
-  surface_split_row "3. DNS + gateway" "4. Wi-Fi / netpulse diagnostic" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_row "TOOLS" "$width" "$panel_color"
+  surface_split_row "3. DNS + gateway" "4. Wi-Fi / netpulse" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "TOOLS" "$width" "$panel_color"
   surface_split_row "5. Copy network report" "6. Port scan" "$width" "$panel_color"
   surface_split_row "7. Network quality" "8. Network ghost" "$width" "$panel_color"
   surface_split_row "9. Open Network Settings" "b. Back" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
-  printf '\n'
+  surface_menu_compact || printf '\n'
 }
 
 # Routes the net menu selection to the matching action.

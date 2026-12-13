@@ -276,24 +276,24 @@ print_workflows_menu() {
 
   print_header
   surface_panel_header "Workflows" "Workflows" "$width" "$panel_color"
-  surface_row "PROJECT" "$width" "$panel_color"
+  surface_menu_section "PROJECT" "$width" "$panel_color"
   surface_split_row "1. Workflows status" "2. Run project boot" "$width" "$panel_color"
   surface_split_row "3. Custom project boot" "4. Run project check" "$width" "$panel_color"
   surface_split_row "5. Custom project check" "6. Open workflows folder" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_row "REFERENCE" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "REFERENCE" "$width" "$panel_color"
   surface_split_row "7. Open workflows README" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_row "WORKSPACE" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "WORKSPACE" "$width" "$panel_color"
   surface_split_row "8. Workspace snapshots" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_row "HEALTH" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "HEALTH" "$width" "$panel_color"
   surface_split_row "9. Validate workflows" "10. Demo flow (full stack)" "$width" "$panel_color"
   surface_split_row "b. Back" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
-  printf '\n'
+  surface_menu_compact || printf '\n'
 }
 
 

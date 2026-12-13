@@ -8,17 +8,17 @@ print_ai_menu() {
 
   print_header
   surface_panel_header "AI Modes" "AI" "$width" "$panel_color"
-  surface_row "MODES" "$width" "$panel_color"
+  surface_menu_section "MODES" "$width" "$panel_color"
   surface_split_row "1. Auto Mode" "2. Atlas One" "$width" "$panel_color"
   surface_split_row "3. Atlas Router" "4. Decision" "$width" "$panel_color"
   surface_split_row "5. Research" "6. Root Cause" "$width" "$panel_color"
   surface_split_row "7. Problem Solving" "8. Prompt Debugger" "$width" "$panel_color"
   surface_split_row "9. AI Menu" "t. B2 Atlas TUI" "$width" "$panel_color"
   surface_split_row "b. Back" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
-  printf '\n'
+  surface_menu_compact || printf '\n'
 }
 
 # Routes the ai menu selection to the matching action.

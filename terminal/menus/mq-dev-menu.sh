@@ -71,7 +71,7 @@ _dev_submenu_panel() {
   done
   surface_split_row "b. Back" "" "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
-  printf '\n'
+  surface_menu_compact || printf '\n'
 }
 
 # Runs the prompt-library submenu.
@@ -149,31 +149,31 @@ print_dev_menu() {
 
   print_header
   surface_panel_header "Prompt Tools" "Dev" "$width" "$panel_color"
-  surface_row "PROMPTS" "$width" "$panel_color"
+  surface_menu_section "PROMPTS" "$width" "$panel_color"
   surface_split_row "1. Prompts" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_row "MQLAUNCH" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "MQLAUNCH" "$width" "$panel_color"
   surface_split_row "2. Edit mqlaunch" "3. Backup mqlaunch" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_row "FOLDERS" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "FOLDERS" "$width" "$panel_color"
   surface_split_row "4. Folders" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_row "REPO" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "REPO" "$width" "$panel_color"
   surface_split_row "5. Create repo" "${C_WARN}6. Repo signal folder check${C_RESET}" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_row "TOOLS" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "TOOLS" "$width" "$panel_color"
   surface_split_row "7. Comment scripts" "8. Env snapshot" "$width" "$panel_color"
   surface_split_row "9. Excalidraw" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_row "MENUS" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "MENUS" "$width" "$panel_color"
   surface_split_row "10. Menus" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_row "B2 ATLAS" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "B2 ATLAS" "$width" "$panel_color"
   surface_split_row "a. B2 Atlas Prompt TUI" "b. Back" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
-  printf '\n'
+  surface_menu_compact || printf '\n'
 }
 
 # Routes a dev menu selection to its script, submenu, or fallback path.
@@ -206,7 +206,7 @@ dev_menu_loop() {
   while true; do
     print_dev_menu
     if command -v read_main_choice >/dev/null 2>&1; then
-      read_main_choice || break
+      read_main_choice "dev" || break
     else
       printf "\nmqlaunch > "
       read -r choice

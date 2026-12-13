@@ -136,6 +136,16 @@ surface_row() {
   local width="$2"
   local color="$3"
   local inner=$(( width - 4 ))
+  # Keep complete paths and labels: overflow wraps instead of moving the border.
+  if (( $(surface_visible_len "$text") > inner )); then
+    local esc
+    esc="$(printf '\033')"
+    text="$(printf '%s' "$text" | sed "s/${esc}\\[[0-9;]*m//g")"
+    while (( ${#text} > inner )); do
+      printf "%b│ %s │%b\n" "$color" "${text:0:$inner}" "$C_RESET"
+      text="${text:$inner}"
+    done
+  fi
   printf "%b│ %s │%b\n" "$color" "$(surface_pad "$text" "$inner")" "$C_RESET"
 }
 
@@ -149,6 +159,11 @@ surface_split_row() {
   inner=$(( width - 4 ))
   left_width=$(( inner / 2 ))
   right_width=$(( inner - left_width - 1 ))
+  if (( $(surface_visible_len "$left") > left_width || $(surface_visible_len "$right") > right_width )); then
+    surface_row "$left" "$width" "$color"
+    [[ -z "$right" ]] || surface_row "$right" "$width" "$color"
+    return 0
+  fi
   printf "%b│ %s %s │%b\n" \
     "$color" \
     "$(surface_pad "$left" "$left_width")" \
@@ -448,7 +463,10 @@ empty_row() {
 header_dual_row() {
   local left="$1"
   local right="$2"
-  printf "%-54s %33s\n" "$left" "$right"
+  local width left_width
+  width="$(surface_terminal_width)"
+  left_width=$(( width - 18 ))
+  printf "%s %17s\n" "$(surface_pad "${left:0:$left_width}" "$left_width")" "$right"
 }
 
 # Waits for Enter, except when output is not interactive or MQ_NO_TUI is set.
@@ -500,16 +518,18 @@ mq_wants_plain_output() {
 # a terminal.
 read_menu_choice() {
   local label="${2:-mqlaunch}"
+  local hint="${3:-option or shown key}"
   local sep_width sep sep_color
 
   sep_width="$(surface_terminal_width)"
   sep="$(repeat_char "$sep_width" "─")"
   sep_color="$(surface_panel_color)"
 
-  printf "\n%b%s%b\n" "$sep_color" "$sep" "${C_RESET:-}"
+  surface_menu_compact || printf '\n'
+  printf "%b%s%b\n" "$sep_color" "$sep" "${C_RESET:-}"
   printf "%b%s > %b\n" "${C_TITLE:-}" "$label" "${C_RESET:-}"
   printf "%b%s%b\n" "$sep_color" "$sep" "${C_RESET:-}"
-  printf "%b>> option, mqlaunch command, shell command, or x to exit%b\n" "${C_DIM:-}" "${C_RESET:-}"
+  printf "%b>> %s%b\n" "${C_DIM:-}" "$hint" "${C_RESET:-}"
   if [[ -t 0 && -t 1 ]]; then
     printf "\033[3A\r"
     printf "%b%s > %b" "${C_TITLE:-}" "$label" "${C_RESET:-}"
@@ -613,6 +633,18 @@ mq_terminal_lines() {
   printf '%s' "$lines"
 }
 
+# Dense menus keep every action but omit decorative section rows on low screens.
+surface_menu_compact() {
+  local lines
+  lines="$(mq_terminal_lines)"
+  (( lines > 0 && lines <= 30 ))
+}
+
+surface_menu_section() {
+  surface_menu_compact && return 0
+  surface_row "$@"
+}
+
 # Answers which dashboard header to draw: "full" or "compact".
 #
 # The full header is 38 lines. Drawn on every redraw it pushed the menu off a
@@ -654,6 +686,8 @@ mq_header_mark_shown() {
 # The rows that follow are content and still print.
 print_header() {
   local dashboard nickname
+  local BOX_INNER
+  BOX_INNER="$(surface_terminal_width)"
 
   mq_wants_plain_output && return 0
 

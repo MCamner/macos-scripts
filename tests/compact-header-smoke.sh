@@ -43,7 +43,7 @@ grep -qE "MEM .*BAT " <<<"$compact" || fail "MEM/BAT missing"
 # Host and user in bold white — the frame's white, spelled out so the terminal
 # cannot remap it. Not red: line 2 turns red at HIGH git severity, and two red
 # lines stacked would hide which one is the warning.
-coloured="$(cd "$TMP" && MQ_DASHBOARD_LAYOUT=compact MQ_DASHBOARD_FORCE_COLOR=1 \
+coloured="$(cd "$TMP" && NO_COLOR='' MQ_DASHBOARD_LAYOUT=compact MQ_DASHBOARD_FORCE_COLOR=1 \
   MACOS_SCRIPTS_HOME="$ROOT" bash "$DASHBOARD" MQ test ONLINE 2>/dev/null)"
 host="$(hostname -s 2>/dev/null || hostname)"
 grep -qF $'\033[1m\033[97m\033[38;2;255;255;255m'"$host · " <<<"$coloured" \
@@ -91,7 +91,7 @@ echo "[7/7] main menu section headings have three distinct colours, frame intact
 # Both shells: mqlaunch.sh sources the menu from zsh, which reads $'...' inside
 # "${var:-...}" literally where bash expands it.
 for sh in bash zsh; do
-panel="$(MACOS_SCRIPTS_HOME="$ROOT" MQ_DASHBOARD_FORCE_COLOR=1 MQ_USE_DASHBOARD_HEADER=1 "$sh" -c '
+panel="$(NO_COLOR='' MQ_TERM_LINES=60 MACOS_SCRIPTS_HOME="$ROOT" MQ_DASHBOARD_FORCE_COLOR=1 MQ_USE_DASHBOARD_HEADER=1 "$sh" -c '
   BASE_DIR="$1"; source "$2"; source "$3"; render_main_menu_panel' _ "$ROOT" "$UI" "$MAIN_MENU" 2>/dev/null)"
 ! grep -qF "\$'" <<<"$panel" || fail "$sh: a colour escape printed literally"
 codes="$(for h in "CORE" "QUICK ACCESS" "DISCOVER"; do

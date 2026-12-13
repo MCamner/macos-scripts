@@ -95,6 +95,12 @@ from the last fresh Pulse run (`MQ_HEALTH_MAX_AGE`, default 3600 s). PASS, a sta
 - One panel per screen: clear, header, rows, bottom, blank line, prompt block.
 - Numbered options; `b`/`B` goes back. An invalid choice gets `ui_err` + `pause_enter`.
 - Panel functions end with `printf '\n'`, not a separator. The prompt block draws its own rules.
+- Prompts offer only supported input. `read_menu_choice` and `read_main_choice`
+  default to `option or shown key`; command, palette and shell hints are explicit
+  arguments on screens that implement them. Back/quit keys stay visible in the panel.
+- On terminals up to 30 lines high, menus omit decorative section rows
+  through `surface_menu_section`, keeping all action labels and shortcuts. The
+  panel/prompt gap is reduced too; ASCII headers remain available.
 
 ---
 
@@ -131,8 +137,13 @@ Flat.
 ## 8. Responsive Behavior
 
 - Panels follow the terminal width at draw time.
-- Rows are padded to the visible width by `surface_pad`. It does not truncate: text longer
-  than the row pushes the right border out, so keep row text short or shorten it first.
+- Rows are padded to the visible width by `surface_pad`. `surface_row` wraps overflow
+  without discarding text; a split row stacks its cells when either exceeds its column.
+  Wrapped text drops inline ANSI styling so escape sequences cannot be split. Keep
+  action labels short to preserve two columns at 60 columns.
+- Standalone ASCII banners remain intact. Their colour aliases use the shared `C_*`
+  roles, including the theme and `NO_COLOR` guard.
+- The shared legacy header keeps its ghost figure and follows the panel width.
 
 ---
 
