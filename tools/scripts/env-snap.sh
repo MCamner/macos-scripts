@@ -4,18 +4,14 @@ set -euo pipefail
 BASE_DIR="${MACOS_SCRIPTS_HOME:-$HOME/macos-scripts}"
 # The box (surface_*) and the separator prompt (read_menu_choice) come from the
 # shared terminal UI, so this menu matches the mqlaunch submenus. Sourced before
-# the local colours and print_header below, which keep their own definitions.
+# the banner below; colour aliases follow the shared theme and NO_COLOR.
 source "$BASE_DIR/ui/terminal-ui/mq-ui.sh"
 
-CYAN='\033[0;36m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-RED='\033[0;31m'
-NC='\033[0m'
-
-if [[ ! -t 1 ]]; then
-  CYAN='' GREEN='' YELLOW='' RED='' NC=''
-fi
+CYAN="$C_TITLE"
+GREEN="$C_OK"
+YELLOW="$C_WARN"
+RED="$C_ERR"
+NC="$C_RESET"
 
 SNAP_DIR="${HOME}/.local/share/mq-env-snap"
 

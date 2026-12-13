@@ -181,17 +181,17 @@ print_shortcuts_menu() {
 
   print_header
   surface_panel_header "Shortcuts" "Shortcuts" "$width" "$panel_color"
-  surface_row "BROWSE" "$width" "$panel_color"
+  surface_menu_section "BROWSE" "$width" "$panel_color"
   surface_split_row "1. List shortcuts" "2. List folders" "$width" "$panel_color"
   surface_split_row "3. Search shortcuts" "4. Run shortcut" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_row "ACTIONS" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "ACTIONS" "$width" "$panel_color"
   surface_split_row "5. View shortcut" "6. Open Shortcuts app" "$width" "$panel_color"
   surface_split_row "7. Show mqshortcuts help" "b. Back" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
-  printf '\n'
+  surface_menu_compact || printf '\n'
 }
 
 # Runs the menu loop.

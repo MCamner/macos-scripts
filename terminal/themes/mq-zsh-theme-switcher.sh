@@ -217,17 +217,19 @@ show_list() {
 
 # Prints menu.
 print_menu() {
+  local width panel_color
+  width="$(surface_terminal_width)"
+  panel_color="$(surface_panel_color)"
   print_header
-  row_bold "ZSH THEME SWITCHER"
-  empty_row
-
-  row2 " 1. Show current theme" " 2. List themes"
-  row2 " 3. Apply amber" " 4. Apply green"
-  row2 " 5. Apply minimal" " 6. Apply ice"
-  row2 " 7. Apply macos" " 8. Reset theme"
-  row2 " 0. Exit" ""
-
-  print_footer
+  surface_panel_header "ZSH Theme Switcher" "Themes" "$width" "$panel_color"
+  surface_row "THEMES" "$width" "$panel_color"
+  surface_split_row "1. Show current theme" "2. List themes" "$width" "$panel_color"
+  surface_split_row "3. Apply amber" "4. Apply green" "$width" "$panel_color"
+  surface_split_row "5. Apply minimal" "6. Apply ice" "$width" "$panel_color"
+  surface_split_row "7. Apply macos" "8. Reset theme" "$width" "$panel_color"
+  surface_split_row "b. Back" "" "$width" "$panel_color"
+  surface_bottom "$width" "$panel_color"
+  printf '\n'
 }
 
 # Runs the menu loop.
@@ -235,7 +237,7 @@ menu_loop() {
   local choice
   while true; do
     print_menu
-    read_menu_choice "Select option [0-8] > " || return
+    read_menu_choice "" "themes" || return
     choice="$REPLY"
     echo
 
@@ -248,7 +250,8 @@ menu_loop() {
       6) apply_theme ice ;;
       7) apply_theme macos ;;
       8) reset_theme ;;
-      0) ui_ok "Exiting."; break ;;
+      0|b|B|back|q|Q|x|X|exit) break ;;
+      "") continue ;;
       *) ui_err "Invalid option."; pause_enter ;;
     esac
   done

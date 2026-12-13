@@ -647,13 +647,13 @@ print_repo_submenu() {
 
   print_header
   surface_panel_header "Repo and remote" "git" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_row "REPO AND REMOTE" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "REPO AND REMOTE" "$width" "$panel_color"
   surface_split_row "1. Open repo on GitHub" "2. Open local repo folder" "$width" "$panel_color"
   surface_split_row "3. Change repo path" "b. Back" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
-  printf '\n'
+  surface_menu_compact || printf '\n'
 }
 
 # Runs the repo-and-remote submenu loop.
@@ -686,20 +686,20 @@ print_git_menu() {
   print_header
   surface_panel_header "Git Menu" "Git" "$width" "$panel_color"
   surface_row "Repo: $CURRENT_REPO" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_row "WORKSPACE" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "WORKSPACE" "$width" "$panel_color"
   surface_split_row "1. Repo status" "2. Diff risk analysis" "$width" "$panel_color"
   surface_split_row "3. Suggest commit message" "4. Next recommended action" "$width" "$panel_color"
   surface_split_row "5. Stage selected files" "6. Commit staged changes" "$width" "$panel_color"
   surface_split_row "7. Safe push" "8. Pull with rebase" "$width" "$panel_color"
   surface_split_row "9. Merge pull request" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_row "REPO" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "REPO" "$width" "$panel_color"
   surface_split_row "10. Repo and remote" "b. Back" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
-  printf '\n'
+  surface_menu_compact || printf '\n'
 }
 
 # Runs the menu loop.

@@ -68,7 +68,7 @@ echo "[3/6] a menu with no terminal renders once, not in a loop"
 # failed read would also exit 0 eventually, after filling the caller's pipe.
 for menu in system theme tools; do
   headless "$menu" || true
-  drawn="$(grep -c 'option, mqlaunch command' "$WORK/out" || true)"
+  drawn="$(grep -c 'option or shown key' "$WORK/out" || true)"
   if [[ "$drawn" -ne 1 ]]; then
     echo "FAIL: $menu drew its prompt $drawn times, want exactly 1" >&2
     exit 1
@@ -111,7 +111,7 @@ def run(cmd):
 for cmd in ("system", "theme", "tools"):
     status, out = run(cmd)
     assert status == 0, f"{cmd} on a pty with closed stdin exited {status}, want 0"
-    drawn = out.count(b"option, mqlaunch command")
+    drawn = out.count(b"option or shown key")
     assert drawn == 1, f"{cmd} drew its prompt {drawn} times on a pty, want 1"
 
 # The documented exception. `repos` is not a menu: it asks for the repo picker,

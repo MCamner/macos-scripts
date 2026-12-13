@@ -43,20 +43,20 @@ render_performance_panel() {
 
   surface_top "Performance Hub" "$width" "$panel_color"
   surface_row "Health Score: ${color}${score}/100${C_RESET} ($perf_status)" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
 
-  surface_row "MONITORING" "$width" "$panel_color"
+  surface_menu_section "MONITORING" "$width" "$panel_color"
   surface_split_row "1. Overview" "2. Detailed Health" "$width" "$panel_color"
   surface_split_row "3. Top CPU" "4. Top Memory" "$width" "$panel_color"
   surface_split_row "5. Disk Usage" "6. Network Overview" "$width" "$panel_color"
   surface_split_row "7. Battery Status" "" "$width" "$panel_color"
 
-  surface_row "" "$width" "$panel_color"
-  surface_row "TOOLS" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "TOOLS" "$width" "$panel_color"
   surface_split_row "8. Create Snapshot" "9. Quick Watch" "$width" "$panel_color"
   surface_split_row "10. MQ Scan" "b. Back" "$width" "$panel_color"
 
-  surface_row "" "$width" "$panel_color"
+  surface_menu_section "" "$width" "$panel_color"
   surface_row "Signals: Load $(perf_load_1m) | Disk $(perf_disk_percent_root)% | Batt $(perf_battery_display)%" "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
 }
@@ -71,7 +71,7 @@ open_performance_menu() {
     
     # Reuse the main choice reader logic for consistency
     if command -v read_main_choice >/dev/null 2>&1; then
-      read_main_choice || return
+      read_main_choice "performance" "option or shown key, !shell, b back, x exit" || return
     else
       printf "\nmqlaunch > "
       # `|| return`, because without it end-of-input left choice empty and the

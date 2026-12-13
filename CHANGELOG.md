@@ -6,6 +6,16 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+* Menu prompts advertise only supported input. Long panel rows wrap within their
+  frame; Network and Review to Brain keep short labels at 60 columns. Menus
+  omit decorative sections on low terminals while keeping every action.
+* ZSH Theme Switcher uses the shared panel and prompt, with `b` to return;
+  `0` remains an exit alias. Standalone tool banners keep their ASCII art and
+  follow the shared theme and `NO_COLOR` colours. The legacy header keeps its
+  ghost figure within the terminal width.
+
 ## [2.9.0] - 2026-12-11
 
 ### Added
