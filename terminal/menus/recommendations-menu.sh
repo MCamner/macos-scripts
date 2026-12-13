@@ -64,7 +64,7 @@ render_recommendations_panel() {
     surface_split_row "1. List recommendations" "2. Show pattern detail" "$width" "$panel_color"
     surface_split_row "3. Show pattern template" "4. Copy pattern template" "$width" "$panel_color"
     surface_split_row "5. Doctor" "" "$width" "$panel_color"
-    surface_menu_section "" "$width" "$panel_color"
+    surface_row "" "$width" "$panel_color"
     surface_split_row "b. Back" "x. Exit launcher" "$width" "$panel_color"
     surface_bottom "$width" "$panel_color"
     printf "\n"

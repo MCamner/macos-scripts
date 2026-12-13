@@ -698,7 +698,7 @@ print_header() {
       layout="$(mq_header_layout)"
       print_dashboard_header "$dashboard" "$layout"
       mq_header_mark_shown
-      printf '\n'
+      surface_menu_compact || printf '\n'
       return
     fi
   fi

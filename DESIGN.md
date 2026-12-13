@@ -100,7 +100,9 @@ from the last fresh Pulse run (`MQ_HEALTH_MAX_AGE`, default 3600 s). PASS, a sta
   arguments on screens that implement them. Back/quit keys stay visible in the panel.
 - On terminals up to 30 lines high, menus omit decorative section rows
   through `surface_menu_section`, keeping all action labels and shortcuts. The
-  panel/prompt gap is reduced too; ASCII headers remain available.
+  panel/prompt gap is reduced too; ASCII headers remain available. Selected blank
+  rows between work groups and before standalone Back rows remain visible even
+  in compact mode; these use `surface_row` rather than `surface_menu_section`.
 
 ---
 

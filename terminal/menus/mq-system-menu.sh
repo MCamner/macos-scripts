@@ -10,11 +10,11 @@ render_system_panel() {
   surface_menu_section "OBSERVE" "$width" "$panel_color"
   surface_split_row "1. Performance" "2. Network" "$width" "$panel_color"
   surface_split_row "3. Processes" "" "$width" "$panel_color"
-  surface_menu_section "" "$width" "$panel_color"
+  surface_row "" "$width" "$panel_color"
   surface_menu_section "HEALTH" "$width" "$panel_color"
   surface_split_row "4. Doctor" "5. Checks" "$width" "$panel_color"
   surface_split_row "6. Debug bundle" "" "$width" "$panel_color"
-  surface_menu_section "" "$width" "$panel_color"
+  surface_row "" "$width" "$panel_color"
   surface_menu_section "MAINTAIN" "$width" "$panel_color"
   surface_split_row "7. Maintenance" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
@@ -23,7 +23,7 @@ render_system_panel() {
   surface_menu_section "" "$width" "$panel_color"
   surface_menu_section "OPEN" "$width" "$panel_color"
   surface_split_row "9. Repo folder" "10. Repo in browser" "$width" "$panel_color"
-  surface_menu_section "" "$width" "$panel_color"
+  surface_row "" "$width" "$panel_color"
   surface_split_row "b. Back" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
@@ -55,6 +55,7 @@ _system_submenu_panel() {
   for row in "$@"; do
     surface_split_row "$row" "" "$width" "$panel_color"
   done
+  surface_row "" "$width" "$panel_color"
   surface_split_row "b. Back" "" "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'

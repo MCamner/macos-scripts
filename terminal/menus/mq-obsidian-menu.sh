@@ -64,7 +64,7 @@ render_mq_obsidian_panel() {
   surface_menu_section "OBSERVE" "$width" "$panel_color"
   surface_split_row "1. Open repo" "2. Open vault" "$width" "$panel_color"
   surface_split_row "3. Open roadmap" "4. Open context docs" "$width" "$panel_color"
-  surface_menu_section "" "$width" "$panel_color"
+  surface_row "" "$width" "$panel_color"
 
   surface_menu_section "CHECK" "$width" "$panel_color"
   surface_split_row "5. Public-safe checks" "6. Token budget" "$width" "$panel_color"
@@ -74,7 +74,7 @@ render_mq_obsidian_panel() {
   surface_menu_section "CONTEXT" "$width" "$panel_color"
   surface_split_row "8. Generate task-pack" "9. Open latest task-pack" "$width" "$panel_color"
   surface_split_row "10. Export repo context" "" "$width" "$panel_color"
-  surface_menu_section "" "$width" "$panel_color"
+  surface_row "" "$width" "$panel_color"
 
   surface_menu_section "INBOX" "$width" "$panel_color"
   surface_split_row "11. Show memory inbox" "12. Triage learning inbox" "$width" "$panel_color"

@@ -132,7 +132,7 @@ render_main_menu_panel() {
   surface_split_row "7. MQ HAL" "8. Agent" "$width" "$panel_color"
   surface_split_row "9. MQ Obsidian" "10. Recommendations" "$width" "$panel_color"
 
-  surface_menu_section "" "$width" "$panel_color"
+  surface_row "" "$width" "$panel_color"
   surface_menu_section "${c_quick}QUICK ACCESS${C_RESET}${panel_color}" "$width" "$panel_color"
   surface_split_row "p. Performance" "n. Network" "$width" "$panel_color"
   surface_split_row "h. Health Check" "z. Restart mqlaunch" "$width" "$panel_color"
