@@ -19,20 +19,32 @@ Before:   v2.8.1  wiki descriptions for the boxed standalone menus
 Next:     unscoped — no version number is reserved
 ```
 
+## Next decision
+
+No implementation work is committed for the next release. First identify a
+concrete operator problem, then scope the smallest change with acceptance
+criteria and an owning repo. No version number is reserved.
+
+### Deferred — not scheduled
+
+* Pulse repo/branch header: deferred until there is a concrete need for context
+  in pasted output. See [Full Pulse view](#p1--full-pulse-view).
+* Full Pulse in an 80×24 terminal: the target remains unmet by design; scoped
+  views are the delivered alternative. See [Full Pulse view](#p1--full-pulse-view).
+* Legacy semantic store retirement: remains blocked until all four consumers
+  have been verified in real runs against the canonical store. This roadmap
+  does not establish that verification. See
+  [Still blocked, deliberately](#still-blocked-deliberately).
+
+Unchecked historical items marked deferred, declined or N/A are not a backlog
+for the next release. The `mq.next.v1` consumer decision is closed: it is a local
+mqlaunch document, with no cross-repo compatibility promise. See
+[Settle `mq.next.v1`](#p2--settle-mqnextv1).
+
+## Product boundary
+
 The dashboard is a presentation layer: `mqlaunch dashboard` reads existing MQ
-contracts and adds no source of truth. The `v2.2.0` tag placement documented
-in the changelog is unchanged: a release exists to deliver a coherent package,
-not to tidy history.
-
-v1.0.1 established the release-readiness baseline: version, README badge, changelog, and the release gate agree, and the repo can be shipped from a known-good state. That work is done. v2.0.0 is a different problem — runtime authority and drift prevention — and it is about removing ambiguity rather than adding capability.
-
-v2.0.0 shipped on 2026-07-28. Every P0–P3 block in that section is Done and its Definition of Done is closed against the tree, with the stack-level checks noted as out of this repo's reach.
-
-v2.1.0 shipped on 2026-08-17. It added no new source of truth — it added one read-only operator cockpit, `mqlaunch pulse`, over the signals this repo already collects, plus the `mq.pulse.v1` machine contract underneath it. Every box in its Definition of Done is closed against the tree.
-
-`mqlaunch next` shipped on 2026-08-17. It reads that contract rather than adding to it: it consumes `mq.pulse.v1`, selects one already-prioritized attention item, performs no scanning of its own and introduces no second operator model. See [Post-v2.1.0 — `mqlaunch next`](#post-v210--mqlaunch-next).
-
-What both releases left open is one question neither of them owned at the time and this repo does: how old a `mq.pulse.v1` document is, and what a reader may conclude from one it did not collect itself. Three separate open boxes — the cache TTL, marking cached data, and reusing a document between `pulse` and `next` — are that question wearing three names. v2.2.0 answered it on 2026-09-10, added no command, and made the cockpit cheap enough to run often. See [v2.2.0 — Pulse freshness and the cost of asking](#v220--pulse-freshness-and-the-cost-of-asking).
+contracts and adds no source of truth.
 
 The goal is not to add more shortcuts, more menus, or more shell logic. The goal is to make `mqlaunch` feel like one clear, predictable product surface.
 
@@ -55,7 +67,35 @@ mqlaunch shows menu -> mq-agent orchestrates -> mq-mcp executes
 
 In practical terms, `mqlaunch` must not implement review, risk, or architecture logic itself, or parse, score, or promote semantic memory in shell scripts.
 
-The product problem is that `mqlaunch` currently has too many overlapping command surfaces: menu entries, help output, command palette, direct command dispatch, legacy launcher paths, and newer module paths. The next release must reduce that ambiguity.
+Runtime authority and command-surface governance shipped in v2.0.0. Their
+historical problem statements below explain that work; they do not scope the
+next release.
+
+## Delivery history
+
+The sections below preserve completed release plans, acceptance evidence and
+explicit deferrals. For later releases, see [CHANGELOG.md](CHANGELOG.md).
+
+* [Canonical semantic memory migration](#canonical-semantic-memory-migration-)
+* [v2.0.0 — Runtime authority](#v200--runtime-authority-and-command-surface-governance)
+* [v2.1.0 — Pulse cockpit](#v210--mq-pulse-operator-cockpit)
+* [Post-v2.1.0 — `mqlaunch next`](#post-v210--mqlaunch-next)
+* [v2.2.0 — Pulse freshness](#v220--pulse-freshness-and-the-cost-of-asking)
+
+The dashboard is a presentation layer: `mqlaunch dashboard` reads existing MQ
+contracts and adds no source of truth. The `v2.2.0` tag placement documented
+in the changelog is unchanged: a release exists to deliver a coherent package,
+not to tidy history.
+
+v1.0.1 established the release-readiness baseline: version, README badge, changelog, and the release gate agree, and the repo can be shipped from a known-good state. That work is done. v2.0.0 is a different problem — runtime authority and drift prevention — and it is about removing ambiguity rather than adding capability.
+
+v2.0.0 shipped on 2026-07-28. Every P0–P3 block in that section is Done and its Definition of Done is closed against the tree, with the stack-level checks noted as out of this repo's reach.
+
+v2.1.0 shipped on 2026-08-17. It added no new source of truth — it added one read-only operator cockpit, `mqlaunch pulse`, over the signals this repo already collects, plus the `mq.pulse.v1` machine contract underneath it. Every box in its Definition of Done is closed against the tree.
+
+`mqlaunch next` shipped on 2026-08-17. It reads that contract rather than adding to it: it consumes `mq.pulse.v1`, selects one already-prioritized attention item, performs no scanning of its own and introduces no second operator model. See [Post-v2.1.0 — `mqlaunch next`](#post-v210--mqlaunch-next).
+
+What both releases left open is one question neither of them owned at the time and this repo does: how old a `mq.pulse.v1` document is, and what a reader may conclude from one it did not collect itself. Three separate open boxes — the cache TTL, marking cached data, and reusing a document between `pulse` and `next` — are that question wearing three names. v2.2.0 answered it on 2026-09-10, added no command, and made the cockpit cheap enough to run often. See [v2.2.0 — Pulse freshness and the cost of asking](#v220--pulse-freshness-and-the-cost-of-asking).
 
 ---
 
@@ -3045,21 +3085,11 @@ settled semantics rather than establishing them by accident.
   v2.2.0, which gave Pulse the freshness contract this box was blocked on:
   `next` reuses a stored run inside the reader's window and says so
   (`Reused pulse from 41s ago`). The decision below is kept for the record.
-* [ ] Find a consumer for `mq.next.v1`, or decline it.
-
-  The contract is locked, documented and gated, and nothing in the stack reads
-  it. `mqlaunch next` produces the document; no script, repo or workflow
-  consumes it. A published schema with no consumer is a hypothesis about what
-  someone will need, held at the cost of a compatibility promise — the reason
-  `mq.pulse.v1` is worth its promise is that `next` reads it.
-
-  Not a defect and not work to schedule. It is recorded because the honest
-  moment to notice it is now, while the schema is one release old and cheap to
-  change, rather than after a consumer appears and fixes it in place. Two things
-  would close this box: an actual reader — `mq-agent` or `mq-hal` wanting a
-  single next action — or a decision that `mqlaunch next --json` is a surface
-  for humans piping to `jq` and needs no downstream at all, in which case the
-  box is struck rather than ticked.
+* [x] Settle whether `mq.next.v1` needs a downstream consumer — closed by
+  v2.2.0 on 2026-09-10. No named `mq-agent` or `mq-hal` consumer was established;
+  the document is a local mqlaunch surface for human/shell use, without a
+  cross-repo compatibility promise. See
+  [Settle `mq.next.v1`](#p2--settle-mqnextv1).
 
 ### Decision 2026-08-17 — repeated collection is accepted
 
