@@ -8,6 +8,11 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+* Health Check shows a computed summary of its ten local checks, grouped under
+  MQLAUNCH, CONTENT and SYSTEM TOOLS. Successful groups collapse; failures show
+  their cause and full paths. It keeps the ASCII header and plain piped output
+  without repeating host/time in a footer.
+
 * Compact menus retain selected gaps between work groups and before navigation,
   keeping the primary 80×24 views readable without removing actions.
 

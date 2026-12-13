@@ -86,7 +86,9 @@ Defaults in `mq-ui.sh`, overridable per theme:
 
 **Health tint:** the panel frame takes `C_ERR` on FAIL and `C_WARN` on WARN or INCOMPLETE
 from the last fresh Pulse run (`MQ_HEALTH_MAX_AGE`, default 3600 s). PASS, a stale run or
-`MQ_PANEL_HEALTH_TINT=0` leaves the theme's panel colour.
+`MQ_PANEL_HEALTH_TINT=0` leaves the theme's panel colour. Health Check is a result
+panel: its frame uses its own observed failure state, with the theme panel
+colour when all ten local checks pass.
 
 ---
 
