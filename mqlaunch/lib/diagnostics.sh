@@ -5,9 +5,9 @@
 # Extracted from terminal/launchers/mqlaunch.sh as part of Step 11a (monolith
 # de-layering, audit P4). Sourced into the launcher's scope, so it relies on the
 # launcher's ambient UI helpers (print_header/row/empty_row/print_footer/
-# pause_enter) and $BASE_DIR. It defines no state of its own and changes no
-# behavior — the functions are verbatim moves. Pure bash (no zsh builtins), so
-# it carries a bash shebang and is covered by shellcheck.
+# pause_enter) and $BASE_DIR. The Health Check view groups local check results;
+# the other diagnostic functions retain their original presentation. Pure bash
+# (no zsh builtins), so it is also covered by shellcheck.
 
 # Gets repo version.
 get_repo_version() {
@@ -143,110 +143,149 @@ show_release_notes() {
   pause_enter
 }
 
-# Prints the SYSTEM CHECK panel: AI backend, prompt dir, terminal guide and the
-# ~/bin/mqlaunch symlink.
+# Prints one Health Check row, with no frame or colour in piped output.
+_system_check_row() {
+  local text="$1" width="$2" frame="$3" tone="${4:-}"
+  if mq_wants_plain_output; then
+    printf '%s\n' "$text"
+  else
+    surface_row "${tone}${text}${C_RESET}${frame}" "$width" "$frame"
+  fi
+}
+
+# Collapses successful checks; expands only failed checks with their evidence.
+_system_check_group() {
+  local width="$1" frame="$2" group="$3" title="$4"
+  shift 4
+  local check rest reason detail failed=0
+  for check in "$@"; do
+    case "$check" in "$group|fail|"*) failed=$(( failed + 1 )) ;; esac
+  done
+  if (( failed == 0 )); then
+    _system_check_row "✓ $title" "$width" "$frame" "${C_OK:-}"
+    return 0
+  fi
+  _system_check_row "✗ $title" "$width" "$frame" "${C_ERR:-}"
+  for check in "$@"; do
+    case "$check" in
+      "$group|fail|"*)
+        rest="${check#*|}"
+        rest="${rest#*|}"
+        reason="${rest%%|*}"
+        detail="${rest#*|}"
+        _system_check_row "  ✗ $reason" "$width" "$frame" "${C_ERR:-}"
+        [[ -z "$detail" ]] || _system_check_row "    $detail" "$width" "$frame"
+        ;;
+    esac
+  done
+}
+
+# The same ten local checks as before, presented as a grouped informational view.
+# Records carry group|pass/fail|reason|detail; the summary counts these records,
+# not the five collapsed rows. This screen keeps its existing exit behaviour.
 system_check() {
-  local prompt_count="0"
-  local resolved_prompt_dir=""
-  local ai_status=""
-  local link_target=""
-  local active_cmd=""
+  local prompt_count=0 resolved_prompt_dir ai_status link_target="" active_cmd
+  local width panel_color check rest tool total=0 passed=0 failed summary summary_color
+  local -a checks
+  checks=()
 
   resolved_prompt_dir="$(resolve_prompt_dir 2>/dev/null || true)"
   ai_status="$(resolve_ai_status)"
-
   if [[ -n "$resolved_prompt_dir" ]]; then
     prompt_count="$(find "$resolved_prompt_dir" -maxdepth 1 -type f 2>/dev/null | wc -l | tr -d ' ')"
   fi
 
-  if [[ -L "$BIN_LINK" ]]; then
-    link_target="$(readlink "$BIN_LINK" 2>/dev/null || true)"
-  fi
-
-  active_cmd="$(command -v mqlaunch 2>/dev/null || true)"
-
-  print_header
-  row "SYSTEM CHECK"
-  empty_row
-
   if [[ -d "$BASE_DIR" ]]; then
-    row "[OK]   Base dir found"
+    checks+=("install|pass|Base directory found|")
   else
-    row "[FAIL] Base dir missing"
+    checks+=("install|fail|Base directory missing|Expected: $BASE_DIR")
   fi
-
   if [[ -x "$MQ_SCRIPT" ]]; then
-    row "[OK]   mqlaunch.sh executable"
+    checks+=("install|pass|mqlaunch.sh executable|")
   elif [[ -e "$MQ_SCRIPT" ]]; then
-    row "[FAIL] mqlaunch.sh found but not executable"
+    checks+=("install|fail|mqlaunch.sh not executable|File: $MQ_SCRIPT")
   else
-    row "[FAIL] mqlaunch.sh missing"
+    checks+=("install|fail|mqlaunch.sh missing|Expected: $MQ_SCRIPT")
   fi
-
   case "$ai_status" in
-    OK)
-      row "[OK]   AI backend executable"
-      ;;
-    FOUND_NOT_EXECUTABLE)
-      row "[FAIL] AI backend found but not executable"
-      ;;
-    MISSING)
-      row "[FAIL] AI backend missing"
-      ;;
+    OK) checks+=("install|pass|AI backend executable|") ;;
+    FOUND_NOT_EXECUTABLE) checks+=("install|fail|AI backend not executable|File: $AI_SCRIPT") ;;
+    MISSING) checks+=("install|fail|AI backend missing|Expected: $AI_SCRIPT") ;;
+    *) checks+=("install|fail|AI backend unavailable ($ai_status)|Expected: $AI_SCRIPT") ;;
   esac
 
   if [[ -n "$resolved_prompt_dir" ]]; then
-    row "[OK]   Prompt dir found"
-    row "       $resolved_prompt_dir"
+    checks+=("prompts|pass|Prompt directory found|")
   else
-    row "[FAIL] Prompt dir missing"
+    checks+=("prompts|fail|Prompt directory missing|Checked: $BASE_DIR/ai-prompts; $PROMPT_DIR")
   fi
-
   if [[ -f "$TERMINAL_GUIDE_HTML" ]]; then
-    row "[OK]   Terminal guide local file found"
+    checks+=("guide|pass|Local terminal guide found|")
   else
-    row "[FAIL] Terminal guide local file missing"
+    checks+=("guide|fail|Local terminal guide missing|Expected: $TERMINAL_GUIDE_HTML")
   fi
 
   if [[ -L "$BIN_LINK" ]]; then
+    link_target="$(readlink "$BIN_LINK" 2>/dev/null || true)"
     if [[ "$link_target" == "$BASE_DIR/bin/mqlaunch" || "$link_target" == "$MQ_SCRIPT" ]]; then
-      row "[OK]   ~/bin/mqlaunch symlink correct"
+      checks+=("command|pass|mqlaunch symlink correct|")
     else
-      row "[FAIL] ~/bin/mqlaunch points elsewhere"
-      row "       $link_target"
+      checks+=("command|fail|mqlaunch symlink points elsewhere|Found: $link_target; expected: $BASE_DIR/bin/mqlaunch or $MQ_SCRIPT")
     fi
   elif [[ -e "$BIN_LINK" ]]; then
-    row "[FAIL] ~/bin/mqlaunch exists but is not a symlink"
+    checks+=("command|fail|mqlaunch link is not a symlink|File: $BIN_LINK")
   else
-    row "[FAIL] ~/bin/mqlaunch missing"
+    checks+=("command|fail|mqlaunch link missing|Expected: $BIN_LINK")
   fi
-
+  active_cmd="$(command -v mqlaunch 2>/dev/null || true)"
   if [[ -n "$active_cmd" ]]; then
-    row "[OK]   mqlaunch command resolves"
-    row "       $active_cmd"
+    checks+=("command|pass|mqlaunch command resolves|")
   else
-    row "[FAIL] mqlaunch command not found in PATH"
+    checks+=("command|fail|mqlaunch command not found in PATH|Expected: mqlaunch on PATH")
+  fi
+  for tool in git open pbcopy; do
+    if command -v "$tool" >/dev/null 2>&1; then
+      checks+=("tools|pass|$tool available|")
+    else
+      checks+=("tools|fail|$tool missing|Expected: $tool on PATH")
+    fi
+  done
+
+  for check in "${checks[@]}"; do
+    total=$(( total + 1 ))
+    rest="${check#*|}"
+    [[ "${rest%%|*}" != pass ]] || passed=$(( passed + 1 ))
+  done
+  failed=$(( total - passed ))
+  summary="✓ $passed/$total checks passed"
+  width="$(surface_terminal_width)"
+  panel_color="${C_PANEL:-}"
+  summary_color="${C_OK:-}"
+  if (( failed > 0 )); then
+    summary="✗ $passed/$total checks passed · $failed failed"
+    panel_color="${C_ERR:-}"
+    summary_color="${C_ERR:-}"
   fi
 
-  if command -v git >/dev/null 2>&1; then
-    row "[OK]   git available"
+  print_header
+  if mq_wants_plain_output; then
+    printf 'Health Check\n'
   else
-    row "[FAIL] git missing"
+    surface_top "Health Check" "$width" "$panel_color"
   fi
-
-  if command -v open >/dev/null 2>&1; then
-    row "[OK]   open command available"
-  else
-    row "[FAIL] open command missing"
-  fi
-
-  if command -v pbcopy >/dev/null 2>&1; then
-    row "[OK]   pbcopy available"
-  else
-    row "[FAIL] pbcopy missing"
-  fi
-
-  row "Prompt files: $prompt_count"
-  print_footer
+  _system_check_row "$summary" "$width" "$panel_color" "$summary_color"
+  _system_check_row "" "$width" "$panel_color"
+  _system_check_row "MQLAUNCH" "$width" "$panel_color"
+  _system_check_group "$width" "$panel_color" install "Installation and executable files" "${checks[@]}"
+  _system_check_group "$width" "$panel_color" command "Command link and PATH" "${checks[@]}"
+  _system_check_row "" "$width" "$panel_color"
+  _system_check_row "CONTENT" "$width" "$panel_color"
+  _system_check_group "$width" "$panel_color" prompts "Prompt directory · $prompt_count files" "${checks[@]}"
+  _system_check_group "$width" "$panel_color" guide "Local terminal guide" "${checks[@]}"
+  _system_check_row "" "$width" "$panel_color"
+  _system_check_row "SYSTEM TOOLS" "$width" "$panel_color"
+  _system_check_group "$width" "$panel_color" tools "git · open · pbcopy" "${checks[@]}"
+  mq_wants_plain_output || surface_bottom "$width" "$panel_color"
   pause_enter
+  return 0
 }
