@@ -646,7 +646,7 @@ print_repo_submenu() {
   panel_color="$(surface_panel_color)"
 
   print_header
-  surface_panel_header "Repo and remote" "git" "$width" "$panel_color"
+  surface_panel_header "MQlaunch / Git / Repo and remote" "git" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_menu_section "REPO AND REMOTE" "$width" "$panel_color"
   surface_split_row "1. Open repo on GitHub" "2. Open local repo folder" "$width" "$panel_color"
@@ -684,7 +684,7 @@ print_git_menu() {
   panel_color="$(surface_panel_color)"
 
   print_header
-  surface_panel_header "Git Menu" "Git" "$width" "$panel_color"
+  surface_panel_header "MQlaunch / Git" "Git" "$width" "$panel_color"
   surface_row "Repo: $CURRENT_REPO" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_menu_section "WORKSPACE" "$width" "$panel_color"

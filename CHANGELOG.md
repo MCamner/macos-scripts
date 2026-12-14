@@ -6,6 +6,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+* Submenu titles show canonical paths such as `MQlaunch / System / Maintenance`
+  and `MQlaunch / Tools / Skills / Browse`. Main Menu, ASCII headers, menu choices
+  and navigation are unchanged.
+
 ### Fixed
 
 * Health Check shows a computed summary of its ten local checks, grouped under

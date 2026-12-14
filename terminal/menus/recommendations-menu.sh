@@ -58,7 +58,7 @@ render_recommendations_panel() {
     width="$(surface_terminal_width)"
     panel_color="$(surface_panel_color)"
     command -v print_header >/dev/null 2>&1 && print_header
-    surface_panel_header "Recommendations (read-only)" "RECOMMEND" "$width" "$panel_color"
+    surface_panel_header "MQlaunch / Recommendations (read-only)" "RECOMMEND" "$width" "$panel_color"
     surface_row "show / copy only — nothing is executed" "$width" "$panel_color"
     surface_menu_section "" "$width" "$panel_color"
     surface_split_row "1. List recommendations" "2. Show pattern detail" "$width" "$panel_color"

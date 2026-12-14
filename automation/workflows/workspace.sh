@@ -248,7 +248,7 @@ print_menu() {
   panel_color="$(surface_panel_color)"
 
   print_header
-  surface_panel_header "Workspace" "Workspace" "$width" "$panel_color"
+  surface_panel_header "MQlaunch / Workflows / Workspace" "Workspace" "$width" "$panel_color"
   surface_row "SNAPSHOTS" "$width" "$panel_color"
   surface_split_row "1. Save current workspace" "2. List snapshots" "$width" "$panel_color"
   surface_split_row "3. Show latest snapshot" "4. Restore latest snapshot" "$width" "$panel_color"

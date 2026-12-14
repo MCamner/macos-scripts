@@ -547,7 +547,7 @@ function render_menu() {
     git_state="Dirty"
   fi
 
-  frame_top_titled "Gitlaunch"
+  frame_top_titled "MQlaunch / Git"
   frame_row "Host: $host_name   User: ${USER:-mansys}   Repo: $repo_label   Branch: $branch_label"
   frame_row "Git: $git_state   Staged: $STAGED_COUNT   Unstaged: $UNSTAGED_COUNT   Untracked: $UNTRACKED_COUNT"
   frame_mid
@@ -568,7 +568,7 @@ function render_menu() {
 render_repo_menu() {
   update_ui_width
 
-  frame_top_titled "Repo and workspace"
+  frame_top_titled "MQlaunch / Git / Repo and workspace"
   frame_row "Repo: $(basename "${REPO:-${WORK_DIR:-repo}}")"
   frame_mid
   frame_two_col "1. Open repo" "2. Dev mode"

@@ -41,7 +41,7 @@ render_performance_panel() {
   perf_status="$(perf_score_status "$score")"
   color="$(perf_score_color "$score")"
 
-  surface_top "Performance Hub" "$width" "$panel_color"
+  surface_top "MQlaunch / Performance" "$width" "$panel_color"
   surface_row "Health Score: ${color}${score}/100${C_RESET} ($perf_status)" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
 

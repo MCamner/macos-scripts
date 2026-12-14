@@ -30,7 +30,7 @@ grep -q "surface_split_row" "$GALLERY"
 grep -q 'read_main_choice "hal"' "$GALLERY"
 
 echo "[6/8] preview contains menu title"
-grep -q "MQ HAL" "$PREVIEW"
+grep -q "MQlaunch / HAL" "$PREVIEW"
 
 echo "[7/8] preview and gallery match render_hal_panel"
 # Both copies once showed a 16-choice menu after the real one had 10.

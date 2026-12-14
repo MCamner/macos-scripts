@@ -40,7 +40,7 @@ print_themes_menu() {
   color="$(surface_panel_color)"
 
   print_header
-  surface_panel_header "Themes" "Themes" "$width" "$color"
+  surface_panel_header "MQlaunch / Themes" "Themes" "$width" "$color"
   surface_split_row " 1. Current theme" " 2. Apply amber" "$width" "$color"
   surface_split_row " 3. Apply green" " 4. Apply minimal" "$width" "$color"
   surface_split_row " 5. Apply ice" " 6. Apply macos" "$width" "$color"

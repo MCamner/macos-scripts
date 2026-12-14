@@ -184,11 +184,11 @@ routes="$(timeout 60 bash -c '
     printf "%s\nb\nb\n" "$choice" \
       | open_system_menu 2>/dev/null \
       | sed "s/\x1b\[[0-9;]*m//g" \
-      | grep -oE "^┌─ [A-Za-z]+" | sed -n 2p
+      | grep "^┌─ " | sed -n 2p
   done
 ' </dev/null || true)"
-for expected in Network Checks Maintenance Desktop; do
-  grep -q "┌─ $expected" <<<"$routes" || {
+for expected in "MQlaunch / Network" "MQlaunch / System / Checks" "MQlaunch / System / Maintenance" "MQlaunch / System / Desktop"; do
+  grep -qF "┌─ $expected " <<<"$routes" || {
     echo "FAIL: no row opened the $expected submenu" >&2
     printf 'saw:\n%s\n' "$routes" >&2
     exit 1

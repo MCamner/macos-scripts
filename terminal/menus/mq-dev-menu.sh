@@ -63,7 +63,7 @@ _dev_submenu_panel() {
   heading="$(printf '%s' "$title" | tr '[:lower:]' '[:upper:]')"
 
   print_header
-  surface_panel_header "$title" "Dev" "$width" "$panel_color"
+  surface_panel_header "MQlaunch / Dev / $title" "Dev" "$width" "$panel_color"
   surface_row "$heading" "$width" "$panel_color"
   local row
   for row in "$@"; do
@@ -149,7 +149,7 @@ print_dev_menu() {
   panel_color="$(surface_panel_color)"
 
   print_header
-  surface_panel_header "Prompt Tools" "Dev" "$width" "$panel_color"
+  surface_panel_header "MQlaunch / Dev" "Dev" "$width" "$panel_color"
   surface_menu_section "PROMPTS" "$width" "$panel_color"
   surface_split_row "1. Prompts" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
