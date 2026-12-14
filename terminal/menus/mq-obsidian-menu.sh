@@ -59,7 +59,7 @@ render_mq_obsidian_panel() {
     print_header
   fi
 
-  surface_panel_header "MQ Obsidian / Memory" "MEMORY" "$width" "$panel_color"
+  surface_panel_header "MQlaunch / MQ Obsidian" "MEMORY" "$width" "$panel_color"
 
   surface_menu_section "OBSERVE" "$width" "$panel_color"
   surface_split_row "1. Open repo" "2. Open vault" "$width" "$panel_color"
@@ -101,7 +101,7 @@ mq_obsidian_missing() {
   if command -v print_header >/dev/null 2>&1; then
     print_header
   fi
-  surface_panel_header "MQ Obsidian / Memory" "MEMORY" "$width" "$panel_color"
+  surface_panel_header "MQlaunch / MQ Obsidian" "MEMORY" "$width" "$panel_color"
   surface_row "Repo not found: $MQ_OBSIDIAN_DIR" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_row "Expected local repo: ~/mqobsidian" "$width" "$panel_color"

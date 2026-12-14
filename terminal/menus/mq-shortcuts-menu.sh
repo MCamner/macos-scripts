@@ -180,7 +180,7 @@ print_shortcuts_menu() {
   panel_color="$(surface_panel_color)"
 
   print_header
-  surface_panel_header "Shortcuts" "Shortcuts" "$width" "$panel_color"
+  surface_panel_header "MQlaunch / Shortcuts" "Shortcuts" "$width" "$panel_color"
   surface_menu_section "BROWSE" "$width" "$panel_color"
   surface_split_row "1. List shortcuts" "2. List folders" "$width" "$panel_color"
   surface_split_row "3. Search shortcuts" "4. Run shortcut" "$width" "$panel_color"

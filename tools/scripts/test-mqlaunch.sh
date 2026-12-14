@@ -95,10 +95,10 @@ assert_grep 'surface_split_row "5\. Dev" "6\. Repos"' "$PROJECT_ROOT/terminal/me
 assert_grep 'surface_split_row "p\. Performance" "n\. Network"' "$PROJECT_ROOT/terminal/menus/mq-main-menu.sh" "Main menu contains Performance and Network quick access"
 assert_grep 'surface_split_row "h\. Health Check" "z\. Restart mqlaunch"' "$PROJECT_ROOT/terminal/menus/mq-main-menu.sh" "Main menu contains Health Check and Restart quick access"
 assert_grep 'render_help_center_panel' "$PROJECT_ROOT/terminal/menus/mq-help-center-menu.sh" "Help center panel exists"
-assert_grep 'surface_top "Help"' "$PROJECT_ROOT/terminal/menus/mq-help-center-menu.sh" "Help center uses surface panel"
+assert_grep 'surface_top "MQlaunch / Help"' "$PROJECT_ROOT/terminal/menus/mq-help-center-menu.sh" "Help center uses surface panel"
 assert_grep 'surface_split_row "1\. Command index" "2\. About / Status"' "$PROJECT_ROOT/terminal/menus/mq-help-center-menu.sh" "Help center contains reference actions"
-assert_grep 'surface_panel_header "System"' "$PROJECT_ROOT/terminal/menus/mq-system-menu.sh" "System menu uses surface panel"
-assert_grep 'surface_panel_header "Prompt Tools"' "$PROJECT_ROOT/terminal/menus/mq-dev-menu.sh" "Dev menu uses surface panel"
+assert_grep 'surface_panel_header "MQlaunch / System"' "$PROJECT_ROOT/terminal/menus/mq-system-menu.sh" "System menu uses surface panel"
+assert_grep 'surface_panel_header "MQlaunch / Dev"' "$PROJECT_ROOT/terminal/menus/mq-dev-menu.sh" "Dev menu uses surface panel"
 # Pinned as a route, not as a row. This asserted the literal text
 # `"9. Network Tools" "10. Themes"`, so regrouping the menu failed it while
 # both were still reachable — the assertion held the layout, and what it was
@@ -106,16 +106,16 @@ assert_grep 'surface_panel_header "Prompt Tools"' "$PROJECT_ROOT/terminal/menus/
 # checks the numbering and the panel.
 assert_grep 'net_menu_loop' "$PROJECT_ROOT/terminal/menus/mq-dev-menu.sh" "Dev menu links to Network Tools"
 assert_grep 'open_themes_menu' "$PROJECT_ROOT/terminal/menus/mq-dev-menu.sh" "Dev menu links to Themes"
-assert_grep 'surface_panel_header "AI Modes"' "$PROJECT_ROOT/terminal/menus/mq-ai-menu.sh" "AI menu uses surface panel"
-assert_grep 'surface_panel_header "Network"' "$PROJECT_ROOT/terminal/menus/mq-net-menu.sh" "Network menu uses surface panel"
+assert_grep 'surface_panel_header "MQlaunch / AI Modes"' "$PROJECT_ROOT/terminal/menus/mq-ai-menu.sh" "AI menu uses surface panel"
+assert_grep 'surface_panel_header "MQlaunch / Network"' "$PROJECT_ROOT/terminal/menus/mq-net-menu.sh" "Network menu uses surface panel"
 assert_grep 'surface_menu_section "STATUS"' "$PROJECT_ROOT/terminal/menus/mq-net-menu.sh" "Network menu groups status actions"
 assert_grep 'surface_split_row "1\. Network overview" "2\. Connectivity test"' "$PROJECT_ROOT/terminal/menus/mq-net-menu.sh" "Network menu has overview and connectivity"
 assert_grep 'surface_split_row "7\. Network quality" "8\. Network ghost"' "$PROJECT_ROOT/terminal/menus/mq-net-menu.sh" "Network menu exposes quality and ghost tools"
-assert_grep 'surface_panel_header "Release"' "$PROJECT_ROOT/terminal/menus/mq-release-menu.sh" "Release menu uses surface panel"
-assert_grep 'surface_panel_header "Tools Menu"' "$PROJECT_ROOT/terminal/menus/mq-tools-menu.sh" "Tools menu uses surface panel"
-assert_grep 'surface_panel_header "Workflows"' "$PROJECT_ROOT/terminal/menus/mq-workflows-menu.sh" "Workflows menu uses surface panel"
-assert_grep 'surface_panel_header "Shortcuts"' "$PROJECT_ROOT/terminal/menus/mq-shortcuts-menu.sh" "Shortcuts menu uses surface panel"
-assert_grep 'surface_panel_header "Login"' "$PROJECT_ROOT/terminal/menus/mq-login-menu.sh" "Login menu uses surface panel"
+assert_grep 'surface_panel_header "MQlaunch / Release"' "$PROJECT_ROOT/terminal/menus/mq-release-menu.sh" "Release menu uses surface panel"
+assert_grep 'surface_panel_header "MQlaunch / Tools"' "$PROJECT_ROOT/terminal/menus/mq-tools-menu.sh" "Tools menu uses surface panel"
+assert_grep 'surface_panel_header "MQlaunch / Workflows"' "$PROJECT_ROOT/terminal/menus/mq-workflows-menu.sh" "Workflows menu uses surface panel"
+assert_grep 'surface_panel_header "MQlaunch / Shortcuts"' "$PROJECT_ROOT/terminal/menus/mq-shortcuts-menu.sh" "Shortcuts menu uses surface panel"
+assert_grep 'surface_panel_header "MQlaunch / Login"' "$PROJECT_ROOT/terminal/menus/mq-login-menu.sh" "Login menu uses surface panel"
 
 echo
 echo "All legacy + bridge checks passed."

@@ -12,7 +12,7 @@ Rendered from `render_hal_panel` in `terminal/menus/mq-hal-menu.sh`.
 `tests/hal-gallery-smoke.sh` fails if this block drifts from the menu.
 
 ```text
-┌─ MQ HAL ─────────────────────────────────────────────────────────────────────────────────┐
+┌─ MQlaunch / HAL ─────────────────────────────────────────────────────────────────────────┐
 │ Mode: HAL   Git: Clean                                                                   │
 │                                                                                          │
 │ OBSERVE                                                                                  │

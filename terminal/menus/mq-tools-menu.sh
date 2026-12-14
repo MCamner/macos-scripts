@@ -776,7 +776,7 @@ print_document_functions_menu() {
   MQ_SURFACE_WIDTH="$width"
 
   clear_screen
-  surface_panel_header "Document Functions" "Docs" "$width" "$panel_color"
+  surface_panel_header "MQlaunch / Tools / Document Functions" "Docs" "$width" "$panel_color"
   surface_menu_section "PREVIEW" "$width" "$panel_color"
   surface_split_row "1. Preview active areas" "2. Preview selected" "$width" "$panel_color"
   surface_split_row "3. Diff selected" "4. Check selected" "$width" "$panel_color"
@@ -837,7 +837,7 @@ print_tools_skills_menu() {
   MQ_SURFACE_WIDTH="$width"
 
   clear_screen
-  surface_panel_header "Skills" "Tools" "$width" "$panel_color"
+  surface_panel_header "MQlaunch / Tools / Skills" "Tools" "$width" "$panel_color"
   surface_menu_section "SKILLS" "$width" "$panel_color"
   surface_split_row "1. Audit" "2. Validate" "$width" "$panel_color"
   surface_split_row "3. Ecosystem validate" "4. Browse" "$width" "$panel_color"
@@ -882,7 +882,7 @@ print_tools_skills_browse() {
   MQ_SURFACE_WIDTH="$width"
 
   clear_screen
-  surface_panel_header "Browse" "Skills" "$width" "$panel_color"
+  surface_panel_header "MQlaunch / Tools / Skills / Browse" "Skills" "$width" "$panel_color"
   surface_row "SKILLS IN $(basename "$BASE_DIR")" "$width" "$panel_color"
   n=0
   while IFS=$'\t' read -r name desc; do
@@ -945,7 +945,7 @@ print_tools_repos_menu() {
   MQ_SURFACE_WIDTH="$width"
 
   clear_screen
-  surface_panel_header "Repos" "Tools" "$width" "$panel_color"
+  surface_panel_header "MQlaunch / Tools / Repos" "Tools" "$width" "$panel_color"
   surface_menu_section "REPOS" "$width" "$panel_color"
   surface_split_row "1. Summary" "2. Diff summary" "$width" "$panel_color"
   surface_split_row "3. Status" "" "$width" "$panel_color"
@@ -986,7 +986,7 @@ print_tools_markdown_menu() {
   MQ_SURFACE_WIDTH="$width"
 
   clear_screen
-  surface_panel_header "Markdown" "Tools" "$width" "$panel_color"
+  surface_panel_header "MQlaunch / Tools / Markdown" "Tools" "$width" "$panel_color"
   surface_menu_section "MARKDOWN" "$width" "$panel_color"
   surface_split_row "1. Markdown lint" "2. Markdown fix" "$width" "$panel_color"
   surface_row "" "$width" "$panel_color"
@@ -1023,7 +1023,7 @@ print_tools_menu() {
   panel_color="$(surface_panel_color)"
 
   print_header
-  surface_panel_header "Tools Menu" "Tools" "$width" "$panel_color"
+  surface_panel_header "MQlaunch / Tools" "Tools" "$width" "$panel_color"
   surface_menu_section "REFERENCE" "$width" "$panel_color"
   surface_split_row "1. Open dashboard" "2. Open terminal guide" "$width" "$panel_color"
   surface_split_row "3. Show key paths" "4. Show git status" "$width" "$panel_color"

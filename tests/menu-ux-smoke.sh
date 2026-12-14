@@ -92,7 +92,7 @@ class MenuUX(unittest.TestCase):
         # Source definitions without invoking main (which could apply a theme).
         defs = script.rsplit('\nmain "$@"', 1)[0]
         text = self.run_shell(defs + '\nprint_header() { :; }; print_menu')
-        self.assertIn("┌─ ZSH Theme Switcher", text)
+        self.assertIn("┌─ MQlaunch / Themes / ZSH", text)
         self.assertIn("b. Back", text)
         text = self.run_shell(defs + '\nprint_header() { :; }; '
                               'mq_has_interactive_tty() { return 0; }; '
@@ -155,6 +155,59 @@ class MenuUX(unittest.TestCase):
                     index = next(i for i, line in enumerate(rows) if start in line)
                     self.assertGreater(index, 0, start)
                     self.assertEqual(rows[index - 1].strip("│ "), "", start)
+
+    def test_submenu_breadcrumbs_fit_at_60_columns(self):
+        defs = (ROOT / "terminal/launchers/mqlaunch.sh").read_text().split("# --- Entry ")[0]
+        panels = [
+            ("render_main_menu_panel", "Main Menu"),
+            ("render_system_panel", "MQlaunch / System"),
+            ("print_dev_menu", "MQlaunch / Dev"),
+            ("print_release_menu", "MQlaunch / Release"),
+            ("print_tools_menu", "MQlaunch / Tools"),
+            ("print_agent_menu", "MQlaunch / Agent"),
+            ("render_hal_panel", "MQlaunch / HAL"),
+            ("render_mq_obsidian_panel", "MQlaunch / MQ Obsidian"),
+            ("print_net_menu", "MQlaunch / Network"),
+            ("print_ai_menu", "MQlaunch / AI Modes"),
+            ("print_pulse_menu", "MQlaunch / Pulse"),
+            ("print_workflows_menu", "MQlaunch / Workflows"),
+            ("print_login_menu", "MQlaunch / Login"),
+            ("print_shortcuts_menu", "MQlaunch / Shortcuts"),
+            ("print_themes_menu", "MQlaunch / Themes"),
+            ("render_help_center_panel", "MQlaunch / Help"),
+            ("render_performance_panel", "MQlaunch / Performance"),
+            ("render_recommendations_panel", "MQlaunch / Recommendations (read-only)"),
+            ("print_document_functions_menu", "MQlaunch / Tools / Document Functions"),
+            ("print_tools_skills_menu", "MQlaunch / Tools / Skills"),
+            ('print_tools_skills_browse ""', "MQlaunch / Tools / Skills / Browse"),
+            ("print_tools_repos_menu", "MQlaunch / Tools / Repos"),
+            ("print_tools_markdown_menu", "MQlaunch / Tools / Markdown"),
+            ("print_agent_repo_analysis_menu", "MQlaunch / Agent / Repo Analysis"),
+            ("print_agent_review_brain_menu", "MQlaunch / Agent / Review to Brain"),
+            ("print_agent_cochange_menu", "MQlaunch / Agent / Co-change and Memory"),
+            ("print_agent_mcp_menu", "MQlaunch / Agent / MCP Server"),
+            ("print_agent_environment_menu", "MQlaunch / Agent / Environment"),
+            ('_dev_submenu_panel Prompts "1. Example"', "MQlaunch / Dev / Prompts"),
+            ('_system_submenu_panel Maintenance "1. Example"', "MQlaunch / System / Maintenance"),
+            ('_release_submenu_panel Changelog "1. Example"', "MQlaunch / Release / Changelog"),
+            ('_hal_submenu_panel Intelligence "1. Example"', "MQlaunch / HAL / Intelligence"),
+            ('_hal_submenu_panel Routing "1. Example"', "MQlaunch / HAL / Intelligence / Routing"),
+            ('_hal_submenu_panel "Cloud Code Plan" "1. Example"', "MQlaunch / HAL / Intelligence / Cloud Code Plan"),
+        ]
+        body = defs + '\nsource "$BASE_DIR/terminal/menus/mq-hal-menu.sh"\n' + \
+            'source "$BASE_DIR/terminal/menus/mq-performance-menu.sh"\n' + \
+            'print_header() { :; }\nsurface_terminal_width() { printf 60; }\n'
+        for index, (call, _) in enumerate(panels):
+            body += f"printf '\\nBREADCRUMB {index}\\n'; ( {call} )\n"
+        text = self.run_shell(body, "zsh", MQ_TERM_LINES="24",
+                              MQ_USE_DASHBOARD_HEADER="1", NO_COLOR="1")
+        text = ANSI.sub("", text)
+        blocks = text.split("\nBREADCRUMB ")[1:]
+        self.assertEqual(len(blocks), len(panels))
+        for block, (_, title) in zip(blocks, panels):
+            rows = [line for line in block.splitlines() if line.startswith(("┌", "│", "└"))]
+            self.assertTrue(rows[0].startswith(f"┌─ {title} "), rows[0])
+            self.assertTrue(all(len(line) == 60 for line in rows), title)
 
     def test_banner_color_roles_no_color_and_art(self):
         for name in ("brew-check", "cleanup", "env-snap", "focus", "overseer", "port-scan"):

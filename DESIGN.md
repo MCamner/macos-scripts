@@ -96,6 +96,9 @@ colour when all ten local checks pass.
 
 - One panel per screen: clear, header, rows, bottom, blank line, prompt block.
 - Numbered options; `b`/`B` goes back. An invalid choice gets `ui_err` + `pause_enter`.
+- Submenu titles show their canonical menu path, e.g. `MQlaunch / Dev / Prompts`.
+  Titles stay stable when a menu is opened through a shortcut. Main Menu and
+  the ASCII header retain their own titles.
 - Panel functions end with `printf '\n'`, not a separator. The prompt block draws its own rules.
 - Prompts offer only supported input. `read_menu_choice` and `read_main_choice`
   default to `option or shown key`; command, palette and shell hints are explicit

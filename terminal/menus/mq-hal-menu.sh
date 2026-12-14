@@ -78,7 +78,7 @@ render_hal_panel() {
     print_header
   fi
 
-  surface_panel_header "MQ HAL" "HAL" "$width" "$panel_color"
+  surface_panel_header "MQlaunch / HAL" "HAL" "$width" "$panel_color"
 
   surface_menu_section "OBSERVE" "$width" "$panel_color"
   surface_split_row "1. Brief" "2. Repo status" "$width" "$panel_color"
@@ -118,7 +118,7 @@ hal_menu_missing() {
   if command -v print_header >/dev/null 2>&1; then
     print_header
   fi
-  surface_panel_header "MQ HAL" "HAL" "$width" "$panel_color"
+  surface_panel_header "MQlaunch / HAL" "HAL" "$width" "$panel_color"
   surface_row "HAL backend not found: $MQ_HAL_BIN" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_row "Check: ls -l ~/mq-hal/bin/mq-hal" "$width" "$panel_color"
@@ -192,7 +192,11 @@ _hal_submenu_panel() {
   if command -v print_header >/dev/null 2>&1; then
     print_header
   fi
-  surface_panel_header "$title" "HAL" "$width" "$panel_color"
+  local breadcrumb="MQlaunch / HAL / $title"
+  case "$title" in
+    Routing|"Cloud Code Plan") breadcrumb="MQlaunch / HAL / Intelligence / $title" ;;
+  esac
+  surface_panel_header "$breadcrumb" "HAL" "$width" "$panel_color"
   # `tr` rather than `${title^^}`: that expansion is bash 4, and this menu is
   # sourced into whatever shell mqlaunch runs under — on macOS that can be
   # /bin/bash 3.2 or zsh, neither of which has it.

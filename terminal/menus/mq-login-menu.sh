@@ -113,7 +113,7 @@ print_login_menu() {
   panel_color="$(surface_panel_color)"
 
   print_header
-  surface_panel_header "Login" "Login" "$width" "$panel_color"
+  surface_panel_header "MQlaunch / Login" "Login" "$width" "$panel_color"
   surface_menu_section "SESSION" "$width" "$panel_color"
   surface_split_row "1. Start session menu" "2. Start session about" "$width" "$panel_color"
   surface_split_row "3. Start session check" "4. Inline menu session" "$width" "$panel_color"

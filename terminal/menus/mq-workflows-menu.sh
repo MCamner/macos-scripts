@@ -275,7 +275,7 @@ print_workflows_menu() {
   panel_color="$(surface_panel_color)"
 
   print_header
-  surface_panel_header "Workflows" "Workflows" "$width" "$panel_color"
+  surface_panel_header "MQlaunch / Workflows" "Workflows" "$width" "$panel_color"
   surface_menu_section "PROJECT" "$width" "$panel_color"
   surface_split_row "1. Workflows status" "2. Run project boot" "$width" "$panel_color"
   surface_split_row "3. Custom project boot" "4. Run project check" "$width" "$panel_color"

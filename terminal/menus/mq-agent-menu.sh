@@ -12,7 +12,7 @@ print_agent_menu() {
   panel_color="$(surface_panel_color)"
 
   print_header
-  surface_panel_header "AI Agent Orchestrator" "mq-agent" "$width" "$panel_color"
+  surface_panel_header "MQlaunch / Agent" "mq-agent" "$width" "$panel_color"
   surface_menu_section "ANALYSE" "$width" "$panel_color"
   surface_split_row "1. Repo analysis" "2. Audit repository" "$width" "$panel_color"
   surface_split_row "3. Release check" "4. Diagnose CI" "$width" "$panel_color"
@@ -652,7 +652,7 @@ print_agent_repo_analysis_menu() {
   # shellcheck disable=SC2034
   MQ_SURFACE_WIDTH="$width"
   print_header
-  surface_panel_header "Repo Analysis" "mq-agent" "$width" "$panel_color"
+  surface_panel_header "MQlaunch / Agent / Repo Analysis" "mq-agent" "$width" "$panel_color"
   surface_menu_section "NO API KEY REQUIRED" "$width" "$panel_color"
   surface_split_row "1. Score repository" "2. Full signal assessment" "$width" "$panel_color"
   surface_split_row "3. Repo summary" "4. List tools" "$width" "$panel_color"
@@ -691,7 +691,7 @@ print_agent_review_brain_menu() {
   # shellcheck disable=SC2034
   MQ_SURFACE_WIDTH="$width"
   print_header
-  surface_panel_header "Review to Brain" "mq-agent" "$width" "$panel_color"
+  surface_panel_header "MQlaunch / Agent / Review to Brain" "mq-agent" "$width" "$panel_color"
   surface_row "WRITES TO mqobsidian" "$width" "$panel_color"
   surface_split_row "1. Review repo → brain" "2. Signal + save to brain" "$width" "$panel_color"
   surface_split_row "3. Stack truth export" "" "$width" "$panel_color"
@@ -731,7 +731,7 @@ print_agent_cochange_menu() {
   # shellcheck disable=SC2034
   MQ_SURFACE_WIDTH="$width"
   print_header
-  surface_panel_header "Co-change and Memory" "mq-agent" "$width" "$panel_color"
+  surface_panel_header "MQlaunch / Agent / Co-change and Memory" "mq-agent" "$width" "$panel_color"
   surface_menu_section "MEMORY" "$width" "$panel_color"
   surface_split_row "1. Co-change intake" "2. Co-change review" "$width" "$panel_color"
   surface_split_row "3. Promote learn pattern" "" "$width" "$panel_color"
@@ -769,7 +769,7 @@ print_agent_mcp_menu() {
   # shellcheck disable=SC2034
   MQ_SURFACE_WIDTH="$width"
   print_header
-  surface_panel_header "MCP Server" "mq-agent" "$width" "$panel_color"
+  surface_panel_header "MQlaunch / Agent / MCP Server" "mq-agent" "$width" "$panel_color"
   surface_row "LOCAL TOOLS  (:8765)" "$width" "$panel_color"
   surface_split_row "1. MCP status" "2. MCP tools list" "$width" "$panel_color"
   surface_split_row "3. Start MCP server" "4. Stop MCP server" "$width" "$panel_color"
@@ -808,7 +808,7 @@ print_agent_environment_menu() {
   # shellcheck disable=SC2034
   MQ_SURFACE_WIDTH="$width"
   print_header
-  surface_panel_header "Environment" "mq-agent" "$width" "$panel_color"
+  surface_panel_header "MQlaunch / Agent / Environment" "mq-agent" "$width" "$panel_color"
   surface_menu_section "ENVIRONMENT" "$width" "$panel_color"
   surface_split_row "1. Doctor" "2. TUI dashboard" "$width" "$panel_color"
   surface_row "" "$width" "$panel_color"

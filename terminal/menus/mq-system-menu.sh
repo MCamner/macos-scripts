@@ -6,7 +6,7 @@ render_system_panel() {
   width="$(surface_terminal_width)"
   panel_color="$(surface_panel_color)"
 
-  surface_panel_header "System" "System" "$width" "$panel_color"
+  surface_panel_header "MQlaunch / System" "System" "$width" "$panel_color"
   surface_menu_section "OBSERVE" "$width" "$panel_color"
   surface_split_row "1. Performance" "2. Network" "$width" "$panel_color"
   surface_split_row "3. Processes" "" "$width" "$panel_color"
@@ -49,7 +49,7 @@ _system_submenu_panel() {
   heading="$(printf '%s' "$title" | tr '[:lower:]' '[:upper:]')"
 
   print_header
-  surface_panel_header "$title" "System" "$width" "$panel_color"
+  surface_panel_header "MQlaunch / System / $title" "System" "$width" "$panel_color"
   surface_row "$heading" "$width" "$panel_color"
   local row
   for row in "$@"; do

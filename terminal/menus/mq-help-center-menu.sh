@@ -30,7 +30,7 @@ render_help_center_panel() {
   git_state="$(help_center_git_state)"
   mode="Help"
 
-  surface_top "Help" "$width" "$panel_color"
+  surface_top "MQlaunch / Help" "$width" "$panel_color"
   surface_row "Host: $host   User: $user   Mode: $mode   Git: $git_state" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
 

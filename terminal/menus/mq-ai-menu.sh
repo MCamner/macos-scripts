@@ -7,7 +7,7 @@ print_ai_menu() {
   panel_color="$(surface_panel_color)"
 
   print_header
-  surface_panel_header "AI Modes" "AI" "$width" "$panel_color"
+  surface_panel_header "MQlaunch / AI Modes" "AI" "$width" "$panel_color"
   surface_menu_section "MODES" "$width" "$panel_color"
   surface_split_row "1. Auto Mode" "2. Atlas One" "$width" "$panel_color"
   surface_split_row "3. Atlas Router" "4. Decision" "$width" "$panel_color"
