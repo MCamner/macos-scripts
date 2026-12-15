@@ -15,9 +15,10 @@ print_net_menu() {
   surface_menu_section "TOOLS" "$width" "$panel_color"
   surface_split_row "5. Copy network report" "6. Port scan" "$width" "$panel_color"
   surface_split_row "7. Network quality" "8. Network ghost" "$width" "$panel_color"
-  surface_split_row "9. Open Network Settings" "b. Back" "$width" "$panel_color"
+  surface_split_row "9. Open Network Settings" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -36,7 +37,8 @@ handle_net_menu_choice() {
     7) run_network_quality ;;
     8) run_network_ghost ;;
     9) open_network_settings ;;
-    b|B|x|X|exit) return 1 ;;
+    x|X|exit) mq_menu_exit ;;
+    b|B|back) mq_menu_back; return 1 ;;
     *) echo "${C_ERR}Invalid net selection:${C_RESET} $choice"; pause_enter ;;
   esac
 

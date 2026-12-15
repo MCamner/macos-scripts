@@ -30,9 +30,9 @@ Rendered from `render_hal_panel` in `terminal/menus/mq-hal-menu.sh`.
 │                                                                                          │
 │ DEBUG / ADVANCED                                                                         │
 │ 9. Diagnostics                               10. Prompt                                  │
-│                                                                                          │
-│ b. Back                                      x. Exit launcher                            │
 │ Shell needs an explicit prefix:  ! ls -la                                                │
+│                                                                                          │
+│ b. Back                                      x. Exit mqlaunch                            │
 └──────────────────────────────────────────────────────────────────────────────────────────┘
 hal>
 ```

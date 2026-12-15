@@ -44,8 +44,9 @@ print_themes_menu() {
   surface_split_row " 1. Current theme" " 2. Apply amber" "$width" "$color"
   surface_split_row " 3. Apply green" " 4. Apply minimal" "$width" "$color"
   surface_split_row " 5. Apply ice" " 6. Apply macos" "$width" "$color"
-  surface_split_row " 7. Reset theme" " b. Back" "$width" "$color"
+  surface_split_row " 7. Reset theme" "" "$width" "$color"
   surface_menu_section "" "$width" "$color"
+  surface_menu_navigation "$width" "$color"
   surface_bottom "$width" "$color"
   printf '\n'
 }
@@ -73,7 +74,8 @@ themes_menu_loop() {
       5) theme_cmd apply ice ;;
       6) theme_cmd apply macos ;;
       7) theme_cmd reset ;;
-      b|B|0) break ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|0|back) mq_menu_back; break ;;
       *) ui_err "Invalid option."; pause_enter ;;
     esac
   done

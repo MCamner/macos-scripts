@@ -119,8 +119,7 @@ print_menu() {
   surface_row "PORT SCAN" "$width" "$panel_color"
   surface_split_row "1. List all listening ports" "2. Search by port number" "$width" "$panel_color"
   surface_split_row "3. Search by process name" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_split_row "q. Quit" "" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
 }
 
@@ -161,7 +160,8 @@ main() {
         search_process "$choice"
         printf '\n'
         ;;
-      q|Q|x|X|exit) printf 'Exiting port-scan.\n'; break ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back|q|Q) mq_menu_back; printf 'Exiting port-scan.\n'; break ;;
       '') continue ;;
       *) printf '%b[?] Unknown option%b\n' "$YELLOW" "$NC" ;;
     esac

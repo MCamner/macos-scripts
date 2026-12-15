@@ -731,7 +731,7 @@ show_about_dashboard() {
 
 # Runs command palette.
 run_command_palette() {
-  local fzf_bin selected selected_cmd
+  local fzf_bin selected selected_cmd preview_script preview_command preview_window
   fzf_bin="$(command -v fzf 2>/dev/null || true)"
 
   if [[ ! -t 0 || ! -t 1 || -n "${MQ_NO_TUI:-}" ]]; then
@@ -753,9 +753,18 @@ run_command_palette() {
     return 0
   fi
 
+  preview_script="$BASE_DIR/tools/scripts/mq-palette-preview.py"
+  printf -v preview_command '/usr/bin/python3 %q {1}' "$preview_script"
+  preview_window="down,40%,border-top,hidden"
+  if (( $(surface_terminal_width) >= 100 )); then
+    preview_window="right,45%,border-left"
+  fi
+
   selected="$(
-    cat <<'EOF' | "$fzf_bin" --height=70% --layout=reverse --border --prompt='mqlaunch > ' --with-nth=2.. --delimiter=$'\t' --preview-window=hidden
+    cat <<'EOF' | "$fzf_bin" --height=70% --layout=reverse --border --prompt='mqlaunch > ' --with-nth=2.. --delimiter=$'\t' --preview "$preview_command" --preview-window "$preview_window" --bind 'ctrl-/:toggle-preview' --header 'Enter run · Esc back · Ctrl-/ preview'
 main	Open main menu
+doctor	Doctor — check environment and dependencies
+dashboard	Open MQ Dashboard 2.0
 demo	Run guided demo mode
 git	Open Git workspace
 perf	Open Performance module
@@ -774,7 +783,7 @@ shortcuts search clip	Search shortcuts by name
 version	Show version information
 about	Show about / status dashboard
 notes	Show release notes
-check	Run self-check
+check	Run system check
 bundle	Create debug bundle
 repo	Open repo root in browser
 hub	Repos — sök, klona eller öppna dina GitHub-repos
@@ -934,6 +943,12 @@ tweaks_menu_loop() {
 }
 
 # --- Entry --------------------------------------------------
+# Human menu sessions own a private exit request shared with child menus.
+if mq_has_interactive_tty; then
+  case "$(printf '%s' "${1:-menu}" | tr '[:upper:]' '[:lower:]')" in
+    main|menu) mq_menu_session_start || exit 1 ;;
+  esac
+fi
 if [[ $# -gt 0 ]]; then
   # Atlas REPL — intercept before dispatch to avoid ai-mode.sh routing
   case "${1:l}" in

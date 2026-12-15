@@ -815,8 +815,7 @@ _release_submenu_panel() {
   for row in "$@"; do
     surface_split_row "$row" "" "$width" "$panel_color"
   done
-  surface_row "" "$width" "$panel_color"
-  surface_split_row "b. Back" "" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -832,7 +831,8 @@ release_changelog_menu_loop() {
     case "$choice" in
       1) show_changelog ;;
       2) open_changelog_in_editor ;;
-      b|B|back|x|X|exit) return ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back) mq_menu_back; return ;;
       "") ;;
       *) ui_err "Invalid option."; pause_enter ;;
     esac
@@ -856,7 +856,8 @@ release_setup_menu_loop() {
       1) choose_release_repo || true ;;
       2) init_release_files || true ;;
       3) open_release_script_in_editor ;;
-      b|B|back|x|X|exit) return ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back) mq_menu_back; return ;;
       "") ;;
       *) ui_err "Invalid option."; pause_enter ;;
     esac
@@ -881,15 +882,13 @@ print_release_menu() {
   surface_split_row "4. Dry run release" "5. Run release" "$width" "$panel_color"
   surface_split_row "6. Auto release" "7. Create GitHub release" "$width" "$panel_color"
   surface_row "" "$width" "$panel_color"
-  surface_menu_section "CHANGELOG" "$width" "$panel_color"
-  surface_split_row "8. Changelog" "" "$width" "$panel_color"
+  surface_menu_section "CHANGELOG / SETUP" "$width" "$panel_color"
+  surface_split_row "8. Changelog" "9. Setup" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
-  surface_menu_section "SETUP" "$width" "$panel_color"
-  surface_split_row "9. Setup" "b. Back" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
   surface_menu_section "STATUS" "$width" "$panel_color"
   surface_split_row "Status: $(release_status_line)" "$(release_status_next)" "$width" "$panel_color"
   surface_row "$(release_status_detail)" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -919,7 +918,8 @@ release_menu_loop() {
       7) create_github_release_only || true ;;
       8) release_changelog_menu_loop ;;
       9) release_setup_menu_loop ;;
-      b|B|x|X|exit) ui_ok "Exiting."; break ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back) mq_menu_back; ui_ok "Back."; break ;;
       *) ui_err "Invalid option."; pause_enter ;;
     esac
   done

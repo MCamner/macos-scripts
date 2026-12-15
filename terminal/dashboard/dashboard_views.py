@@ -1229,7 +1229,7 @@ def _repair_overview(data, ui):
              ("OPERATOR APPROVAL", "you decide; nothing proceeds without you", "warn"),
              ("APPLY", "in your own terminal; the dashboard never executes fixes", "muted"),
              ("VALIDATE", "each item names its verify command", "info"),
-             ("RECORD EVIDENCE", "R refreshes sources; Evidence > Export writes a bundle", "info"))
+             ("RECORD EVIDENCE", "Fresh collections follow copied plans; Evidence > Export writes a bundle", "info"))
     for n, (name, detail, kind) in enumerate(steps):
         lines.append(L(S(f"  {'▼' if n else '●'} {name:<18}", kind), S(detail, "muted")))
     lines += [[], L(S("Automatic repair: ", "muted"), St("DISABLED"))]
@@ -1256,6 +1256,16 @@ def _repair_analysis(data, ui):
     return View([], cols, rows, detail)
 
 
+def repair_source_keys(issue: dict) -> list:
+    evidence = issue.get("evidence", "")
+    aliases = {"launchctl print + lsof": "services", "launchctl print": "jobs",
+               "MQ_IMAGE_BIN, PATH, checkout venv": "on_demand",
+               "GET 127.0.0.1:11434/api/version": "ollama"}
+    if evidence in aliases:
+        return [aliases[evidence]]
+    return [key for key, (label, _) in sources.source_table().items() if label == evidence]
+
+
 def _repair_plan(data, ui):
     issues, cols, rows = _issue_view(data, "plan")
     if not issues:
@@ -1268,15 +1278,31 @@ def _repair_plan(data, ui):
         return [L(S("PREVIEW", "title")), L(S("Would run (in your terminal, not here):", "muted")), L(S("  $ " + i["command"], "accent")), [],
                 kv("Why", i["title"]), kv("Risk", i["risk"]), kv("Reversible", i["reversible"]),
                 kv("Then verify", i["verify"]), [], L(S("Enter copies the command to the clipboard after you confirm.", "muted"))]
-    return View([L(S("Ordered by severity. Every action is manual-review.", "muted"))], cols, rows, detail,
-                enter=lambda i: {"kind": "copy", "text": i["command"]})
+    def action(issue):
+        keys = repair_source_keys(issue)
+        return {"kind": "copy", "text": issue["command"], "repair": issue, "source_keys": keys,
+                "before_sources": {key: data.get(key) for key in keys}}
+    return View([L(S("Ordered by severity. Every action is manual-review.", "muted"))], cols, rows, detail, enter=action)
 
 
 def _repair_history(data, ui):
-    lines = [kv("Repair log", "UNAVAILABLE (no repair evidence source exists yet)"), [], L(S("Evidence exports", "title"))]
-    files = sorted(sources.EXPORT_DIR.glob("*.json"))[-10:] if sources.EXPORT_DIR.is_dir() else []
-    lines += [L(S(f"  {p.name}", "muted")) for p in reversed(files)] or [L(S("  none yet", "muted"))]
-    return View(lines)
+    history = get(data, "repair_history")
+    if history is None:
+        return View([missing(data, "repair_history")])
+    records = history.get("records") or []
+    lines = [L(S("Copied proposals and observed follow-ups; command execution is unverified.", "muted"))]
+    lines += [L(St("UNAVAILABLE"), S("  " + error, "muted")) for error in history.get("errors") or []]
+    if not records:
+        lines.append(L(S("No repair proposals recorded yet.", "muted")))
+    cols = [Col("Copied", 12, 1), Col("Component", 20), Col("Before", 10, 2), Col("After observation", 24)]
+    rows = [([S(short_time(r.get("copied_at"))), S(r["before"].get("component")),
+              St(r["before"].get("severity")), S((r.get("after") or {}).get("status", "UNVERIFIED"))], r)
+            for r in records]
+    def detail(record):
+        return [kv("Command execution", "UNVERIFIED"), kv("Proposed command", record["before"].get("command")),
+                kv("Before", record["before"].get("title")), kv("Before severity", record["before"].get("severity"))] + [
+                    kv("After " + k, v) for k, v in (record.get("after") or {}).items()]
+    return View(lines, cols, rows, detail)
 
 
 def _repair_settings(data, ui):
@@ -1500,7 +1526,7 @@ def _help_sources(data, ui):
 def _help_safety(data, ui):
     return View([L(S(x)) for x in (
         "· Read-only by default: commands run as argument lists, no shell, bounded timeouts.",
-        "· Two writes exist, both after an explicit y: evidence export and clipboard copy.",
+        "· Export and clipboard need y; confirmed repair proposals also save follow-up evidence.",
         "· One network test exists (OpenAI), only after an explicit y.",
         "· No restarts, installs, promotions or repairs are executed by the dashboard.",
         "· API keys are never read or shown; log lines are redacted.",

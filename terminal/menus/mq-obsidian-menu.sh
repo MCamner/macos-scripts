@@ -80,15 +80,11 @@ render_mq_obsidian_panel() {
   surface_split_row "11. Show memory inbox" "12. Triage learning inbox" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
 
-  surface_menu_section "MAINTAIN" "$width" "$panel_color"
-  surface_split_row "13. Regenerate memory views" "" "$width" "$panel_color"
-  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_section "MAINTAIN / NAVIGATE" "$width" "$panel_color"
+  surface_split_row "13. Regenerate memory views" "14. Open any view (manifest)" "$width" "$panel_color"
 
-  surface_menu_section "NAVIGATE" "$width" "$panel_color"
-  surface_split_row "14. Open any view (manifest)" "" "$width" "$panel_color"
-  surface_menu_section "" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
 
-  surface_split_row "b. Back" "x. Exit launcher" "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf "\n"
 }
@@ -432,8 +428,8 @@ mq_obsidian_menu_main() {
       13|views|regenerate) mq_obsidian_regenerate_views; _mq_obsidian_pause_enter ;;
       14|open-view|navigate) mq_obsidian_open_view_picker ;;
       h|help) render_mq_obsidian_panel; _mq_obsidian_pause_enter ;;
-      b|B|back) break ;;
-      x|X) exit 0 ;;
+      b|B|back) mq_menu_back; break ;;
+      x|X|exit) mq_menu_exit ;;
       *)
         if [[ -n "$choice" ]]; then
           printf "Unknown MQ Obsidian action: %s\n" "$choice"

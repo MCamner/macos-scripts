@@ -60,6 +60,7 @@ hal-screenshot-smoke.sh	active	-
 headless-smoke.sh	active	-
 health-check-smoke.sh	active	Grouped local Health Check panel, counts, failures and plain output
 menu-eof-smoke.sh	active	-
+menu-navigation-smoke.sh	active	Submenu Back, global Exit, child sessions and cleanup
 menu-ux-smoke.sh	active	Menu prompts, narrow frames, short-screen layout and ASCII banner colours
 suite-stdin-detached-smoke.sh	active	-
 monolith-delayer-smoke.sh	active	-

@@ -92,6 +92,9 @@ _mq_ui_self="${BASH_SOURCE[0]-}"
 [ -n "$_mq_ui_self" ] || _mq_ui_self="$0"
 # shellcheck source=ui/terminal-ui/terminal-width.sh
 source "${_mq_ui_self%/*}/terminal-width.sh"
+# shellcheck source=../../mqlaunch/lib/menu-navigation.sh
+source "${_mq_ui_self%/*}/../../mqlaunch/lib/menu-navigation.sh"
+_MQ_UI_PROGRESS_LIB="${_mq_ui_self%/*}/mq-progress.sh"
 unset _mq_ui_self
 
 # Prints the visible length of the text, ignoring ANSI escapes.
@@ -135,10 +138,11 @@ _surface_menu_emit() {
 # Choose from the actual rendered rows, including wrapped content. Preserve
 # required gaps/actions; try all headings, then decorative gaps if they fit.
 _surface_menu_flush() {
-  local buffer="$MQ_MENU_BUFFER" lines header_rows prompt_rows=6
+  local buffer="$MQ_MENU_BUFFER" lines header_rows prompt_rows=7
   local show_headings=1 show_gaps=1 record
   lines="$(mq_terminal_lines)"
   header_rows="${MQ_MENU_HEADER_ROWS:-0}"
+  # Expanded menus add a blank line after the panel, before the six-row prompt.
   surface_menu_compact && prompt_rows=4
   if (( lines > 0 )); then
     if (( MQ_MENU_BASE_ROWS + MQ_MENU_HEADING_ROWS + header_rows + prompt_rows > lines )); then
@@ -162,6 +166,7 @@ _surface_menu_flush() {
 
 # Draws the top border of a surface box with a title.
 surface_top() {
+  mq_menu_selection_begin "$1"
   local title="$1"
   local width="$2"
   local color="$3"
@@ -191,6 +196,8 @@ surface_row() {
   local width="$2"
   local color="$3"
   local inner=$(( width - 4 ))
+  mq_menu_selection_row "$text" "$color"
+  text="$MQ_MENU_SELECTION_TEXT"
   # Keep complete paths and labels: overflow wraps instead of moving the border.
   if (( $(surface_visible_len "$text") > inner )); then
     local esc
@@ -210,6 +217,10 @@ surface_split_row() {
   local right="$2"
   local width="$3"
   local color="$4"
+  mq_menu_selection_row "$left" "$color"
+  left="$MQ_MENU_SELECTION_TEXT"
+  mq_menu_selection_row "$right" "$color"
+  right="$MQ_MENU_SELECTION_TEXT"
   local inner left_width right_width
   inner=$(( width - 4 ))
   left_width=$(( inner / 2 ))
@@ -527,12 +538,53 @@ header_dual_row() {
 
 # Waits for Enter, except when output is not interactive or MQ_NO_TUI is set.
 pause_enter() {
-  if [[ -n "${MQ_NO_TUI:-}" || ! -t 0 || ! -t 1 ]]; then
+  mq_menu_check_exit
+  if _mq_menu_session_valid && [[ -f "$MQ_MENU_SESSION_DIR/back" ]]; then
+    rm -f -- "$MQ_MENU_SESSION_DIR/back"
+    return 0
+  fi
+  if [[ "${MQ_DEFER_MENU_PAUSE:-0}" == 1 || -n "${MQ_NO_TUI:-}" || ! -t 0 || ! -t 1 ]]; then
     return 0
   fi
   echo
   printf 'Press Enter to continue...'
   read -r _
+}
+
+# Wrap one completed menu action; CLI/JSON output remains byte-for-byte raw.
+ui_run_with_result() {
+  local label="$1" next="$2"
+  shift 2
+  local arg result_code=0 started ended elapsed result_kind
+  if ! mq_has_interactive_tty; then
+    "$@"
+    return $?
+  fi
+  for arg in "$@"; do
+    case "$arg" in --json|--json=*) "$@"; return $? ;; esac
+  done
+  if ! command -v ui_result_panel >/dev/null 2>&1; then
+    # shellcheck source=ui/terminal-ui/mq-progress.sh
+    source "$_MQ_UI_PROGRESS_LIB"
+  fi
+  started="$(/usr/bin/python3 -c 'import time; print(time.monotonic_ns() // 1000000)' 2>/dev/null)" || started=""
+  if "$@"; then result_code=0; else result_code=$?; fi
+  ended="$(/usr/bin/python3 -c 'import time; print(time.monotonic_ns() // 1000000)' 2>/dev/null)" || ended=""
+  mq_menu_check_exit
+  # Back from an interactive child returns directly to its caller's menu.
+  if _mq_menu_session_valid && [[ -f "$MQ_MENU_SESSION_DIR/back" ]]; then
+    return "$result_code"
+  fi
+  elapsed="unavailable"
+  if [[ "$started" =~ ^[0-9]+$ && "$ended" =~ ^[0-9]+$ ]]; then
+    elapsed="$(LC_ALL=C awk -v ms="$(( ended - started ))" 'BEGIN { printf "%.1f s", ms / 1000 }')"
+  fi
+  result_kind=PASS
+  (( result_code == 0 )) || result_kind=FAIL
+  # Exit success means completion, not a claim that every reported check passed.
+  ui_result_panel "$result_kind" "$result_kind · $label" \
+    "Exit: $result_code" "Time: $elapsed" "Next: $next"
+  return "$result_code"
 }
 
 # Reads a line into REPLY, with line editing under zsh on a terminal.
@@ -573,6 +625,7 @@ mq_wants_plain_output() {
 # Draws the separator prompt and reads the menu choice into REPLY; fails without
 # a terminal.
 read_menu_choice() {
+  mq_menu_check_exit
   local label="${2:-mqlaunch}"
   local hint="${3:-option or shown key}"
   local sep_width sep sep_color
@@ -593,7 +646,8 @@ read_menu_choice() {
 
   REPLY=""
   mq_has_interactive_tty || return 1
-  IFS= read -r REPLY
+  IFS= read -r REPLY || return 1
+  mq_menu_selection_remember "$REPLY"
   if [[ -t 0 && -t 1 ]]; then
     printf "\033[2B\r\n"
   fi
@@ -753,6 +807,10 @@ mq_header_mark_shown() {
 # drawing ahead of it is what made the plain path unusable from a script (#67).
 # The rows that follow are content and still print.
 print_header() {
+  mq_menu_check_exit
+  if _mq_menu_session_valid; then
+    rm -f -- "$MQ_MENU_SESSION_DIR/back"
+  fi
   local dashboard nickname
   local BOX_INNER
   BOX_INNER="$(surface_terminal_width)"

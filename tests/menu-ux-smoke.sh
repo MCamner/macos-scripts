@@ -51,6 +51,195 @@ class MenuUX(unittest.TestCase):
     def ui(self):
         return 'source "$BASE_DIR/ui/terminal-ui/mq-ui.sh"; '
 
+    def test_last_choice_is_local_to_each_menu_and_keeps_dimensions(self):
+        for shell in ("/bin/bash", "zsh"):
+            with self.subTest(shell=shell):
+                body = self.ui() + '''
+mq_has_interactive_tty() { return 0; }
+fixture() {
+  surface_top "$1" 60 ""
+  surface_split_row "1. Run check" "2. More >" 60 ""
+  surface_split_row "3. Another action" "b. Back" 60 ""
+  surface_bottom 60 ""
+}
+fixture "MQlaunch / Parent"
+read_menu_choice "" parent <<< 2 || exit 1
+fixture "MQlaunch / Child"
+read_menu_choice "" child <<< 1 || exit 1
+printf '\\nRESULT_PARENT\\n'
+fixture "MQlaunch / Parent"
+read_menu_choice "" parent <<< b || exit 1
+read_menu_choice "" parent <<< 99 || exit 1
+printf '\\nRESULT_AGAIN\\n'
+fixture "MQlaunch / Parent"
+printf '\\nRESULT_CHILD\\n'
+fixture "MQlaunch / Child"
+'''
+                text = self.run_shell(body, shell, NO_COLOR="1")
+                parent = text.split("RESULT_PARENT\n")[1].split("RESULT_AGAIN")[0]
+                again = text.split("RESULT_AGAIN\n")[1].split("RESULT_CHILD")[0]
+                child = text.split("RESULT_CHILD\n")[1]
+                for block in (parent, again):
+                    self.assertIn("2▸ More >", block)
+                    self.assertNotIn("1▸", block)
+                self.assertIn("1▸ Run check", child)
+                self.assertNotIn("2▸", child)
+                for line in text.splitlines():
+                    if line.startswith(("┌", "│", "└")):
+                        self.assertEqual(len(line), 60, line)
+
+    def test_last_choice_keeps_coloured_labels_and_main_prompt(self):
+        for shell in ("/bin/bash", "zsh"):
+            with self.subTest(shell=shell):
+                body = self.ui() + '''
+source "$BASE_DIR/terminal/menus/mq-main-menu.sh"
+mq_has_interactive_tty() { return 0; }
+surface_accept_scramble() { :; }
+C_WARN=$(printf '\\033[33m')
+C_RESET=$(printf '\\033[0m')
+fixture() {
+  surface_top "Main Menu" 60 ""
+  surface_split_row "${C_WARN}1.${C_RESET} Check" "n. Network >" 60 ""
+  surface_bottom 60 ""
+}
+fixture
+read_main_choice mqlaunch <<< 1
+printf '\\nSELECTED\\n'
+fixture
+'''
+                text = self.run_shell(body, shell, MQ_DASHBOARD_FORCE_COLOR="1",
+                                      NO_COLOR="", MQ_COLOR_TITLE="\x1b[35m")
+                selected = text.split("SELECTED\n")[1]
+                self.assertIn("\x1b[35m▸", selected)
+                plain = ANSI.sub("", selected)
+                self.assertEqual(plain.count("1▸ Check"), 1)
+                self.assertEqual(plain.count("Check"), 1)
+                self.assertTrue(all(len(line) == 60 for line in plain.splitlines()))
+
+    def test_gitlaunch_border_repetition_keeps_utf8_in_byte_locales(self):
+        body = '''
+GITLAUNCH_SOURCE_ONLY=1 source "$BASE_DIR/terminal/launchers/gitlaunch.sh"
+export LC_ALL=C
+repeat_char "─" 4
+'''
+        self.assertEqual(self.run_shell(body, "zsh", NO_COLOR="1"), "────")
+
+    def test_gitlaunch_remembers_its_own_menu_without_loading_shared_ui(self):
+        body = '''
+GITLAUNCH_SOURCE_ONLY=1 source "$BASE_DIR/terminal/launchers/gitlaunch.sh"
+mq_has_interactive_tty() { return 0; }
+UI_WIDTH=80
+UI_INNER=76
+render_menu
+mq_menu_selection_remember 9
+render_repo_menu
+mq_menu_selection_remember 1
+printf '\\nGIT_ROOT\\n'
+render_menu
+printf '\\nGIT_REPO\\n'
+render_repo_menu
+'''
+        text = ANSI.sub("", self.run_shell(body, "zsh", NO_COLOR="1"))
+        root = text.split("GIT_ROOT\n")[1].split("GIT_REPO")[0]
+        repo = text.split("GIT_REPO\n")[1]
+        self.assertIn("9▸ Repo and workspace", root)
+        self.assertNotIn("1▸", root)
+        self.assertIn("1▸ Open repo", repo)
+        for block in (root, repo):
+            for row in block.splitlines():
+                if row.startswith("│"):
+                    self.assertEqual(len(row), 80, row)
+
+    def test_last_choice_does_not_change_plain_output(self):
+        body = self.ui() + '''
+mq_has_interactive_tty() { return 0; }
+surface_top "MQlaunch / Fixture" 60 ""
+surface_split_row "1. Run check" "2. More >" 60 ""
+surface_bottom 60 ""
+read_menu_choice "" fixture <<< 2 || exit 1
+mq_has_interactive_tty() { return 1; }
+printf '\\nPLAIN\\n'
+surface_top "MQlaunch / Fixture" 60 ""
+surface_split_row "1. Run check" "2. More >" 60 ""
+surface_bottom 60 ""
+'''
+        text = self.run_shell(body, NO_COLOR="1").split("PLAIN\n")[1]
+        self.assertIn("2. More >", text)
+        self.assertNotIn("▸", text)
+
+    def test_palette_preview_is_metadata_only(self):
+        helper = ROOT / "tools/scripts/mq-palette-preview.py"
+        for command, expected in (("doctor", "read-only"), ("git", "local-write"), ("dev", "MQlaunch / Dev")):
+            with self.subTest(command=command):
+                result = subprocess.run([sys.executable, str(helper), command], text=True, capture_output=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(expected, result.stdout)
+                self.assertIn("mqlaunch " + command, result.stdout)
+        with tempfile.TemporaryDirectory() as work:
+            marker = Path(work) / "executed"
+            result = subprocess.run([sys.executable, str(helper), f"$(touch {marker})"],
+                                    text=True, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(marker.exists())
+            known = subprocess.run([sys.executable, str(helper), f"doctor $(touch {marker})"],
+                                   text=True, capture_output=True)
+            self.assertEqual(known.returncode, 0, known.stderr)
+            self.assertFalse(marker.exists())
+
+    def test_result_card_preserves_exit_code_arguments_and_output(self):
+        for shell in ("/bin/bash", "zsh"):
+            with self.subTest(shell=shell):
+                text = self.run_shell(self.ui() + '''
+mq_has_interactive_tty() { return 0; }
+probe() { printf 'BODY:%s\\n' "$1"; return 7; }
+rc=0
+ui_run_with_result 'Probe' 'Inspect output and retry' probe 'a b; literal' || rc=$?
+printf 'RC:%s\\n' "$rc"
+''', shell, NO_COLOR="1")
+                self.assertEqual(text.count("BODY:a b; literal"), 1)
+                self.assertIn("FAIL", text)
+                self.assertIn("Exit: 7", text)
+                self.assertIn("Time:", text)
+                self.assertIn("Next: Inspect output and retry", text)
+                self.assertIn("RC:7", text)
+
+    def test_result_wrapper_leaves_json_and_headless_output_unchanged(self):
+        for shell in ("/bin/bash", "zsh"):
+            for interactive, args in ((False, ""), (True, "--json")):
+                with self.subTest(shell=shell, interactive=interactive):
+                    body = self.ui() + f'''
+mq_has_interactive_tty() {{ return {0 if interactive else 1}; }}
+probe() {{ printf '{{"ok":true}}\\n'; }}
+ui_run_with_result 'Probe' 'Return' probe {args}
+'''
+                    self.assertEqual(self.run_shell(body, shell, NO_COLOR="1"), '{"ok":true}\n')
+
+    def test_dev_script_result_reports_missing_script(self):
+        text = self.run_shell(self.ui() + '''
+source "$BASE_DIR/terminal/menus/mq-dev-menu.sh"
+mq_has_interactive_tty() { return 0; }
+pause_enter() { :; }
+rc=0
+run_dev_script 'Missing script' /nonexistent/mq-script || rc=$?
+printf 'RC:%s\\n' "$rc"
+''', NO_COLOR="1")
+        self.assertIn("Exit: 127", text)
+        self.assertIn("RC:127", text)
+
+
+    def test_self_check_result_cannot_mask_a_delegate_failure(self):
+        text = self.run_shell(self.ui() + '''
+source "$BASE_DIR/terminal/launchers/mqlaunch-command-mode.sh"
+mq_has_interactive_tty() { return 0; }
+run_self_check() { return 7; }
+rc=0
+ui_run_with_result Self-check Return dispatch_cli_command self-check || rc=$?
+printf 'RC:%s\\n' "$rc"
+''', NO_COLOR="1")
+        self.assertIn("FAIL", text)
+        self.assertIn("Exit: 7", text)
+        self.assertIn("RC:7", text)
+
     def test_prompts_offer_only_menu_keys(self):
         text = self.run_shell(self.ui() + 'read_menu_choice "" network || :')
         self.assertIn("option or shown key", text)
@@ -133,12 +322,12 @@ class MenuUX(unittest.TestCase):
         panels = {
             "print_agent_menu": ("STACK  (writes to mqobsidian)", "9. MCP server", "b. Back"),
             "render_system_panel": ("4. Doctor", "7. Maintenance", "b. Back"),
-            "print_release_menu": ("4. Dry run release", "8. Changelog", "Status:"),
+            "print_release_menu": ("4. Dry run release", "8. Changelog",),
             "print_tools_menu": ("5. Boot Maker", "8. Skills", "b. Back"),
             "print_workflows_menu": ("7. Open workflows README", "9. Validate workflows", "b. Back"),
-            "print_pulse_menu": ("4. System", "7. Memory", "10. Refresh"),
+            "print_pulse_menu": ("4. System", "7. Memory"),
             "render_mq_obsidian_panel": ("5. Public-safe checks", "11. Show memory inbox"),
-            "print_dev_menu": ("5. Create repo", "7. Comment scripts", "a. B2 Atlas"),
+            "print_dev_menu": ("5. Create repo", "7. Comment scripts"),
             "render_hal_panel": ("5. Intelligence", "6. Doctor", "9. Diagnostics", "b. Back"),
             "print_net_menu": ("5. Copy network report",),
             "render_performance_panel": ("8. Create Snapshot",),
@@ -190,6 +379,7 @@ class MenuUX(unittest.TestCase):
             ("print_agent_repo_analysis_menu", "MQlaunch / Agent / Repo Analysis"),
             ("print_agent_review_brain_menu", "MQlaunch / Agent / Review to Brain"),
             ("print_agent_cochange_menu", "MQlaunch / Agent / Co-change and Memory"),
+            ("print_agent_cochange_review_menu", "MQlaunch / Agent / Co-change and Memory / Review"),
             ("print_agent_mcp_menu", "MQlaunch / Agent / MCP Server"),
             ("print_agent_environment_menu", "MQlaunch / Agent / Environment"),
             ('_dev_submenu_panel Prompts "1. Example"', "MQlaunch / Dev / Prompts"),
@@ -213,6 +403,11 @@ class MenuUX(unittest.TestCase):
             rows = [line for line in block.splitlines() if line.startswith(("┌", "│", "└"))]
             self.assertTrue(rows[0].startswith(f"┌─ {title} "), rows[0])
             self.assertTrue(all(len(line) == 60 for line in rows), title)
+            if title != "Main Menu":
+                self.assertIn("b. Back", rows[-2], title)
+                self.assertIn("x. Exit mqlaunch", rows[-2], title)
+                self.assertEqual(rows[-3].strip("│ "), "", title)
+                self.assertEqual(sum("b. Back" in row for row in rows), 1, title)
 
     def test_section_headings_adapt_to_each_menu(self):
         defs = (ROOT / "terminal/launchers/mqlaunch.sh").read_text().split("# --- Entry ")[0]

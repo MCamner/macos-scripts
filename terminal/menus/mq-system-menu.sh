@@ -8,25 +8,24 @@ render_system_panel() {
 
   surface_panel_header "MQlaunch / System" "System" "$width" "$panel_color"
   surface_menu_section "OBSERVE" "$width" "$panel_color"
-  surface_split_row "1. Performance" "2. Network" "$width" "$panel_color"
+  surface_split_row "1. Performance >" "2. Network >" "$width" "$panel_color"
   surface_split_row "3. Processes" "" "$width" "$panel_color"
   surface_row "" "$width" "$panel_color"
   surface_menu_section "HEALTH" "$width" "$panel_color"
-  surface_split_row "4. Doctor" "5. Checks" "$width" "$panel_color"
+  surface_split_row "4. Doctor" "5. Checks >" "$width" "$panel_color"
   surface_split_row "6. Debug bundle" "" "$width" "$panel_color"
   surface_row "" "$width" "$panel_color"
   surface_menu_section "MAINTAIN" "$width" "$panel_color"
-  surface_split_row "7. Maintenance" "" "$width" "$panel_color"
+  surface_split_row "7. Maintenance >" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_menu_section "DESKTOP" "$width" "$panel_color"
-  surface_split_row "8. Desktop" "" "$width" "$panel_color"
+  surface_split_row "8. Desktop >" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_menu_section "OPEN" "$width" "$panel_color"
   surface_split_row "9. Repo folder" "10. Repo in browser" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_split_row "b. Back" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -55,8 +54,7 @@ _system_submenu_panel() {
   for row in "$@"; do
     surface_split_row "$row" "" "$width" "$panel_color"
   done
-  surface_row "" "$width" "$panel_color"
-  surface_split_row "b. Back" "" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -76,11 +74,12 @@ system_checks_menu_loop() {
     choice="$REPLY"
     echo
     case "$choice" in
-      1) "$BASE_DIR/bin/mqlaunch" self-check ;;
+      1) ui_run_with_result "Self-check" "Return to System / Checks" env MQ_DEFER_MENU_PAUSE=1 "$BASE_DIR/bin/mqlaunch" self-check; pause_enter ;;
       2) system_check; pause_enter ;;
-      3) "$BASE_DIR/tools/scripts/vault-scan.sh"; pause_enter ;;
-      4) "$BASE_DIR/bin/mqlaunch" auth status ;;
-      b|B|back|x|X|exit) return ;;
+      3) ui_run_with_result "Vault scan" "Return to System / Checks" "$BASE_DIR/tools/scripts/vault-scan.sh"; pause_enter ;;
+      4) ui_run_with_result "Credentials" "Return to System / Checks" env MQ_DEFER_MENU_PAUSE=1 "$BASE_DIR/bin/mqlaunch" auth status; pause_enter ;;
+      b|B|back) mq_menu_back; return ;;
+      x|X|exit) mq_menu_exit ;;
       "") ;;
       *) echo "${C_ERR}Invalid selection:${C_RESET} $choice"; pause_enter ;;
     esac
@@ -100,7 +99,8 @@ system_maintenance_menu_loop() {
       1) "$BASE_DIR/tools/scripts/brew-check.sh"; pause_enter ;;
       2) "$BASE_DIR/tools/scripts/cleanup.sh"; pause_enter ;;
       3) "$BASE_DIR/tools/scripts/rotate-openai-key.sh"; pause_enter ;;
-      b|B|back|x|X|exit) return ;;
+      b|B|back) mq_menu_back; return ;;
+      x|X|exit) mq_menu_exit ;;
       "") ;;
       *) echo "${C_ERR}Invalid selection:${C_RESET} $choice"; pause_enter ;;
     esac
@@ -124,7 +124,8 @@ system_desktop_menu_loop() {
       2) sleep_display ;;
       3) restart_finder ;;
       4) show_date_time ;;
-      b|B|back|x|X|exit) return ;;
+      b|B|back) mq_menu_back; return ;;
+      x|X|exit) mq_menu_exit ;;
       "") ;;
       *) echo "${C_ERR}Invalid selection:${C_RESET} $choice"; pause_enter ;;
     esac
@@ -153,7 +154,7 @@ open_system_menu() {
       3) "$BASE_DIR/bin/mqlaunch" reap; pause_enter ;;
       # Through the dispatcher, not the script. It owns the pause too, so this
       # arm no longer calls pause_enter — doing both would stop twice.
-      4) "$BASE_DIR/bin/mqlaunch" doctor ;;
+      4) ui_run_with_result "Doctor" "Return to System" env MQ_DEFER_MENU_PAUSE=1 "$BASE_DIR/bin/mqlaunch" doctor; pause_enter ;;
       5) system_checks_menu_loop ;;
       # Stays on the front menu although it is a check: it is reached when
       # something is already wrong and the evidence has to go somewhere, which
@@ -166,7 +167,8 @@ open_system_menu() {
       8) system_desktop_menu_loop ;;
       9) open_base_dir ;;
       10) open_repo_browser ;;
-      b|B|x|X|exit) return ;;
+      b|B|back) mq_menu_back; return ;;
+      x|X|exit) mq_menu_exit ;;
       *)
         echo "${C_ERR}Invalid selection:${C_RESET} $choice"
         pause_enter

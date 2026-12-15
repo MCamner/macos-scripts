@@ -139,6 +139,7 @@ echo "[13/14] MCP panel commands run through the real submenu without a spinner"
 for menu_shell in bash zsh; do
   for menu_choice in 1 2; do
     out="$(MQ_NO_TUI=1 BASE_DIR="$ROOT" "$menu_shell" -c '
+      source "$BASE_DIR/ui/terminal-ui/mq-ui.sh"
       source "$1"
       selected="$2"
       reads=0

@@ -637,6 +637,167 @@ class Keys(unittest.TestCase):
         self.assertEqual(self.st.focus, "rows")
 
 
+
+class RefreshAndRepairHistory(unittest.TestCase):
+    def test_refresh_tiers_and_manual_requests_do_not_overlap(self):
+        import threading
+        from unittest import mock
+        calls = []
+        gate = threading.Event()
+        c = sources.Collector({"services": ("local", lambda: calls.append("local") or {}),
+                               "stack": ("agent", lambda: calls.append("agent") or {})}, github=False)
+        with mock.patch.object(sources.time, "monotonic", return_value=100):
+            c.start()
+            c.wait()
+        with mock.patch.object(sources.time, "monotonic", return_value=116):
+            c.refresh_due()
+            c.wait()
+        self.assertEqual(calls.count("local"), 2)
+        self.assertEqual(calls.count("agent"), 1)
+        with mock.patch.object(sources.time, "monotonic", return_value=161):
+            c.refresh_due()
+            c.wait()
+        self.assertEqual(calls.count("agent"), 2)
+        slow = sources.Collector({"slow": ("slow", lambda: gate.wait(2) or {})}, github=False)
+        slow.start()
+        generation = slow.generation
+        slow.start()  # coalesce repeated R requests, never duplicate a running probe
+        slow.refresh_due()
+        self.assertEqual(slow.generation, generation)
+        gate.set()
+        slow.wait()
+        slow.refresh_due()
+        slow.wait()
+        self.assertEqual(slow.generation, generation + 1)
+        self.assertEqual(sources.refresh_interval("github"), 300)
+
+    def test_repair_history_requires_fresh_successful_evidence(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(sources, "REPAIR_DIR", Path(tmp)):
+            issue = {"component": "mq-mcp", "evidence": "launchctl print + lsof",
+                     "title": "service down", "severity": "FAIL", "command": "launchctl kickstart"}
+            data = {"services": env([])}
+            record = sources.record_repair_plan(issue, ["services"], data)
+            self.assertEqual(record["execution"], "UNVERIFIED")
+            unchanged = sources.follow_up_repairs(data, [])
+            self.assertEqual(unchanged["records"][0]["after"]["status"], "UNVERIFIED")
+            bad = {"services": dict(failed("down"), sample_id="failed-new")}
+            self.assertEqual(sources.follow_up_repairs(bad, [])["records"][0]["after"]["status"], "UNVERIFIED")
+            good = {"services": dict(env([]), sample_id="measured-new")}
+            observed = sources.follow_up_repairs(good, [issue])["records"][0]
+            self.assertEqual(observed["after"]["status"], "STILL_PRESENT")
+            fixed = {"services": dict(env([]), sample_id="measured-again")}
+            observed = sources.follow_up_repairs(fixed, [])["records"][0]
+            self.assertEqual(observed["after"]["status"], "NO_LONGER_DETECTED")
+            self.assertEqual(observed["execution"], "UNVERIFIED")
+            self.assertEqual(observed["before"]["severity"], "FAIL")
+            self.assertEqual(len(sources.collect_repair_history()["records"]), 1)
+
+    def test_repair_history_is_redacted_and_malformed_records_are_reported(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(sources, "REPAIR_DIR", Path(tmp)):
+            issue = {"component": "test", "title": "sk-proj-" + "a" * 40,
+                     "evidence": "test", "severity": "WARN", "command": "echo test"}
+            sources.record_repair_plan(issue, [], {})
+            self.assertNotIn(issue["title"], "".join(p.read_text() for p in Path(tmp).glob("*.json")))
+            (Path(tmp) / "broken.json").write_text("{")
+            self.assertEqual(len(sources.collect_repair_history()["errors"]), 1)
+
+    def test_confirmed_copy_records_history_but_failed_copy_does_not(self):
+        from unittest import mock
+        issue = {"component": "mq-mcp", "evidence": "launchctl print + lsof", "title": "down",
+                 "severity": "FAIL", "command": "launchctl kickstart"}
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(sources, "REPAIR_DIR", Path(tmp)):
+            data = {"services": env([])}
+            c = sources.Collector({}, github=False)
+            st = dashboard.State()
+            st.confirm = {"kind": "copy", "text": issue["command"], "repair": issue,
+                          "source_keys": ["services"], "before_sources": data}
+            with mock.patch.object(sources, "copy_to_clipboard", return_value={"copied": issue["command"]}):
+                dashboard.run_confirmed(st, c, data)
+                result = c.wait()
+            self.assertTrue(result["copy"]["ok"])
+            self.assertEqual(len(sources.collect_repair_history()["records"]), 1)
+            st.confirm = {"kind": "copy", "text": "false", "repair": issue, "source_keys": ["services"]}
+            with mock.patch.object(sources, "copy_to_clipboard", side_effect=sources.SourceError("clipboard unavailable")):
+                dashboard.run_confirmed(st, c, data)
+                c.wait()
+            self.assertFalse(c.snapshot()["copy"]["ok"])
+            self.assertEqual(len(sources.collect_repair_history()["records"]), 1)
+            with mock.patch.object(sources, "record_repair_plan", side_effect=PermissionError("denied")), \
+                    mock.patch.object(sources, "copy_to_clipboard", return_value={"copied": "test"}):
+                st.confirm = {"kind": "copy", "text": "test", "repair": issue}
+                dashboard.run_confirmed(st, c, data)
+                dashboard.resolve_action_note(st, c.wait())
+                self.assertIn("history could not be saved", st.note)
+
+    def test_fix_plan_keeps_its_original_evidence_and_history_renders(self):
+        from unittest import mock
+        data = fixture()
+        data["services"]["data"][0]["state"] = "DOWN"
+        plan = views.build_view(5, 3, data)
+        issue = next(payload for _, payload in plan.rows if payload["evidence"] == "launchctl print + lsof")
+        action = plan.enter(issue)
+        self.assertEqual(action["source_keys"], ["services"])
+        original = action["before_sources"]["services"]
+        data["services"] = dict(env([]), sample_id="replacement")
+        self.assertIs(action["before_sources"]["services"], original)
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(sources, "REPAIR_DIR", Path(tmp)):
+            record = sources.record_repair_plan(issue, action["source_keys"], action["before_sources"])
+            history = views.build_view(5, 4, {"repair_history": env(sources.collect_repair_history())})
+            self.assertEqual(len(history.rows), 1)
+            self.assertIn("UNVERIFIED", views.text_of(history.detail(record)[0]))
+            # External modifications are redacted on read, not only on write.
+            path = next(Path(tmp).glob("*.json"))
+            record["before"]["command"] = "sk-proj-" + "a" * 40
+            path.write_text(json.dumps(record))
+            self.assertNotIn(record["before"]["command"], json.dumps(sources.collect_repair_history()))
+
+    def test_interactive_loop_ticks_refresh_without_a_keypress(self):
+        from unittest import mock
+        c, scr = mock.Mock(), mock.Mock()
+        c.sources = {}
+        c.snapshot.return_value = {}
+        scr.getch.side_effect = [-1, ord("q")]
+        with mock.patch.object(dashboard.curses, "curs_set"), mock.patch.object(dashboard.curses, "mousemask"), \
+                mock.patch.object(dashboard.Theme, "init", return_value=lambda _: 0), mock.patch.object(dashboard, "draw"):
+            dashboard.interactive(scr, c)
+        self.assertEqual(c.refresh_due.call_count, 2)
+
+    def test_github_refresh_uses_its_own_interval(self):
+        from unittest import mock
+        c = sources.Collector({"stack": ("agent", lambda: {"repos": [{"name": "macos-scripts"}]})})
+        with mock.patch.object(sources, "collect_github", return_value={}) as github:
+            with mock.patch.object(sources.time, "monotonic", return_value=100):
+                c.start()
+                c.wait()
+            with mock.patch.object(sources.time, "monotonic", return_value=161):
+                c.refresh_due()
+                c.wait()
+            self.assertEqual(github.call_count, 1)
+            with mock.patch.object(sources.time, "monotonic", return_value=401):
+                c.refresh_due()
+                c.wait()
+            self.assertEqual(github.call_count, 2)
+
+    def test_malformed_stack_does_not_leave_github_pending_forever(self):
+        c = sources.Collector({"stack": ("bad stack", lambda: {"repos": ["not a repository object"]})})
+        c.start()
+        result = c.wait(timeout=0.5)
+        self.assertEqual(result["_pending"], [])
+        self.assertFalse(result["github"]["ok"])
+
+    def test_repair_history_rejects_an_id_outside_its_directory(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(sources, "REPAIR_DIR", Path(tmp)):
+            (Path(tmp) / "bad.json").write_text(json.dumps({"schema": "mq.dashboard-repair.v1", "id": "../escape",
+                                                          "before": {}, "sources": {}, "after": {}}))
+            history = sources.collect_repair_history()
+            self.assertEqual(history["records"], [])
+            self.assertEqual(len(history["errors"]), 1)
+
+
+
 class ReviewRegressions(unittest.TestCase):
     """Defects found in review of the control-center PR."""
 

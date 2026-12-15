@@ -211,8 +211,7 @@ print_menu() {
   surface_row "OVERSEER" "$width" "$panel_color"
   surface_split_row "1. List top processes" "2. Search by name" "$width" "$panel_color"
   surface_split_row "3. Kill by PID" "4. Search then kill" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_split_row "q. Quit" "" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
 }
 
@@ -262,7 +261,9 @@ main() {
         search_and_kill_flow
         printf '\n'
         ;;
-      q|Q|x|X|exit)
+      x|X|exit) mq_menu_exit ;;
+      b|B|back|q|Q)
+        mq_menu_back
         printf 'Exiting Overseer...\n'
         break
         ;;

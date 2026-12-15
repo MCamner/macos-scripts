@@ -228,8 +228,7 @@ print_menu() {
   surface_split_row "3. Xcode DerivedData" "4. npm cache" "$width" "$panel_color"
   surface_split_row "5. pip cache" "6. Full cleanup (1-5)" "$width" "$panel_color"
   surface_split_row "d. Show disk space" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_split_row "q. Quit" "" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
 }
 
@@ -267,7 +266,8 @@ main() {
       5) clean_pip ;;
       6) run_full_cleanup ;;
       d|D) show_disk_free ;;
-      q|Q|x|X|exit) printf 'Exiting cleanup.\n'; break ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back|q|Q) mq_menu_back; printf 'Exiting cleanup.\n'; break ;;
       '') continue ;;
       *) printf '%b[?] Unknown option%b\n' "$YELLOW" "$NC" ;;
     esac

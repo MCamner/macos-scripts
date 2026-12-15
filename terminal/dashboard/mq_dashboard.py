@@ -557,7 +557,16 @@ def run_confirmed(st: State, collector, data: dict) -> None:
         collector.run_action("export", lambda: sources.export_evidence(snapshot, views.export_markdown(snapshot)))
         st.note = "Exporting…"
     elif kind == "copy":
-        collector.run_action("copy", lambda: sources.copy_to_clipboard(action["text"]))
+        def copy_plan():
+            copied = sources.copy_to_clipboard(action["text"])
+            if action.get("repair"):
+                try:
+                    copied["repair"] = sources.record_repair_plan(action["repair"], action.get("source_keys", []),
+                                                                  action.get("before_sources", data))
+                except OSError as exc:
+                    copied["history_error"] = type(exc).__name__
+            return copied
+        collector.run_action("copy", copy_plan)
         st.note = "Copying…"
     # The outcome is reported by resolve_action_note once the action has run.
     st.pending_action = kind
@@ -574,7 +583,9 @@ def resolve_action_note(st: State, data: dict) -> None:
     elif key == "export":
         st.note = "Export written: " + result["data"]["json"]
     elif key == "copy":
-        st.note = "Copied. Run it yourself, then press R to validate."
+        st.note = "Copied. Run it yourself; fresh observations follow automatically."
+        if result["data"].get("history_error"):
+            st.note = "Copied, but repair history could not be saved: " + result["data"]["history_error"]
     elif key == "openai_test":
         st.note = f"OpenAI test: {str(result['data'].get('status', '?')).upper()}"
 
@@ -626,8 +637,8 @@ def handle_key(key: int, st: State, data: dict, collector, scr=None) -> bool:
     if ch == "q":
         return False
     if ch == "r":
-        collector.start()
-        st.note = "Refreshing all sources…"
+        started = collector.start()
+        st.note = "Refresh queued after the current collection…" if started is False else "Refreshing all sources…"
         return True
     if ch == "h":
         open_section(st, 8)
@@ -726,7 +737,7 @@ def section_key(key: int, st: State, data: dict) -> bool:
 
 
 def signature(data: dict) -> tuple:
-    return tuple(sorted((k, v.get("at"), v.get("ok")) for k, v in data.items() if isinstance(v, dict))) + \
+    return tuple(sorted((k, v.get("at"), v.get("ok"), v.get("sample_id")) for k, v in data.items() if isinstance(v, dict))) + \
         (tuple(data.get("_pending", ())),)
 
 
@@ -739,8 +750,19 @@ def interactive(scr, collector) -> None:
     scr.timeout(300)
     st = State()
     last, dirty = None, True
+    last_followup = None
     while True:
+        collector.refresh_due()
         data = collector.snapshot()
+        # Follow up only after a completed batch and a changed source sample.
+        observed = {k: v for k, v in data.items() if k in collector.sources and k != "repair_history"}
+        observed_sig = signature(observed)
+        has_history = bool((views.get(data, "repair_history") or {}).get("records")
+                           or (views.get(data, "copy") or {}).get("repair"))
+        if has_history and not data.get("_pending") and observed_sig != last_followup:
+            last_followup = observed_sig
+            collector.run_action("repair_history", lambda snapshot=data: sources.follow_up_repairs(
+                snapshot, views.detect_issues(snapshot)))
         resolve_action_note(st, data)
         sig = signature(data)
         if dirty or sig != last:

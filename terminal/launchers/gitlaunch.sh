@@ -7,6 +7,10 @@ export LC_MESSAGES=C.UTF-8
 STATE_FILE=~/.gitlaunch_state
 DEFAULT_REPO=~/macos-scripts
 GITLAUNCH_DIR="${0:A:h}"
+# Shared menu-session protocol; keep Gitlaunch colours and ASCII renderer local.
+if [[ -f "$GITLAUNCH_DIR/../../mqlaunch/lib/menu-navigation.sh" ]]; then
+  source "$GITLAUNCH_DIR/../../mqlaunch/lib/menu-navigation.sh"
+fi
 REQUESTED_REPO="${MQ_GIT_REPO:-${1:-}}"
 WORK_DIR=""
 _BANNER_SHOWN=0
@@ -266,7 +270,13 @@ function use_gum_menu() {
 function repeat_char() {
   local char="$1"
   local count="$2"
-  printf "%${count}s" "" | tr " " "$char"
+  local i out=""
+  # GNU tr and byte locales split multibyte box glyphs into invalid UTF-8.
+  (( count < 0 )) && count=0
+  for (( i = 0; i < count; i++ )); do
+    out+="$char"
+  done
+  printf '%s' "$out"
 }
 
 # Matches mqlaunch surface width so nested gitlaunch panels align visually.
@@ -327,7 +337,10 @@ function frame_blank() {
 function frame_row() {
   local text
   text=$(truncate_text "$1" "$UI_INNER")
-  printf "%b│%b %-${UI_INNER}s %b│%b\n" "$C_BORDER" "$C_RESET" "$text" "$C_BORDER" "$C_RESET"
+  text=$(printf "%-${UI_INNER}s" "$text")
+  mq_menu_selection_row "$text" "$C_RESET"
+  text="$MQ_MENU_SELECTION_TEXT"
+  printf "%b│%b %s %b│%b\n" "$C_BORDER" "$C_RESET" "$text" "$C_BORDER" "$C_RESET"
 }
 
 # Formats the row colored border element for terminal output.
@@ -345,7 +358,13 @@ function frame_two_col() {
   right_width=$((UI_INNER - left_width - 1))
   left=$(truncate_text "$1" "$left_width")
   right=$(truncate_text "$2" "$right_width")
-  printf "%b│%b %-${left_width}s %-${right_width}s %b│%b\n" \
+  left=$(printf "%-${left_width}s" "$left")
+  right=$(printf "%-${right_width}s" "$right")
+  mq_menu_selection_row "$left" "$C_RESET"
+  left="$MQ_MENU_SELECTION_TEXT"
+  mq_menu_selection_row "$right" "$C_RESET"
+  right="$MQ_MENU_SELECTION_TEXT"
+  printf "%b│%b %s %s %b│%b\n" \
     "$C_BORDER" "$C_RESET" "$left" "$right" "$C_BORDER" "$C_RESET"
 }
 
@@ -534,6 +553,7 @@ start_dev_mode() {
 
 # Renders the menu view for terminal output.
 function render_menu() {
+  mq_menu_selection_begin "MQlaunch / Git"
   local git_state host_name
   local repo_label branch_label
   update_ui_width
@@ -555,7 +575,9 @@ function render_menu() {
   frame_two_col "3. Commit with suggested message" "4. Safe push"
   frame_two_col "5. Auto commit + push" "6. Recent log"
   frame_two_col "7. Safe merge" "8. PR merge"
-  frame_two_col "9. Repo and workspace" "b. Back"
+  frame_two_col "9. Repo and workspace" ""
+  frame_row ""
+  frame_two_col "b. Back" "x. Exit mqlaunch"
   frame_bottom
 }
 
@@ -566,13 +588,16 @@ function render_menu() {
 # or point the launcher at a different repo. Grouping them leaves the front
 # panel holding only the things that read or change the repository.
 render_repo_menu() {
+  mq_menu_selection_begin "MQlaunch / Git / Repo and workspace"
   update_ui_width
 
   frame_top_titled "MQlaunch / Git / Repo and workspace"
   frame_row "Repo: $(basename "${REPO:-${WORK_DIR:-repo}}")"
   frame_mid
   frame_two_col "1. Open repo" "2. Dev mode"
-  frame_two_col "3. Switch repo" "b. Back"
+  frame_two_col "3. Switch repo" ""
+  frame_row ""
+  frame_two_col "b. Back" "x. Exit mqlaunch"
   frame_bottom
 }
 
@@ -589,6 +614,7 @@ repo_menu_loop() {
       return 1
     fi
     IFS= read -r repo_choice </dev/tty || return 1
+    mq_menu_selection_remember "$repo_choice"
 
     case $repo_choice in
       1)
@@ -601,7 +627,11 @@ repo_menu_loop() {
         switch_repo
         return 0
         ;;
-      b|B|"")
+      x|X|exit)
+        if command -v mq_menu_exit >/dev/null 2>&1; then mq_menu_exit; else exit 0; fi
+        ;;
+      b|B|back|"")
+        command -v mq_menu_back >/dev/null 2>&1 && mq_menu_back
         return 0
         ;;
       *)
@@ -637,7 +667,7 @@ function prompt_choice() {
   printf "\n%b%s%b\n" "$C_BORDER" "$sep" "$C_RESET"
   printf "%bgitlaunch > %b\n" "$C_TITLE" "$C_RESET"
   printf "%b%s%b\n" "$C_BORDER" "$sep" "$C_RESET"
-  printf "%b>> press 1-9, m, p or b%b\n" "$C_DIM" "$C_RESET"
+  printf "%b>> press 1-9, m, p, b back or x exit%b\n" "$C_DIM" "$C_RESET"
   if [[ -t 0 && -t 1 ]]; then
     printf "\033[3A\r"
     printf "%bgitlaunch > %b" "$C_TITLE" "$C_RESET"
@@ -659,6 +689,7 @@ function prompt_choice() {
 
   input="${input[1,1]}"
   choice="$input"
+  mq_menu_selection_remember "$choice"
 }
 
 # Pauses inside gitlaunch without changing menu level.
@@ -1168,7 +1199,11 @@ while true; do
     9)
       repo_menu_loop
       ;;
-    b|B)
+    x|X|exit)
+      if command -v mq_menu_exit >/dev/null 2>&1; then mq_menu_exit; else exit 0; fi
+      ;;
+    b|B|back)
+      command -v mq_menu_back >/dev/null 2>&1 && mq_menu_back
       mark_gitlaunch_back
       break
       ;;

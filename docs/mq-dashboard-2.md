@@ -88,8 +88,14 @@ Mouse input is disabled.
 | Automation | Overview, Jobs, History, Failures | `~/Library/LaunchAgents/se.mq.*.plist`, `launchctl print`, `~/mq-evidence/` snapshots and error log |
 | Help | Keys, Status, Sources, Safety | per-source status, timing and error |
 
-Sources are collected in parallel when the dashboard starts and on R; panels
-fill in as results arrive and show LOADING until then. Help > Sources shows the
+Sources are collected in parallel when the dashboard starts. Interactive mode
+refreshes lightweight local sources every 15 seconds, agent/diagnostic sources
+every 60 seconds and GitHub (including GitHub authentication) every 5 minutes, measured from completion. Intervals are minimums:
+a running batch or confirmed action finishes before another batch begins. `R`
+requests every source; repeated requests during collection become one queued
+refresh. External programs suspend the dashboard timer until they return.
+`--json` remains a single collection. Panels fill as results arrive and show
+LOADING until then. Help > Sources shows the
 exact command, duration and error for each one.
 
 ## Status vocabulary
@@ -131,8 +137,19 @@ The planner follows DETECT → ANALYZE → FIX PLAN → PREVIEW → OPERATOR APP
   API and unavailable sources.
 * Each issue carries its evidence source, a root-cause analysis, the affected
   components, a proposed command, risk, reversibility and a verify command.
-* Enter on a Fix Plan row copies the command to the clipboard after a `y`. You
-  run it in your own terminal, then press R to validate.
+* Enter on a Fix Plan row copies the command after a `y` and records the proposal
+  under `~/mq-evidence/dashboard-repairs/` (`mq.dashboard-repair.v1`). You run
+  it in your own terminal. Fresh automatic or manual collections follow up.
+* History shows the original issue/severity and an after-observation:
+  `UNVERIFIED`, `STILL_PRESENT` or `NO_LONGER_DETECTED`. Only new, successful
+  samples from the issue's source can show that it is no longer detected.
+  A changed sample identifier is required; cached or unavailable data cannot
+  establish resolution. Execution remains `UNVERIFIED`: copying a command or
+  observing recovery never proves the command ran or caused recovery.
+* Each record is redacted and atomically replaced; no host snapshot is stored.
+  The latest 100 records are read, including after a dashboard restart. Older
+  files remain on disk. Malformed files are reported in History; clipboard
+  success and history-write failure are reported separately.
 * Automatic repair is disabled in code. Changing that is a reviewed PR, not a
   setting.
 
@@ -143,9 +160,10 @@ The planner follows DETECT → ANALYZE → FIX PLAN → PREVIEW → OPERATOR APP
   test (one request through `mqlaunch auth test openai --json`), evidence export
   to `~/mq-evidence/dashboard-export/` (JSON `mq.dashboard-export.v1` plus
   Markdown, hostname excluded), and clipboard copy of a proposed command.
-* No restarts, installs, promotions or repairs are executed.
+* No restarts, installs, promotions or repairs are executed. Repair proposal
+  confirmation also authorizes its local follow-up evidence record.
 * API keys are never read or shown. Log tails, errors, LaunchAgent commands and
-  exports are passed through a redaction filter for credential-shaped values.
+  exports and repair records are passed through a redaction filter for credential-shaped values.
 
 ## Code layout
 
@@ -166,7 +184,8 @@ and `MQ_AGENT_BIN` override where `mq-agent` is found.
   channel coverage and contradiction rate are not in that report and show
   UNAVAILABLE.
 * OpenAI integrations have no registry source and show UNAVAILABLE.
-* Repair history has no evidence log yet; the tab lists evidence exports.
+* Repair history cannot prove manual execution, exit status or causality. Issues
+  without a mapped evidence source retain an UNVERIFIED after-observation.
 * The Memory tab and the overview read `mq-agent memory review-status --json`
   (`mqobsidian.memory-status.v1`, mq-agent #431). Any other schema shows
   UNAVAILABLE; an mq-agent without `--json` shows the source as unavailable.

@@ -99,10 +99,9 @@ render_hal_panel() {
 
   surface_menu_section "DEBUG / ADVANCED" "$width" "$panel_color"
   surface_split_row "9. Diagnostics" "10. Prompt" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
 
-  surface_split_row "b. Back" "x. Exit launcher" "$width" "$panel_color"
   surface_row "Shell needs an explicit prefix:  ! ls -la" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -207,8 +206,7 @@ _hal_submenu_panel() {
   for row in "$@"; do
     surface_split_row "$row" "" "$width" "$panel_color"
   done
-  surface_row "" "$width" "$panel_color"
-  surface_split_row "b. Back" "" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -247,7 +245,8 @@ hal_menu_routing_loop() {
         ;;
       5) "$MQ_HAL_BIN" route readiness;  _hal_pause_enter ;;
       6) "$MQ_HAL_BIN" route divergence; _hal_pause_enter ;;
-      b|B|back|x|X|exit) return ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back) mq_menu_back; return ;;
       "") ;;
       *) printf 'Unknown routing choice: %s\n' "$choice"; _hal_pause_enter ;;
     esac
@@ -268,7 +267,8 @@ hal_menu_intelligence_loop() {
       2) "$MQ_HAL_BIN" provenance; _hal_pause_enter ;;
       3) hal_menu_code_plan ;;
       4) "$MQ_HAL_BIN" compatibility; _hal_pause_enter ;;
-      b|B|back|x|X|exit) return ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back) mq_menu_back; return ;;
       "") ;;
       *) printf 'Unknown intelligence choice: %s\n' "$choice"; _hal_pause_enter ;;
     esac
@@ -280,7 +280,7 @@ hal_menu_code_plan() {
   local provider repo goal choice confirm
 
   while true; do
-    _hal_submenu_panel "Cloud Code Plan" "1. OpenAI" "b. Cancel"
+    _hal_submenu_panel "Cloud Code Plan" "1. OpenAI"
     _hal_submenu_read "provider" || return
     choice="$REPLY"
     echo
@@ -290,7 +290,9 @@ hal_menu_code_plan() {
         provider="openai"
         break
         ;;
-      b|B|back|x|X|exit|"")
+      x|X|exit) mq_menu_exit ;;
+      b|B|back|"")
+        mq_menu_back
         return
         ;;
       *)
@@ -356,7 +358,8 @@ hal_menu_memory_loop() {
       2) "$MQ_HAL_BIN" last;        _hal_pause_enter ;;
       3) hal_menu_remember ;;
       4) "$MQ_HAL_BIN" memory-path; _hal_pause_enter ;;
-      b|B|back|x|X|exit) return ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back) mq_menu_back; return ;;
       "") ;;
       *) printf 'Unknown memory choice: %s\n' "$choice"; _hal_pause_enter ;;
     esac
@@ -378,7 +381,8 @@ hal_menu_diagnostics_loop() {
       3) "$MQ_HAL_BIN" context;            _hal_pause_enter ;;
       4) "$MQ_HAL_BIN" audit;              _hal_pause_enter ;;
       5) "$MQ_HAL_BIN" --list-repos;       _hal_pause_enter ;;
-      b|B|back|x|X|exit) return ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back) mq_menu_back; return ;;
       "") ;;
       *) printf 'Unknown diagnostics choice: %s\n' "$choice"; _hal_pause_enter ;;
     esac
@@ -396,7 +400,8 @@ hal_menu_prompt_loop() {
     case "$choice" in
       1) hal_menu_free_prompt ;;
       2) hal_menu_raw_intent ;;
-      b|B|back|x|X|exit) return ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back) mq_menu_back; return ;;
       "") ;;
       *) printf 'Unknown prompt choice: %s\n' "$choice"; _hal_pause_enter ;;
     esac
@@ -436,8 +441,8 @@ mq_hal_menu_main() {
       10) hal_menu_prompt_loop ;;
       a|audit) "$MQ_HAL_BIN" audit;         _hal_pause_enter ;;
       h|help) "$MQ_HAL_BIN" --help;         _hal_pause_enter ;;
-      b|B|back) break ;;
-      x|X) exit 0 ;;
+      b|B|back) mq_menu_back; break ;;
+      x|X|exit) mq_menu_exit ;;
       !*)
         # Shell only when asked for, and only what follows the `!`.
         #

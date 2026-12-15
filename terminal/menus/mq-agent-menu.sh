@@ -14,19 +14,18 @@ print_agent_menu() {
   print_header
   surface_panel_header "MQlaunch / Agent" "mq-agent" "$width" "$panel_color"
   surface_menu_section "ANALYSE" "$width" "$panel_color"
-  surface_split_row "1. Repo analysis" "2. Audit repository" "$width" "$panel_color"
+  surface_split_row "1. Repo analysis >" "2. Audit repository" "$width" "$panel_color"
   surface_split_row "3. Release check" "4. Diagnose CI" "$width" "$panel_color"
   surface_row "" "$width" "$panel_color"
   surface_row "STACK  (writes to mqobsidian)" "$width" "$panel_color"
-  surface_split_row "5. Review to brain" "${C_WARN}6. Stack health sweep${C_RESET}" "$width" "$panel_color"
-  surface_split_row "${C_WARN}7. Stack loop plan${C_RESET}" "8. Co-change and memory" "$width" "$panel_color"
+  surface_split_row "5. Review to brain >" "${C_WARN}6. Stack health sweep${C_RESET}" "$width" "$panel_color"
+  surface_split_row "${C_WARN}7. Stack loop plan${C_RESET}" "8. Co-change and memory >" "$width" "$panel_color"
   surface_row "" "$width" "$panel_color"
   surface_menu_section "LOCAL" "$width" "$panel_color"
-  surface_split_row "9. MCP server (:8765)" "10. Environment" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_split_row "b. Back" "" "$width" "$panel_color"
+  surface_split_row "9. MCP server (:8765) >" "10. Environment >" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -481,19 +480,30 @@ _agent_menu_cochange() {
   _run_agent_menu_wait "Running co-change intake" _run_agent_memory_cochange "$repo" "$file"
 }
 
+# Keeps the review selector on the same navigation surface as its parent.
+print_agent_cochange_review_menu() {
+  local width panel_color
+  width="$(surface_terminal_width)"
+  panel_color="$(surface_panel_color)"
+  print_header
+  surface_panel_header "MQlaunch / Agent / Co-change and Memory / Review" "Review" "$width" "$panel_color"
+  surface_row "1. Status (tiers + held review queues)" "$width" "$panel_color"
+  surface_row "2. Promote from review (land a held proposal)" "$width" "$panel_color"
+  surface_row "3. Resolve supersede (accept/reject a conflict)" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
+  surface_bottom "$width" "$panel_color"
+  surface_menu_compact || printf '\n'
+}
+
 # Interactive submenu for the "Co-change review" menu row. Surfaces the autonomous-loop
 # review/resolution actions — all delegated through mq-agent (mqlaunch owns no memory
 # logic; mq-agent is the orchestrator; mqobsidian stays the decision engine).
 _agent_menu_cochange_review() {
   local choice mid ar
   while true; do
-    printf "\n%b Co-change review %b\n" "${C_WARN:-}" "${C_RESET:-}"
-    printf "  1) Status (tiers + held review queues)\n"
-    printf "  2) Promote from review (land a held proposal)\n"
-    printf "  3) Resolve supersede (accept/reject a conflict)\n"
-    printf "  b) Back\n"
-    printf "  review > "
-    read -r choice
+    print_agent_cochange_review_menu
+    read_menu_choice "" "review" || return
+    choice="$REPLY"
     case "$choice" in
       1) _run_agent_menu_wait "Reading co-change review queues" _run_agent memory review-status; pause_enter ;;
       2)
@@ -516,7 +526,8 @@ _agent_menu_cochange_review() {
         esac
         pause_enter
         ;;
-      b|B|x|X|"") return 0 ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|""|back) mq_menu_back; return 0 ;;
       *) printf "  Invalid selection: %s\n" "$choice" ;;
     esac
   done
@@ -656,10 +667,9 @@ print_agent_repo_analysis_menu() {
   surface_menu_section "NO API KEY REQUIRED" "$width" "$panel_color"
   surface_split_row "1. Score repository" "2. Full signal assessment" "$width" "$panel_color"
   surface_split_row "3. Repo summary" "4. List tools" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_split_row "b. Back" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -677,7 +687,8 @@ agent_repo_analysis_menu_loop() {
       2) _run_agent_menu_passthrough "Running signal assessment" _run_agent signal .; pause_enter ;;
       3) _run_agent_menu_passthrough "Building repo summary" _run_agent repo-summary .; pause_enter ;;
       4) _run_agent_menu_passthrough "Listing mq-agent tools" _run_agent tools; pause_enter ;;
-      b|B|x|X|exit) return ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back) mq_menu_back; return ;;
       *) printf "%b Invalid selection:%b %s\n" "${C_ERR:-}" "${C_RESET:-}" "$choice"; pause_enter ;;
     esac
   done
@@ -695,10 +706,9 @@ print_agent_review_brain_menu() {
   surface_row "WRITES TO mqobsidian" "$width" "$panel_color"
   surface_split_row "1. Review repo → brain" "2. Signal + save to brain" "$width" "$panel_color"
   surface_split_row "3. Stack truth export" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_split_row "b. Back" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -717,7 +727,8 @@ agent_review_brain_menu_loop() {
       # The note the stack sweep reports on. Nothing schedules it, so the only
       # thing keeping it fresh is an operator finding this row.
       3) _run_agent_menu_wait "Exporting stack truth → brain" _run_agent stack truth-export; pause_enter ;;
-      b|B|x|X|exit) return ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back) mq_menu_back; return ;;
       *) printf "%b Invalid selection:%b %s\n" "${C_ERR:-}" "${C_RESET:-}" "$choice"; pause_enter ;;
     esac
   done
@@ -733,12 +744,11 @@ print_agent_cochange_menu() {
   print_header
   surface_panel_header "MQlaunch / Agent / Co-change and Memory" "mq-agent" "$width" "$panel_color"
   surface_menu_section "MEMORY" "$width" "$panel_color"
-  surface_split_row "1. Co-change intake" "2. Co-change review" "$width" "$panel_color"
+  surface_split_row "1. Co-change intake" "2. Co-change review >" "$width" "$panel_color"
   surface_split_row "3. Promote learn pattern" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_split_row "b. Back" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -755,7 +765,8 @@ agent_cochange_menu_loop() {
       1) _agent_menu_cochange; pause_enter ;;
       2) _agent_menu_cochange_review ;;
       3) _brain_pick_and_promote ;;
-      b|B|x|X|exit) return ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back) mq_menu_back; return ;;
       *) printf "%b Invalid selection:%b %s\n" "${C_ERR:-}" "${C_RESET:-}" "$choice"; pause_enter ;;
     esac
   done
@@ -773,10 +784,9 @@ print_agent_mcp_menu() {
   surface_row "LOCAL TOOLS  (:8765)" "$width" "$panel_color"
   surface_split_row "1. MCP status" "2. MCP tools list" "$width" "$panel_color"
   surface_split_row "3. Start MCP server" "4. Stop MCP server" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_split_row "b. Back" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -794,7 +804,8 @@ agent_mcp_menu_loop() {
       2) _run_agent_menu_passthrough "Listing MCP tools" _run_agent mcp tools; pause_enter ;;
       3) _run_agent_menu_wait "Starting MCP server" _mcp_start; pause_enter ;;
       4) _run_agent_menu_wait "Stopping MCP server" _mcp_stop; pause_enter ;;
-      b|B|x|X|exit) return ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back) mq_menu_back; return ;;
       *) printf "%b Invalid selection:%b %s\n" "${C_ERR:-}" "${C_RESET:-}" "$choice"; pause_enter ;;
     esac
   done
@@ -811,10 +822,9 @@ print_agent_environment_menu() {
   surface_panel_header "MQlaunch / Agent / Environment" "mq-agent" "$width" "$panel_color"
   surface_menu_section "ENVIRONMENT" "$width" "$panel_color"
   surface_split_row "1. Doctor" "2. TUI dashboard" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_split_row "b. Back" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -830,7 +840,8 @@ agent_environment_menu_loop() {
     case "$choice" in
       1) _run_agent_menu_wait "Running mq-agent doctor" _run_agent doctor; pause_enter ;;
       2) _run_agent tui ;;
-      b|B|x|X|exit) return ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back) mq_menu_back; return ;;
       *) printf "%b Invalid selection:%b %s\n" "${C_ERR:-}" "${C_RESET:-}" "$choice"; pause_enter ;;
     esac
   done
@@ -857,7 +868,8 @@ handle_agent_menu_choice() {
     8) agent_cochange_menu_loop ;;
     9) agent_mcp_menu_loop ;;
     10) agent_environment_menu_loop ;;
-    b|B|x|X|exit) return 1 ;;
+    x|X|exit) mq_menu_exit ;;
+    b|B|back) mq_menu_back; return 1 ;;
     *) printf "%b Invalid selection:%b %s\n" "${C_ERR:-}" "${C_RESET:-}" "$choice"; pause_enter ;;
   esac
   return 0

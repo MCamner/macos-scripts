@@ -254,9 +254,8 @@ print_menu() {
   surface_split_row "3. Show latest snapshot" "4. Restore latest snapshot" "$width" "$panel_color"
   surface_split_row "5. Restore by snapshot id" "" "$width" "$panel_color"
   surface_row "" "$width" "$panel_color"
-  surface_split_row "b. Back" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   printf '\n'
 }
@@ -285,7 +284,8 @@ workspace_menu_loop() {
         restore_snapshot "$id"
         pause_enter
         ;;
-      b|B) ui_ok "Exiting."; break ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back) mq_menu_back; ui_ok "Back."; break ;;
       *) ui_err "Invalid option."; pause_enter ;;
     esac
   done

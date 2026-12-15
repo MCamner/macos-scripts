@@ -8,6 +8,31 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+* The command palette previews description, command, menu path and declared
+  effects from registry metadata. Wide terminals show a side preview; Ctrl-/
+  toggles the preview on any width. Doctor and Dashboard are directly searchable.
+* Completed System checks and Dev/Tools actions share result cards with exit
+  code, measured time and next step. Failures retain their status; Back/Exit,
+  headless output and JSON keep their existing behaviour.
+
+* Dashboard 2.0 refreshes local, agent and GitHub sources on separate schedules
+  without overlapping collection batches; manual refresh requests coalesce.
+* Repair Planner History records confirmed copied proposals and fresh before/
+  after observations across dashboard restarts. It never asserts a command ran
+  or that observed recovery was caused by the proposal. Dashboard layout and
+  the manual-only repair boundary are unchanged.
+
+* Interactive menu panels mark their last selected action with an accent `▸`.
+  Each panel remembers its own choice for the current process; columns, ASCII
+  artwork and plain output retain their layout.
+
+* Tools, System, Dev and Agent mark submenu links with `>` so navigation is
+  visible before selecting an option. Action keys and routing are unchanged.
+
+* Submenus share a separate bottom navigation row: `b. Back` returns one level;
+  `x. Exit mqlaunch` closes the launcher, including Gitlaunch and child tools.
+  Main Menu and ASCII artwork are unchanged.
+
 * English submenu section headings use the theme accent and appear when the
   rendered panel, header and prompt fit. Each menu counts its own rows, including
   wrapped content; actions, important context and selected gaps remain visible.
@@ -18,6 +43,12 @@ All notable changes to this project will be documented in this file.
   and navigation are unchanged.
 
 ### Fixed
+
+* Gitlaunch repeats complete Unicode border glyphs instead of passing them
+  through byte-oriented `tr`, preserving valid UTF-8 on Linux and in C locales.
+
+* `mqlaunch self-check` preserves a failing check's exit code instead of
+  reporting success to callers and result cards.
 
 * Health Check shows a computed summary of its ten local checks, grouped under
   MQLAUNCH, CONTENT and SYSTEM TOOLS. Successful groups collapse; failures show

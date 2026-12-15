@@ -53,7 +53,7 @@ grep -qE '^[[:space:]]+[0-9]+\|p\|P\)' < <(sed -n '/^  case \$choice in/,/^  esa
   echo "  p is no longer bound to PR merge" >&2
   exit 1
 }
-grep -q 'press 1-9, m, p or b' "$MENU" || {
+grep -q 'press 1-9, m, p, b back or x exit' "$MENU" || {
   echo "  the prompt hint no longer matches the keys the menu accepts" >&2
   exit 1
 }
