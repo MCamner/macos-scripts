@@ -159,6 +159,79 @@ surface_bottom 60 ""
         self.assertIn("2. More >", text)
         self.assertNotIn("▸", text)
 
+    def test_palette_preview_is_metadata_only(self):
+        helper = ROOT / "tools/scripts/mq-palette-preview.py"
+        for command, expected in (("doctor", "read-only"), ("git", "local-write"), ("dev", "MQlaunch / Dev")):
+            with self.subTest(command=command):
+                result = subprocess.run([sys.executable, str(helper), command], text=True, capture_output=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(expected, result.stdout)
+                self.assertIn("mqlaunch " + command, result.stdout)
+        with tempfile.TemporaryDirectory() as work:
+            marker = Path(work) / "executed"
+            result = subprocess.run([sys.executable, str(helper), f"$(touch {marker})"],
+                                    text=True, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(marker.exists())
+            known = subprocess.run([sys.executable, str(helper), f"doctor $(touch {marker})"],
+                                   text=True, capture_output=True)
+            self.assertEqual(known.returncode, 0, known.stderr)
+            self.assertFalse(marker.exists())
+
+    def test_result_card_preserves_exit_code_arguments_and_output(self):
+        for shell in ("/bin/bash", "zsh"):
+            with self.subTest(shell=shell):
+                text = self.run_shell(self.ui() + '''
+mq_has_interactive_tty() { return 0; }
+probe() { printf 'BODY:%s\\n' "$1"; return 7; }
+rc=0
+ui_run_with_result 'Probe' 'Inspect output and retry' probe 'a b; literal' || rc=$?
+printf 'RC:%s\\n' "$rc"
+''', shell, NO_COLOR="1")
+                self.assertEqual(text.count("BODY:a b; literal"), 1)
+                self.assertIn("FAIL", text)
+                self.assertIn("Exit: 7", text)
+                self.assertIn("Time:", text)
+                self.assertIn("Next: Inspect output and retry", text)
+                self.assertIn("RC:7", text)
+
+    def test_result_wrapper_leaves_json_and_headless_output_unchanged(self):
+        for shell in ("/bin/bash", "zsh"):
+            for interactive, args in ((False, ""), (True, "--json")):
+                with self.subTest(shell=shell, interactive=interactive):
+                    body = self.ui() + f'''
+mq_has_interactive_tty() {{ return {0 if interactive else 1}; }}
+probe() {{ printf '{{"ok":true}}\\n'; }}
+ui_run_with_result 'Probe' 'Return' probe {args}
+'''
+                    self.assertEqual(self.run_shell(body, shell, NO_COLOR="1"), '{"ok":true}\n')
+
+    def test_dev_script_result_reports_missing_script(self):
+        text = self.run_shell(self.ui() + '''
+source "$BASE_DIR/terminal/menus/mq-dev-menu.sh"
+mq_has_interactive_tty() { return 0; }
+pause_enter() { :; }
+rc=0
+run_dev_script 'Missing script' /nonexistent/mq-script || rc=$?
+printf 'RC:%s\\n' "$rc"
+''', NO_COLOR="1")
+        self.assertIn("Exit: 127", text)
+        self.assertIn("RC:127", text)
+
+
+    def test_self_check_result_cannot_mask_a_delegate_failure(self):
+        text = self.run_shell(self.ui() + '''
+source "$BASE_DIR/terminal/launchers/mqlaunch-command-mode.sh"
+mq_has_interactive_tty() { return 0; }
+run_self_check() { return 7; }
+rc=0
+ui_run_with_result Self-check Return dispatch_cli_command self-check || rc=$?
+printf 'RC:%s\\n' "$rc"
+''', NO_COLOR="1")
+        self.assertIn("FAIL", text)
+        self.assertIn("Exit: 7", text)
+        self.assertIn("RC:7", text)
+
     def test_prompts_offer_only_menu_keys(self):
         text = self.run_shell(self.ui() + 'read_menu_choice "" network || :')
         self.assertIn("option or shown key", text)

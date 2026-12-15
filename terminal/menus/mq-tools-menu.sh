@@ -45,6 +45,11 @@ MENUS_DIR="$BASE_DIR/terminal/menus"
 GUIDE_HTML="$BASE_DIR/tools/mac-terminal-guide/mac-terminal-guide.html"
 GUIDE_URL="https://mcamner.github.io/macos-scripts/"
 
+# Keeps the selected repository as the linter's working directory.
+_tools_markdown_command() {
+  (cd "$WORK_DIR" && bash "$MARKDOWNLINT" "$@")
+}
+
 # Runs markdownlint in the selected working repository.
 run_markdownlint() {
   if [[ ! -f "$MARKDOWNLINT" ]]; then
@@ -53,7 +58,7 @@ run_markdownlint() {
     return 1
   fi
 
-  (cd "$WORK_DIR" && bash "$MARKDOWNLINT" "$@")
+  ui_run_with_result "Markdown lint" "Return to Tools / Markdown" _tools_markdown_command "$@"
   # Not `status`. This file is sourced by mqlaunch.sh, which is zsh, where
   # `status` is a read-only special parameter — assigning to it aborted this
   # function before pause_if_interactive or the return ever ran.
@@ -231,9 +236,9 @@ run_document_functions_preview() {
 # Runs document functions command.
 run_document_functions_command() {
   if [[ -x "$DOCUMENT_FUNCTIONS" ]]; then
-    MACOS_SCRIPTS_HOME="$WORK_DIR" "$DOCUMENT_FUNCTIONS" "$@"
+    ui_run_with_result "Document functions" "Return to Tools / Document Functions" env MACOS_SCRIPTS_HOME="$WORK_DIR" "$DOCUMENT_FUNCTIONS" "$@"
   else
-    MACOS_SCRIPTS_HOME="$WORK_DIR" bash "$DOCUMENT_FUNCTIONS" "$@"
+    ui_run_with_result "Document functions" "Return to Tools / Document Functions" env MACOS_SCRIPTS_HOME="$WORK_DIR" bash "$DOCUMENT_FUNCTIONS" "$@"
   fi
 }
 
@@ -246,24 +251,15 @@ pause_if_interactive() {
 
 # Runs a bundled tools script with a clear missing-file fallback.
 run_tool_script() {
-  local label="$1"
-  local script="$2"
+  local label="$1" script="$2" run_status=0
   shift 2
-
   if [[ -x "$script" ]]; then
-    "$script" "$@"
-  elif [[ -f "$script" ]]; then
-    bash "$script" "$@"
+    ui_run_with_result "$label" "Return to Tools" "$script" "$@" || run_status=$?
   else
-    print_header
-    row_bold "$label"
-    empty_row
-    row "Script missing:"
-    row " $script"
-    print_footer
+    ui_run_with_result "$label" "Return to Tools" bash "$script" "$@" || run_status=$?
   fi
-
   pause_enter
+  return "$run_status"
 }
 
 # Asks which paths document-functions should process and stores them in
@@ -702,66 +698,84 @@ run_mq_mcp_review() {
 
 # Runs MQ skills audit.
 run_mq_skills_audit() {
+  local run_status=0
   if [[ -x "$MQ_SKILLS" ]]; then
-    "$MQ_SKILLS" audit
+    ui_run_with_result "Skills audit" "Return to Tools" "$MQ_SKILLS" audit || run_status=$?
   else
-    python3 "$MQ_SKILLS" audit
+    ui_run_with_result "Skills audit" "Return to Tools" python3 "$MQ_SKILLS" audit || run_status=$?
   fi
   pause_enter
+  return "$run_status"
 }
 
 # Runs MQ skills validation.
 run_mq_skills_validate() {
+  local run_status=0
   if [[ -x "$MQ_SKILLS" ]]; then
-    "$MQ_SKILLS" validate
+    ui_run_with_result "Skills validation" "Return to Tools" "$MQ_SKILLS" validate || run_status=$?
   else
-    python3 "$MQ_SKILLS" validate
+    ui_run_with_result "Skills validation" "Return to Tools" python3 "$MQ_SKILLS" validate || run_status=$?
   fi
   pause_enter
+  return "$run_status"
 }
 
 # Runs MQ ecosystem skills validation.
 run_mq_skills_ecosystem_validate() {
+  local run_status=0
   if [[ -x "$MQ_SKILLS" ]]; then
-    "$MQ_SKILLS" validate --ecosystem
+    ui_run_with_result "Skills ecosystem validation" "Return to Tools" "$MQ_SKILLS" validate --ecosystem || run_status=$?
   else
-    python3 "$MQ_SKILLS" validate --ecosystem
+    ui_run_with_result "Skills ecosystem validation" "Return to Tools" python3 "$MQ_SKILLS" validate --ecosystem || run_status=$?
   fi
   pause_enter
+  return "$run_status"
 }
 
 # Runs MQ repos summary.
-run_mq_repos_summary() {
+_tools_repos_summary_commands() {
+  local run_status=0
   if [[ -x "$MQ_REPOS" ]]; then
-    "$MQ_REPOS" skills
+    "$MQ_REPOS" skills || run_status=$?
     printf '\n'
-    "$MQ_REPOS" roadmaps
+    "$MQ_REPOS" roadmaps || run_status=$?
   else
-    python3 "$MQ_REPOS" skills
+    python3 "$MQ_REPOS" skills || run_status=$?
     printf '\n'
-    python3 "$MQ_REPOS" roadmaps
+    python3 "$MQ_REPOS" roadmaps || run_status=$?
   fi
+  return "$run_status"
+}
+
+run_mq_repos_summary() {
+  local run_status=0
+  ui_run_with_result "Repo summary" "Return to Tools" _tools_repos_summary_commands || run_status=$?
   pause_enter
+  return "$run_status"
 }
 
 # Runs MQ repos diff summary.
 run_mq_repos_diff_summary() {
+  local run_status=0
   if [[ -x "$MQ_REPOS" ]]; then
-    "$MQ_REPOS" diff-summary
+    ui_run_with_result "Repo diff summary" "Return to Tools" "$MQ_REPOS" diff-summary || run_status=$?
   else
-    python3 "$MQ_REPOS" diff-summary
+    ui_run_with_result "Repo diff summary" "Return to Tools" python3 "$MQ_REPOS" diff-summary || run_status=$?
   fi
   pause_enter
+  return "$run_status"
 }
 
 # Runs MQ repos status.
 run_mq_repos_status() {
+  local run_status=0
   if [[ -x "$MQ_REPOS" ]]; then
-    "$MQ_REPOS" status
+    ui_run_with_result "Repo status" "Return to Tools" "$MQ_REPOS" status || run_status=$?
   else
-    python3 "$MQ_REPOS" status
+    ui_run_with_result "Repo status" "Return to Tools" python3 "$MQ_REPOS" status || run_status=$?
   fi
   pause_enter
+  return "$run_status"
 }
 
 # Prints document functions menu.

@@ -74,10 +74,10 @@ system_checks_menu_loop() {
     choice="$REPLY"
     echo
     case "$choice" in
-      1) "$BASE_DIR/bin/mqlaunch" self-check ;;
+      1) ui_run_with_result "Self-check" "Return to System / Checks" env MQ_DEFER_MENU_PAUSE=1 "$BASE_DIR/bin/mqlaunch" self-check; pause_enter ;;
       2) system_check; pause_enter ;;
-      3) "$BASE_DIR/tools/scripts/vault-scan.sh"; pause_enter ;;
-      4) "$BASE_DIR/bin/mqlaunch" auth status ;;
+      3) ui_run_with_result "Vault scan" "Return to System / Checks" "$BASE_DIR/tools/scripts/vault-scan.sh"; pause_enter ;;
+      4) ui_run_with_result "Credentials" "Return to System / Checks" env MQ_DEFER_MENU_PAUSE=1 "$BASE_DIR/bin/mqlaunch" auth status; pause_enter ;;
       b|B|back) mq_menu_back; return ;;
       x|X|exit) mq_menu_exit ;;
       "") ;;
@@ -154,7 +154,7 @@ open_system_menu() {
       3) "$BASE_DIR/bin/mqlaunch" reap; pause_enter ;;
       # Through the dispatcher, not the script. It owns the pause too, so this
       # arm no longer calls pause_enter — doing both would stop twice.
-      4) "$BASE_DIR/bin/mqlaunch" doctor ;;
+      4) ui_run_with_result "Doctor" "Return to System" env MQ_DEFER_MENU_PAUSE=1 "$BASE_DIR/bin/mqlaunch" doctor; pause_enter ;;
       5) system_checks_menu_loop ;;
       # Stays on the front menu although it is a check: it is reached when
       # something is already wrong and the evidence has to go somewhere, which

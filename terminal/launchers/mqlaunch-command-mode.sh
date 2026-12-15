@@ -1231,8 +1231,9 @@ dispatch_cli_command() {
       ;;
 
     self-check|selfcheck)
-      run_self_check || true
-      return 0
+      run_self_check
+      command_status=$?
+      return "$command_status"
       ;;
 
     debug|bundle|debug-bundle|support)

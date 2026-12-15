@@ -12,24 +12,15 @@ unset _mq_dev_menu_self
 
 # Runs a bundled dev script with a clear missing-file fallback.
 run_dev_script() {
-  local label="$1"
-  local script="$2"
+  local label="$1" script="$2" run_status=0
   shift 2
-
   if [[ -x "$script" ]]; then
-    "$script" "$@"
-  elif [[ -f "$script" ]]; then
-    bash "$script" "$@"
+    ui_run_with_result "$label" "Return to Dev" "$script" "$@" || run_status=$?
   else
-    print_header
-    row_bold "$label"
-    empty_row
-    row "Script missing:"
-    row " $script"
-    print_footer
+    ui_run_with_result "$label" "Return to Dev" bash "$script" "$@" || run_status=$?
   fi
-
   pause_enter
+  return "$run_status"
 }
 
 # Resolves a repo-local path from BASE_DIR when available, otherwise from this file.

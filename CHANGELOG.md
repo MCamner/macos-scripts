@@ -8,6 +8,13 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+* The command palette previews description, command, menu path and declared
+  effects from registry metadata. Wide terminals show a side preview; Ctrl-/
+  toggles the preview on any width. Doctor and Dashboard are directly searchable.
+* Completed System checks and Dev/Tools actions share result cards with exit
+  code, measured time and next step. Failures retain their status; Back/Exit,
+  headless output and JSON keep their existing behaviour.
+
 * Dashboard 2.0 refreshes local, agent and GitHub sources on separate schedules
   without overlapping collection batches; manual refresh requests coalesce.
 * Repair Planner History records confirmed copied proposals and fresh before/
@@ -36,6 +43,9 @@ All notable changes to this project will be documented in this file.
   and navigation are unchanged.
 
 ### Fixed
+
+* `mqlaunch self-check` preserves a failing check's exit code instead of
+  reporting success to callers and result cards.
 
 * Health Check shows a computed summary of its ten local checks, grouped under
   MQLAUNCH, CONTENT and SYSTEM TOOLS. Successful groups collapse; failures show

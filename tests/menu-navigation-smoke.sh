@@ -138,12 +138,15 @@ printf 'INDEPENDENT_OK\\n'
             script = f'''
 source {shlex.quote(str(UI))}
 mq_menu_session_start
-/bin/bash -c {shlex.quote(child)}
+mq_has_interactive_tty() {{ return 0; }}
+ui_run_with_result Child Return /bin/bash -c {shlex.quote(child)}
 pause_enter
 test ! -e "$MQ_MENU_SESSION_DIR/back"
 printf 'BACK_OK\\n'
 '''
-            self.assertIn("BACK_OK", self.run_shell(script, TMPDIR=work))
+            text = self.run_shell(script, TMPDIR=work)
+            self.assertIn("BACK_OK", text)
+            self.assertNotIn("Time:", text)
 
 
 unittest.main(verbosity=2)

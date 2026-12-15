@@ -109,6 +109,12 @@ colour when all ten local checks pass.
   during the current process. Its dot becomes a theme-accent `▸`, preserving
   column widths. Back, Exit and invalid input retain the previous selection;
   piped output and ASCII artwork stay unchanged.
+- The command palette previews registry metadata only; it never invokes a
+  selected handler before Enter. Wide terminals show a side preview; Ctrl-/
+  toggles it, with a hidden lower preview on narrow terminals.
+- Completed System checks and Dev/Tools actions use `ui_run_with_result` for a
+  result card with exit code, measured monotonic time and next step. It preserves
+  failures, skips cards for Back/Exit and leaves CLI/JSON output unchanged.
 - Submenus end with a blank row and `surface_menu_navigation`: `b. Back` returns
   one level; `x. Exit mqlaunch` exits the whole launcher, including child menus.
   Status and command hints appear above this footer. Main Menu keeps its layout.

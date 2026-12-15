@@ -94,6 +94,7 @@ _mq_ui_self="${BASH_SOURCE[0]-}"
 source "${_mq_ui_self%/*}/terminal-width.sh"
 # shellcheck source=../../mqlaunch/lib/menu-navigation.sh
 source "${_mq_ui_self%/*}/../../mqlaunch/lib/menu-navigation.sh"
+_MQ_UI_PROGRESS_LIB="${_mq_ui_self%/*}/mq-progress.sh"
 unset _mq_ui_self
 
 # Prints the visible length of the text, ignoring ANSI escapes.
@@ -542,12 +543,48 @@ pause_enter() {
     rm -f -- "$MQ_MENU_SESSION_DIR/back"
     return 0
   fi
-  if [[ -n "${MQ_NO_TUI:-}" || ! -t 0 || ! -t 1 ]]; then
+  if [[ "${MQ_DEFER_MENU_PAUSE:-0}" == 1 || -n "${MQ_NO_TUI:-}" || ! -t 0 || ! -t 1 ]]; then
     return 0
   fi
   echo
   printf 'Press Enter to continue...'
   read -r _
+}
+
+# Wrap one completed menu action; CLI/JSON output remains byte-for-byte raw.
+ui_run_with_result() {
+  local label="$1" next="$2"
+  shift 2
+  local arg result_code=0 started ended elapsed result_kind
+  if ! mq_has_interactive_tty; then
+    "$@"
+    return $?
+  fi
+  for arg in "$@"; do
+    case "$arg" in --json|--json=*) "$@"; return $? ;; esac
+  done
+  if ! command -v ui_result_panel >/dev/null 2>&1; then
+    # shellcheck source=ui/terminal-ui/mq-progress.sh
+    source "$_MQ_UI_PROGRESS_LIB"
+  fi
+  started="$(/usr/bin/python3 -c 'import time; print(time.monotonic_ns() // 1000000)' 2>/dev/null)" || started=""
+  if "$@"; then result_code=0; else result_code=$?; fi
+  ended="$(/usr/bin/python3 -c 'import time; print(time.monotonic_ns() // 1000000)' 2>/dev/null)" || ended=""
+  mq_menu_check_exit
+  # Back from an interactive child returns directly to its caller's menu.
+  if _mq_menu_session_valid && [[ -f "$MQ_MENU_SESSION_DIR/back" ]]; then
+    return "$result_code"
+  fi
+  elapsed="unavailable"
+  if [[ "$started" =~ ^[0-9]+$ && "$ended" =~ ^[0-9]+$ ]]; then
+    elapsed="$(LC_ALL=C awk -v ms="$(( ended - started ))" 'BEGIN { printf "%.1f s", ms / 1000 }')"
+  fi
+  result_kind=PASS
+  (( result_code == 0 )) || result_kind=FAIL
+  # Exit success means completion, not a claim that every reported check passed.
+  ui_result_panel "$result_kind" "$result_kind · $label" \
+    "Exit: $result_code" "Time: $elapsed" "Next: $next"
+  return "$result_code"
 }
 
 # Reads a line into REPLY, with line editing under zsh on a terminal.
