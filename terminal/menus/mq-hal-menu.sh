@@ -202,7 +202,7 @@ _hal_submenu_panel() {
   # /bin/bash 3.2 or zsh, neither of which has it.
   local heading
   heading="$(printf '%s' "$title" | tr '[:lower:]' '[:upper:]')"
-  surface_row "$heading" "$width" "$panel_color"
+  surface_menu_section "$heading" "$width" "$panel_color"
   local row
   for row in "$@"; do
     surface_split_row "$row" "" "$width" "$panel_color"

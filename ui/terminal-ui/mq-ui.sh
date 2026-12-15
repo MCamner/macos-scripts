@@ -113,6 +113,53 @@ surface_pad() {
   printf "%s%*s" "$text" "$pad" ""
 }
 
+# Buffer only breadcrumb menu panels. Other surfaces (Main Menu, ASCII headers,
+# result panels) stream exactly as before. Each physical row records whether it
+# is required, a section heading, or an optional decorative gap.
+_surface_menu_emit() {
+  if [[ "${MQ_MENU_BUFFER_ACTIVE:-0}" != 1 ]]; then
+    printf '%s\n' "$1"
+    return 0
+  fi
+  local line kind="${MQ_MENU_ROW_KIND:-b}"
+  while IFS= read -r line; do
+    MQ_MENU_BUFFER+="${kind}${line}"$'\n'
+    case "$kind" in
+      h) MQ_MENU_HEADING_ROWS=$(( MQ_MENU_HEADING_ROWS + 1 )) ;;
+      g) MQ_MENU_GAP_ROWS=$(( MQ_MENU_GAP_ROWS + 1 )) ;;
+      *) MQ_MENU_BASE_ROWS=$(( MQ_MENU_BASE_ROWS + 1 )) ;;
+    esac
+  done <<< "$1"
+}
+
+# Choose from the actual rendered rows, including wrapped content. Preserve
+# required gaps/actions; try all headings, then decorative gaps if they fit.
+_surface_menu_flush() {
+  local buffer="$MQ_MENU_BUFFER" lines header_rows prompt_rows=6
+  local show_headings=1 show_gaps=1 record
+  lines="$(mq_terminal_lines)"
+  header_rows="${MQ_MENU_HEADER_ROWS:-0}"
+  surface_menu_compact && prompt_rows=4
+  if (( lines > 0 )); then
+    if (( MQ_MENU_BASE_ROWS + MQ_MENU_HEADING_ROWS + header_rows + prompt_rows > lines )); then
+      show_headings=0
+      show_gaps=0
+    elif (( MQ_MENU_BASE_ROWS + MQ_MENU_HEADING_ROWS + MQ_MENU_GAP_ROWS + header_rows + prompt_rows > lines )); then
+      show_gaps=0
+    fi
+  fi
+  MQ_MENU_BUFFER_ACTIVE=0
+  MQ_MENU_BUFFER=""
+  while IFS= read -r record; do
+    [[ -n "$record" ]] || continue
+    case "${record:0:1}" in
+      h) (( show_headings )) || continue ;;
+      g) (( show_gaps )) || continue ;;
+    esac
+    printf '%s\n' "${record:1}"
+  done <<< "$buffer"
+}
+
 # Draws the top border of a surface box with a title.
 surface_top() {
   local title="$1"
@@ -120,14 +167,22 @@ surface_top() {
   local color="$3"
   local fill=$(( width - 5 - ${#title} ))
   (( fill < 0 )) && fill=0
-  printf "%b┌─ %s %s┐%b\n" "$color" "$title" "$(repeat_char "$fill" "─")" "$C_RESET"
+  if [[ "$title" == "MQlaunch / "* && "${MQ_MENU_BUFFER_ACTIVE:-0}" != 1 ]]; then
+    MQ_MENU_BUFFER_ACTIVE=1
+    MQ_MENU_BUFFER=""
+    MQ_MENU_BASE_ROWS=0
+    MQ_MENU_HEADING_ROWS=0
+    MQ_MENU_GAP_ROWS=0
+  fi
+  _surface_menu_emit "$(printf "%b┌─ %s %s┐%b" "$color" "$title" "$(repeat_char "$fill" "─")" "$C_RESET")"
 }
 
-# Draws the bottom border of a surface box.
+# Draws the bottom border and completes a buffered menu panel.
 surface_bottom() {
   local width="$1"
   local color="$2"
-  printf "%b└%s┘%b\n" "$color" "$(repeat_char $(( width - 2 )) "─")" "$C_RESET"
+  _surface_menu_emit "$(printf "%b└%s┘%b" "$color" "$(repeat_char $(( width - 2 )) "─")" "$C_RESET")"
+  [[ "${MQ_MENU_BUFFER_ACTIVE:-0}" != 1 ]] || _surface_menu_flush
 }
 
 # Draws one surface row of text.
@@ -142,11 +197,11 @@ surface_row() {
     esc="$(printf '\033')"
     text="$(printf '%s' "$text" | sed "s/${esc}\\[[0-9;]*m//g")"
     while (( ${#text} > inner )); do
-      printf "%b│ %s │%b\n" "$color" "${text:0:$inner}" "$C_RESET"
+      _surface_menu_emit "$(printf "%b│ %s │%b" "$color" "${text:0:$inner}" "$C_RESET")"
       text="${text:$inner}"
     done
   fi
-  printf "%b│ %s │%b\n" "$color" "$(surface_pad "$text" "$inner")" "$C_RESET"
+  _surface_menu_emit "$(printf "%b│ %s │%b" "$color" "$(surface_pad "$text" "$inner")" "$C_RESET")"
 }
 
 # Draws one surface row with two half-width columns.
@@ -164,12 +219,13 @@ surface_split_row() {
     [[ -z "$right" ]] || surface_row "$right" "$width" "$color"
     return 0
   fi
-  printf "%b│ %s %s │%b\n" \
+  _surface_menu_emit "$(printf "%b│ %s %s │%b" \
     "$color" \
     "$(surface_pad "$left" "$left_width")" \
     "$(surface_pad "$right" "$right_width")" \
-    "$C_RESET"
+    "$C_RESET")"
 }
+
 
 # Returns the canonical Git status snapshot used by mqlaunch surfaces.
 # Format: staged|unstaged|untracked|changes|state|severity|next_action
@@ -633,7 +689,8 @@ mq_terminal_lines() {
   printf '%s' "$lines"
 }
 
-# Dense menus keep every action but omit decorative section rows on low screens.
+# Compact spacing for headers, prompts and Main Menu. Breadcrumb submenu
+# headings use the measured panel budget instead of this shared height cutoff.
 surface_menu_compact() {
   local lines
   lines="$(mq_terminal_lines)"
@@ -641,6 +698,17 @@ surface_menu_compact() {
 }
 
 surface_menu_section() {
+  if [[ "${MQ_MENU_BUFFER_ACTIVE:-0}" == 1 ]]; then
+    local MQ_MENU_ROW_KIND=h
+    if [[ -z "$1" ]]; then
+      MQ_MENU_ROW_KIND=g
+      surface_row "$@"
+    else
+      surface_row "${C_TITLE:-}$1${C_RESET:-}$3" "$2" "$3"
+    fi
+    return 0
+  fi
+  # Main Menu retains its existing section behaviour and colours.
   surface_menu_compact && return 0
   surface_row "$@"
 }
@@ -688,6 +756,7 @@ print_header() {
   local dashboard nickname
   local BOX_INNER
   BOX_INNER="$(surface_terminal_width)"
+  MQ_MENU_HEADER_ROWS=0
 
   mq_wants_plain_output && return 0
 
@@ -698,7 +767,11 @@ print_header() {
       layout="$(mq_header_layout)"
       print_dashboard_header "$dashboard" "$layout"
       mq_header_mark_shown
-      surface_menu_compact || printf '\n'
+      MQ_MENU_HEADER_ROWS="$(printf '%s\n' "$MQ_DASHBOARD_CACHE_OUTPUT" | wc -l | tr -d ' ')"
+      if ! surface_menu_compact; then
+        printf '\n'
+        MQ_MENU_HEADER_ROWS=$(( MQ_MENU_HEADER_ROWS + 1 ))
+      fi
       return
     fi
   fi
@@ -713,6 +786,7 @@ print_header() {
   header_dual_row "Hej, $nickname!" "        \\   \\"
   header_dual_row "" "         \`~~~'"
   border
+  MQ_MENU_HEADER_ROWS=7
 }
 
 # Prints footer.

@@ -810,7 +810,7 @@ _release_submenu_panel() {
 
   print_header
   surface_panel_header "MQlaunch / Release / $title" "Release" "$width" "$panel_color"
-  surface_row "$heading" "$width" "$panel_color"
+  surface_menu_section "$heading" "$width" "$panel_color"
   local row
   for row in "$@"; do
     surface_split_row "$row" "" "$width" "$panel_color"

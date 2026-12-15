@@ -79,9 +79,9 @@ class MenuUX(unittest.TestCase):
             with self.subTest(menu=file):
                 text = self.run_shell(self.ui() +
                     f'source "$BASE_DIR/terminal/menus/{file}"; '
-                    'print_header() { printf "header\\n%.0s" {1..6}; }; '
+                    'print_header() { MQ_MENU_HEADER_ROWS=6; printf "header\\n%.0s" {1..6}; }; '
                     f'{function}; read_menu_choice "" test || :',
-                    MQ_TERM_LINES="24", MQ_USE_DASHBOARD_HEADER="1")
+                    MQ_TERM_LINES="24", MQ_MENU_HEADER_ROWS="6", MQ_USE_DASHBOARD_HEADER="1")
                 self.assertLessEqual(len(text.splitlines()), 24, text)
                 choices = re.findall(r"\b(\d+)\. ", text)
                 self.assertEqual(list(map(int, choices)), list(range(1, count + 1)))
@@ -117,11 +117,11 @@ class MenuUX(unittest.TestCase):
             with self.subTest(panel=function):
                 body = defs + '\nsource "$BASE_DIR/terminal/menus/mq-hal-menu.sh"\n' + \
                     'source "$BASE_DIR/terminal/menus/mq-performance-menu.sh"\n' + \
-                    'print_header() { printf "header\\n%.0s" {1..6}; }\n' + \
+                    'print_header() { MQ_MENU_HEADER_ROWS=6; printf "header\\n%.0s" {1..6}; }\n' + \
                     'surface_terminal_width() { printf 80; }\n' + \
                     f'{function}\nread_menu_choice "" test || :'
                 text = self.run_shell(body, "zsh", MQ_TERM_LINES="24",
-                                      MQ_USE_DASHBOARD_HEADER="1")
+                                      MQ_MENU_HEADER_ROWS="6", MQ_USE_DASHBOARD_HEADER="1")
                 # Main/system/performance renderers let their caller draw the header.
                 if function in ("render_main_menu_panel", "render_system_panel",
                                 "render_performance_panel"):
@@ -154,7 +154,12 @@ class MenuUX(unittest.TestCase):
                 for start in starts:
                     index = next(i for i, line in enumerate(rows) if start in line)
                     self.assertGreater(index, 0, start)
-                    self.assertEqual(rows[index - 1].strip("│ "), "", start)
+                    previous = index - 1
+                    # The group label may now sit between its gap and first action.
+                    if re.fullmatch(r"[A-Z][A-Z0-9 /()-]*", rows[previous].strip("│ ")):
+                        previous -= 1
+                    self.assertGreaterEqual(previous, 0, start)
+                    self.assertEqual(rows[previous].strip("│ "), "", start)
 
     def test_submenu_breadcrumbs_fit_at_60_columns(self):
         defs = (ROOT / "terminal/launchers/mqlaunch.sh").read_text().split("# --- Entry ")[0]
@@ -208,6 +213,46 @@ class MenuUX(unittest.TestCase):
             rows = [line for line in block.splitlines() if line.startswith(("┌", "│", "└"))]
             self.assertTrue(rows[0].startswith(f"┌─ {title} "), rows[0])
             self.assertTrue(all(len(line) == 60 for line in rows), title)
+
+    def test_section_headings_adapt_to_each_menu(self):
+        defs = (ROOT / "terminal/launchers/mqlaunch.sh").read_text().split("# --- Entry ")[0]
+        for function, height, shown, hidden in (
+            ("print_net_menu", 24, ("STATUS", "TOOLS"), ()),
+            ("render_system_panel", 24, (), ("OBSERVE", "HEALTH", "MAINTAIN")),
+            ("render_system_panel", 32, ("OBSERVE", "HEALTH", "OPEN"), ()),
+            ("print_dev_menu", 32, (), ("PROMPTS", "FOLDERS")),
+        ):
+            with self.subTest(panel=function, height=height):
+                body = defs + '\nprint_header() { MQ_MENU_HEADER_ROWS=6; }\n' + \
+                    'surface_terminal_width() { printf 80; }\n' + function
+                text = self.run_shell(body, "zsh", MQ_TERM_LINES=str(height),
+                    MQ_MENU_HEADER_ROWS="6", MQ_USE_DASHBOARD_HEADER="1", NO_COLOR="1")
+                rows = [line.strip("│ ") for line in text.splitlines()]
+                for heading in shown:
+                    self.assertIn(heading, rows)
+                for heading in hidden:
+                    self.assertNotIn(heading, rows)
+                prompt_rows = 4 if height <= 30 else 6
+                self.assertLessEqual(len(text.splitlines()) + 6 + prompt_rows, height, text)
+
+    def test_heading_budget_counts_wrapped_rows_and_uses_accent(self):
+        for shell in ("/bin/bash", "zsh"):
+            for content, show_heading in (("short", True), ("x" * 150, False)):
+                with self.subTest(shell=shell, wrapped=not show_heading):
+                    body = self.ui() + 'surface_terminal_width() { printf 60; }; ' + \
+                        'surface_panel_header "MQlaunch / Fixture" Test 60 "$C_PANEL"; ' + \
+                        'surface_menu_section DETAILS 60 "$C_PANEL"; ' + \
+                        f'surface_row "{content}" 60 "$C_PANEL"; ' + \
+                        'surface_bottom 60 "$C_PANEL"'
+                    text = self.run_shell(body, shell, MQ_TERM_LINES="9", MQ_MENU_HEADER_ROWS="0",
+                        MQ_USE_DASHBOARD_HEADER="1", MQ_COLOR_TITLE="\x1b[35m",
+                        MQ_DASHBOARD_FORCE_COLOR="1", NO_COLOR="")
+                    self.assertEqual("DETAILS" in text, show_heading)
+                    if show_heading:
+                        self.assertIn("\x1b[35mDETAILS", text)
+                    plain = ANSI.sub("", text)
+                    self.assertLessEqual(len(plain.splitlines()) + 4, 9)
+                    self.assertTrue(all(len(line) == 60 for line in plain.splitlines()))
 
     def test_banner_color_roles_no_color_and_art(self):
         for name in ("brew-check", "cleanup", "env-snap", "focus", "overseer", "port-scan"):
