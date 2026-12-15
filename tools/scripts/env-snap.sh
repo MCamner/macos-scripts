@@ -176,8 +176,7 @@ print_menu() {
   surface_row "ENV SNAP" "$width" "$panel_color"
   surface_split_row "1. Capture snapshot" "2. List snapshots" "$width" "$panel_color"
   surface_split_row "3. View snapshot" "4. Diff two snapshots" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_split_row "q. Quit" "" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
 }
 
@@ -232,7 +231,8 @@ main() {
           fi
         fi
         ;;
-      q|Q|x|X|exit) printf 'Exiting env-snap.\n'; break ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back|q|Q) mq_menu_back; printf 'Exiting env-snap.\n'; break ;;
       '') continue ;;
       *) printf '%b[?] Unknown option%b\n' "$YELLOW" "$NC" ;;
     esac

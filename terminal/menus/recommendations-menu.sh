@@ -64,8 +64,7 @@ render_recommendations_panel() {
     surface_split_row "1. List recommendations" "2. Show pattern detail" "$width" "$panel_color"
     surface_split_row "3. Show pattern template" "4. Copy pattern template" "$width" "$panel_color"
     surface_split_row "5. Doctor" "" "$width" "$panel_color"
-    surface_row "" "$width" "$panel_color"
-    surface_split_row "b. Back" "x. Exit launcher" "$width" "$panel_color"
+    surface_menu_navigation "$width" "$panel_color"
     surface_bottom "$width" "$panel_color"
     printf "\n"
   else
@@ -73,7 +72,7 @@ render_recommendations_panel() {
     printf "  1. List recommendations     2. Show pattern detail\n"
     printf "  3. Show pattern template    4. Copy pattern template\n"
     printf "  5. Doctor\n"
-    printf "  b. Back                     x. Exit launcher\n\n"
+    printf "\n  b. Back                     x. Exit mqlaunch\n\n"
   fi
 }
 
@@ -176,8 +175,8 @@ recommendations_menu_main() {
       4|copy)        _rec_menu_copy;     _rec_menu_pause_enter ;;
       5|doctor)      _rec_menu_doctor;   _rec_menu_pause_enter ;;
       h|help)        render_recommendations_panel; _rec_menu_pause_enter ;;
-      b|B|back)      break ;;
-      x|X)           exit 0 ;;
+      b|B|back) mq_menu_back;      break ;;
+      x|X|exit) mq_menu_exit ;;
       *)
         if [[ -n "$choice" ]]; then
           printf "Unknown recommendations action: %s\n" "$choice"

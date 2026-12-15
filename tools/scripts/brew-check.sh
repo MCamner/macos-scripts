@@ -159,8 +159,7 @@ print_menu() {
   surface_split_row "1. Outdated formulae + casks" "2. Disk usage" "$width" "$panel_color"
   surface_split_row "3. Run brew doctor" "4. Upgrade all" "$width" "$panel_color"
   surface_split_row "5. Cleanup old versions" "6. Full check (1+2+3)" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_split_row "q. Quit" "" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
 }
 
@@ -207,7 +206,8 @@ main() {
       4) run_upgrade ;;
       5) run_cleanup ;;
       6) run_full_check ;;
-      q|Q|x|X|exit) printf 'Exiting brew-check.\n'; break ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back|q|Q) mq_menu_back; printf 'Exiting brew-check.\n'; break ;;
       '') continue ;;
       *) warn "Unknown option: $choice" ;;
     esac

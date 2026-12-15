@@ -650,8 +650,9 @@ print_repo_submenu() {
   surface_menu_section "" "$width" "$panel_color"
   surface_menu_section "REPO AND REMOTE" "$width" "$panel_color"
   surface_split_row "1. Open repo on GitHub" "2. Open local repo folder" "$width" "$panel_color"
-  surface_split_row "3. Change repo path" "b. Back" "$width" "$panel_color"
+  surface_split_row "3. Change repo path" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -670,7 +671,8 @@ repo_submenu_loop() {
       1) open_repo_github ;;
       2) open_local_repo ;;
       3) choose_repo ;;
-      b|B|back|x|X|exit) return ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back) mq_menu_back; return ;;
       "") ;;
       *) ui_err "Invalid option."; pause_enter ;;
     esac
@@ -695,9 +697,10 @@ print_git_menu() {
   surface_split_row "9. Merge pull request" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_menu_section "REPO" "$width" "$panel_color"
-  surface_split_row "10. Repo and remote" "b. Back" "$width" "$panel_color"
+  surface_split_row "10. Repo and remote" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -725,7 +728,8 @@ git_menu_loop() {
       # action would cost muscle memory and buy nothing.
       9|p|P) merge_pull_request ;;
       10) repo_submenu_loop ;;
-      b|B|x|X|exit) return ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back) mq_menu_back; return ;;
       *) ui_err "Invalid option."; pause_enter ;;
     esac
   done

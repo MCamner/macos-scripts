@@ -133,12 +133,12 @@ class MenuUX(unittest.TestCase):
         panels = {
             "print_agent_menu": ("STACK  (writes to mqobsidian)", "9. MCP server", "b. Back"),
             "render_system_panel": ("4. Doctor", "7. Maintenance", "b. Back"),
-            "print_release_menu": ("4. Dry run release", "8. Changelog", "Status:"),
+            "print_release_menu": ("4. Dry run release", "8. Changelog",),
             "print_tools_menu": ("5. Boot Maker", "8. Skills", "b. Back"),
             "print_workflows_menu": ("7. Open workflows README", "9. Validate workflows", "b. Back"),
-            "print_pulse_menu": ("4. System", "7. Memory", "10. Refresh"),
+            "print_pulse_menu": ("4. System", "7. Memory"),
             "render_mq_obsidian_panel": ("5. Public-safe checks", "11. Show memory inbox"),
-            "print_dev_menu": ("5. Create repo", "7. Comment scripts", "a. B2 Atlas"),
+            "print_dev_menu": ("5. Create repo", "7. Comment scripts"),
             "render_hal_panel": ("5. Intelligence", "6. Doctor", "9. Diagnostics", "b. Back"),
             "print_net_menu": ("5. Copy network report",),
             "render_performance_panel": ("8. Create Snapshot",),
@@ -190,6 +190,7 @@ class MenuUX(unittest.TestCase):
             ("print_agent_repo_analysis_menu", "MQlaunch / Agent / Repo Analysis"),
             ("print_agent_review_brain_menu", "MQlaunch / Agent / Review to Brain"),
             ("print_agent_cochange_menu", "MQlaunch / Agent / Co-change and Memory"),
+            ("print_agent_cochange_review_menu", "MQlaunch / Agent / Co-change and Memory / Review"),
             ("print_agent_mcp_menu", "MQlaunch / Agent / MCP Server"),
             ("print_agent_environment_menu", "MQlaunch / Agent / Environment"),
             ('_dev_submenu_panel Prompts "1. Example"', "MQlaunch / Dev / Prompts"),
@@ -213,6 +214,11 @@ class MenuUX(unittest.TestCase):
             rows = [line for line in block.splitlines() if line.startswith(("┌", "│", "└"))]
             self.assertTrue(rows[0].startswith(f"┌─ {title} "), rows[0])
             self.assertTrue(all(len(line) == 60 for line in rows), title)
+            if title != "Main Menu":
+                self.assertIn("b. Back", rows[-2], title)
+                self.assertIn("x. Exit mqlaunch", rows[-2], title)
+                self.assertEqual(rows[-3].strip("│ "), "", title)
+                self.assertEqual(sum("b. Back" in row for row in rows), 1, title)
 
     def test_section_headings_adapt_to_each_menu(self):
         defs = (ROOT / "terminal/launchers/mqlaunch.sh").read_text().split("# --- Entry ")[0]

@@ -54,6 +54,6 @@ fi
 
 echo "[8/8] preview contains Back and Exit"
 grep -q "Back" "$PREVIEW"
-grep -q "Exit launcher" "$PREVIEW"
+grep -q "Exit mqlaunch" "$PREVIEW"
 
 echo "OK: HAL gallery docs smoke test passed"

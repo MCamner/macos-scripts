@@ -92,6 +92,8 @@ _mq_ui_self="${BASH_SOURCE[0]-}"
 [ -n "$_mq_ui_self" ] || _mq_ui_self="$0"
 # shellcheck source=ui/terminal-ui/terminal-width.sh
 source "${_mq_ui_self%/*}/terminal-width.sh"
+# shellcheck source=../../mqlaunch/lib/menu-navigation.sh
+source "${_mq_ui_self%/*}/../../mqlaunch/lib/menu-navigation.sh"
 unset _mq_ui_self
 
 # Prints the visible length of the text, ignoring ANSI escapes.
@@ -135,10 +137,11 @@ _surface_menu_emit() {
 # Choose from the actual rendered rows, including wrapped content. Preserve
 # required gaps/actions; try all headings, then decorative gaps if they fit.
 _surface_menu_flush() {
-  local buffer="$MQ_MENU_BUFFER" lines header_rows prompt_rows=6
+  local buffer="$MQ_MENU_BUFFER" lines header_rows prompt_rows=7
   local show_headings=1 show_gaps=1 record
   lines="$(mq_terminal_lines)"
   header_rows="${MQ_MENU_HEADER_ROWS:-0}"
+  # Expanded menus add a blank line after the panel, before the six-row prompt.
   surface_menu_compact && prompt_rows=4
   if (( lines > 0 )); then
     if (( MQ_MENU_BASE_ROWS + MQ_MENU_HEADING_ROWS + header_rows + prompt_rows > lines )); then
@@ -527,6 +530,11 @@ header_dual_row() {
 
 # Waits for Enter, except when output is not interactive or MQ_NO_TUI is set.
 pause_enter() {
+  mq_menu_check_exit
+  if _mq_menu_session_valid && [[ -f "$MQ_MENU_SESSION_DIR/back" ]]; then
+    rm -f -- "$MQ_MENU_SESSION_DIR/back"
+    return 0
+  fi
   if [[ -n "${MQ_NO_TUI:-}" || ! -t 0 || ! -t 1 ]]; then
     return 0
   fi
@@ -573,6 +581,7 @@ mq_wants_plain_output() {
 # Draws the separator prompt and reads the menu choice into REPLY; fails without
 # a terminal.
 read_menu_choice() {
+  mq_menu_check_exit
   local label="${2:-mqlaunch}"
   local hint="${3:-option or shown key}"
   local sep_width sep sep_color
@@ -753,6 +762,10 @@ mq_header_mark_shown() {
 # drawing ahead of it is what made the plain path unusable from a script (#67).
 # The rows that follow are content and still print.
 print_header() {
+  mq_menu_check_exit
+  if _mq_menu_session_valid; then
+    rm -f -- "$MQ_MENU_SESSION_DIR/back"
+  fi
   local dashboard nickname
   local BOX_INNER
   BOX_INNER="$(surface_terminal_width)"

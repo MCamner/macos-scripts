@@ -54,10 +54,11 @@ render_performance_panel() {
   surface_row "" "$width" "$panel_color"
   surface_menu_section "TOOLS" "$width" "$panel_color"
   surface_split_row "8. Create Snapshot" "9. Quick Watch" "$width" "$panel_color"
-  surface_split_row "10. MQ Scan" "b. Back" "$width" "$panel_color"
+  surface_split_row "10. MQ Scan" "" "$width" "$panel_color"
 
   surface_menu_section "" "$width" "$panel_color"
   surface_row "Signals: Load $(perf_load_1m) | Disk $(perf_disk_percent_root)% | Batt $(perf_battery_display)%" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
 }
 
@@ -90,8 +91,8 @@ open_performance_menu() {
       8) command_perf_snapshot ;;
       9) command_perf_quick_watch ;;
       10) "$PROJECT_ROOT/tools/scripts/scan.sh"; pause_enter ;;
-      b|B|back) break ;;
-      x|X) exit 0 ;;
+      b|B|back) mq_menu_back; break ;;
+      x|X|exit) mq_menu_exit ;;
       !*)
         # Shell only when asked for, and only what follows the `!`.
         #

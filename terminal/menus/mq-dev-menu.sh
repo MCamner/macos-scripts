@@ -69,8 +69,7 @@ _dev_submenu_panel() {
   for row in "$@"; do
     surface_split_row "$row" "" "$width" "$panel_color"
   done
-  surface_row "" "$width" "$panel_color"
-  surface_split_row "b. Back" "" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -88,7 +87,8 @@ dev_prompts_menu_loop() {
       1) open_ai_prompts_folder ;;
       2) show_prompt_files ;;
       3) backup_prompts ;;
-      b|B|back|x|X|exit) return ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back) mq_menu_back; return ;;
       "") ;;
       *) echo "${C_ERR}Invalid dev selection:${C_RESET} $choice"; pause_enter ;;
     esac
@@ -106,7 +106,8 @@ dev_folders_menu_loop() {
     case "$choice" in
       1) open_base_dir ;;
       2) open_launcher_folder ;;
-      b|B|back|x|X|exit) return ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back) mq_menu_back; return ;;
       "") ;;
       *) echo "${C_ERR}Invalid dev selection:${C_RESET} $choice"; pause_enter ;;
     esac
@@ -135,7 +136,8 @@ dev_menus_menu_loop() {
       # ComfyUI sits here because every front menu already holds ten choices.
       5) "$BASE_DIR/bin/mqlaunch" comfyui start; pause_enter ;;
       6) "$BASE_DIR/bin/mqlaunch" comfyui stop; pause_enter ;;
-      b|B|back|x|X|exit) return ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back) mq_menu_back; return ;;
       "") ;;
       *) echo "${C_ERR}Invalid dev selection:${C_RESET} $choice"; pause_enter ;;
     esac
@@ -167,12 +169,10 @@ print_dev_menu() {
   surface_split_row "9. Excalidraw" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_menu_section "MENUS" "$width" "$panel_color"
-  surface_split_row "10. Menus" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_menu_section "B2 ATLAS" "$width" "$panel_color"
-  surface_split_row "a. B2 Atlas Prompt TUI" "b. Back" "$width" "$panel_color"
+  surface_split_row "10. Menus" "a. B2 Atlas Prompt TUI" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -193,7 +193,8 @@ handle_dev_menu_choice() {
     9) run_dev_script "EXCALIDRAW" "$(dev_repo_path "tools/scripts/excalidraw.sh")" ;;
     10) dev_menus_menu_loop ;;
     a|A) PYTHONPATH="${BASE_DIR}" python3 -m mqlaunch.b2_tui.main ;;
-    b|B|x|X|exit) return 1 ;;
+    x|X|exit) mq_menu_exit ;;
+    b|B|back) mq_menu_back; return 1 ;;
     *) echo "${C_ERR}Invalid dev selection:${C_RESET} $choice"; pause_enter ;;
   esac
 

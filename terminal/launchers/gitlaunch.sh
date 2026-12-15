@@ -7,6 +7,10 @@ export LC_MESSAGES=C.UTF-8
 STATE_FILE=~/.gitlaunch_state
 DEFAULT_REPO=~/macos-scripts
 GITLAUNCH_DIR="${0:A:h}"
+# Shared menu-session protocol; keep Gitlaunch colours and ASCII renderer local.
+if [[ -f "$GITLAUNCH_DIR/../../mqlaunch/lib/menu-navigation.sh" ]]; then
+  source "$GITLAUNCH_DIR/../../mqlaunch/lib/menu-navigation.sh"
+fi
 REQUESTED_REPO="${MQ_GIT_REPO:-${1:-}}"
 WORK_DIR=""
 _BANNER_SHOWN=0
@@ -555,7 +559,9 @@ function render_menu() {
   frame_two_col "3. Commit with suggested message" "4. Safe push"
   frame_two_col "5. Auto commit + push" "6. Recent log"
   frame_two_col "7. Safe merge" "8. PR merge"
-  frame_two_col "9. Repo and workspace" "b. Back"
+  frame_two_col "9. Repo and workspace" ""
+  frame_row ""
+  frame_two_col "b. Back" "x. Exit mqlaunch"
   frame_bottom
 }
 
@@ -572,7 +578,9 @@ render_repo_menu() {
   frame_row "Repo: $(basename "${REPO:-${WORK_DIR:-repo}}")"
   frame_mid
   frame_two_col "1. Open repo" "2. Dev mode"
-  frame_two_col "3. Switch repo" "b. Back"
+  frame_two_col "3. Switch repo" ""
+  frame_row ""
+  frame_two_col "b. Back" "x. Exit mqlaunch"
   frame_bottom
 }
 
@@ -601,7 +609,11 @@ repo_menu_loop() {
         switch_repo
         return 0
         ;;
-      b|B|"")
+      x|X|exit)
+        if command -v mq_menu_exit >/dev/null 2>&1; then mq_menu_exit; else exit 0; fi
+        ;;
+      b|B|back|"")
+        command -v mq_menu_back >/dev/null 2>&1 && mq_menu_back
         return 0
         ;;
       *)
@@ -637,7 +649,7 @@ function prompt_choice() {
   printf "\n%b%s%b\n" "$C_BORDER" "$sep" "$C_RESET"
   printf "%bgitlaunch > %b\n" "$C_TITLE" "$C_RESET"
   printf "%b%s%b\n" "$C_BORDER" "$sep" "$C_RESET"
-  printf "%b>> press 1-9, m, p or b%b\n" "$C_DIM" "$C_RESET"
+  printf "%b>> press 1-9, m, p, b back or x exit%b\n" "$C_DIM" "$C_RESET"
   if [[ -t 0 && -t 1 ]]; then
     printf "\033[3A\r"
     printf "%bgitlaunch > %b" "$C_TITLE" "$C_RESET"
@@ -1168,7 +1180,11 @@ while true; do
     9)
       repo_menu_loop
       ;;
-    b|B)
+    x|X|exit)
+      if command -v mq_menu_exit >/dev/null 2>&1; then mq_menu_exit; else exit 0; fi
+      ;;
+    b|B|back)
+      command -v mq_menu_back >/dev/null 2>&1 && mq_menu_back
       mark_gitlaunch_back
       break
       ;;

@@ -785,10 +785,9 @@ print_document_functions_menu() {
   surface_menu_section "UPDATE" "$width" "$panel_color"
   surface_split_row "6. Update selected" "7. Auto comment" "$width" "$panel_color"
   surface_split_row "8. Ollama review" "9. mq-agent review" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_split_row "b. Back" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -813,7 +812,8 @@ document_functions_menu_loop() {
       7) auto_document_functions ;;
       8) run_ollama_document_review ;;
       9) run_mq_mcp_review ;;
-      b|B|x|X|exit) ui_ok "Back."; break ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back) mq_menu_back; ui_ok "Back."; break ;;
       *) ui_err "Invalid option."; pause_enter ;;
     esac
   done
@@ -841,10 +841,9 @@ print_tools_skills_menu() {
   surface_menu_section "SKILLS" "$width" "$panel_color"
   surface_split_row "1. Audit" "2. Validate" "$width" "$panel_color"
   surface_split_row "3. Ecosystem validate" "4. Browse" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_split_row "b. Back" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -864,7 +863,8 @@ tools_skills_menu_loop() {
       2) run_mq_skills_validate ;;
       3) run_mq_skills_ecosystem_validate ;;
       4) tools_skills_browse_loop ;;
-      b|B|x|X|exit) ui_ok "Back."; break ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back) mq_menu_back; ui_ok "Back."; break ;;
       *) ui_err "Invalid option."; pause_enter ;;
     esac
   done
@@ -893,7 +893,8 @@ print_tools_skills_browse() {
     surface_row "$text" "$width" "$panel_color"
   done <<<"$listing"
   surface_menu_section "" "$width" "$panel_color"
-  surface_row "Number opens SKILL.md · b. Back" "$width" "$panel_color"
+  surface_row "Number opens SKILL.md" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -919,7 +920,8 @@ tools_skills_browse_loop() {
     echo
 
     case "$choice" in
-      b|B|x|X|exit) ui_ok "Back."; break ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back) mq_menu_back; ui_ok "Back."; break ;;
     esac
     if [[ "$choice" =~ ^[0-9]+$ ]] && (( choice >= 1 && choice <= count )); then
       name="$(printf '%s\n' "$listing" | sed -n "${choice}p" | cut -f1)"
@@ -949,10 +951,9 @@ print_tools_repos_menu() {
   surface_menu_section "REPOS" "$width" "$panel_color"
   surface_split_row "1. Summary" "2. Diff summary" "$width" "$panel_color"
   surface_split_row "3. Status" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_split_row "b. Back" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -971,7 +972,8 @@ tools_repos_menu_loop() {
       1) run_mq_repos_summary ;;
       2) run_mq_repos_diff_summary ;;
       3) run_mq_repos_status ;;
-      b|B|x|X|exit) ui_ok "Back."; break ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back) mq_menu_back; ui_ok "Back."; break ;;
       *) ui_err "Invalid option."; pause_enter ;;
     esac
   done
@@ -989,10 +991,9 @@ print_tools_markdown_menu() {
   surface_panel_header "MQlaunch / Tools / Markdown" "Tools" "$width" "$panel_color"
   surface_menu_section "MARKDOWN" "$width" "$panel_color"
   surface_split_row "1. Markdown lint" "2. Markdown fix" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_split_row "b. Back" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -1010,7 +1011,8 @@ tools_markdown_menu_loop() {
     case "$choice" in
       1) run_markdownlint ;;
       2) run_markdownlint_fix ;;
-      b|B|x|X|exit) ui_ok "Back."; break ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back) mq_menu_back; ui_ok "Back."; break ;;
       *) ui_err "Invalid option."; pause_enter ;;
     esac
   done
@@ -1035,10 +1037,9 @@ print_tools_menu() {
   surface_menu_section "ECOSYSTEM" "$width" "$panel_color"
   surface_split_row "8. Skills" "9. Repos" "$width" "$panel_color"
   surface_split_row "10. Markdown" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_split_row "b. Back" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -1071,7 +1072,8 @@ tools_menu_loop() {
       8) tools_skills_menu_loop ;;
       9) tools_repos_menu_loop ;;
     10) tools_markdown_menu_loop ;;
-      b|B|x|X|exit) ui_ok "Exiting."; break ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back) mq_menu_back; ui_ok "Back."; break ;;
       *) ui_err "Invalid option."; pause_enter ;;
     esac
   done

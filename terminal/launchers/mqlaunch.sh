@@ -934,6 +934,12 @@ tweaks_menu_loop() {
 }
 
 # --- Entry --------------------------------------------------
+# Human menu sessions own a private exit request shared with child menus.
+if mq_has_interactive_tty; then
+  case "$(printf '%s' "${1:-menu}" | tr '[:upper:]' '[:lower:]')" in
+    main|menu) mq_menu_session_start || exit 1 ;;
+  esac
+fi
 if [[ $# -gt 0 ]]; then
   # Atlas REPL — intercept before dispatch to avoid ai-mode.sh routing
   case "${1:l}" in

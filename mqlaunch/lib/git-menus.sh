@@ -42,6 +42,11 @@ open_git_menu() {
     return
   fi
 
+  if command -v mq_menu_session_start >/dev/null 2>&1 \
+     && command -v mq_has_interactive_tty >/dev/null 2>&1 && mq_has_interactive_tty; then
+    mq_menu_session_start || return 1
+  fi
+
   back_marker="/tmp/mq-gitlaunch-back.$$"
   restart_count=0
 
@@ -54,6 +59,9 @@ open_git_menu() {
       MQ_GIT_REPO="$git_path" MQ_GITLAUNCH_BACK_MARKER="$back_marker" zsh "$git_script"
     fi
     menu_status=$?
+    if command -v mq_menu_check_exit >/dev/null 2>&1; then
+      mq_menu_check_exit
+    fi
 
     [[ -f "$back_marker" ]] && break
 

@@ -187,9 +187,10 @@ print_shortcuts_menu() {
   surface_row "" "$width" "$panel_color"
   surface_menu_section "ACTIONS" "$width" "$panel_color"
   surface_split_row "5. View shortcut" "6. Open Shortcuts app" "$width" "$panel_color"
-  surface_split_row "7. Show mqshortcuts help" "b. Back" "$width" "$panel_color"
+  surface_split_row "7. Show mqshortcuts help" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -212,7 +213,8 @@ shortcuts_menu_loop() {
       5) view_shortcut_menu ;;
       6) open_shortcuts_app ;;
       7) show_shortcuts_help ;;
-      b|B|x|X|exit) ui_ok "Exiting."; break ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back) mq_menu_back; ui_ok "Back."; break ;;
       *) ui_err "Invalid option."; pause_enter ;;
     esac
   done

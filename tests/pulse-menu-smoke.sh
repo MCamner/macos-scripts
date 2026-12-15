@@ -22,11 +22,17 @@ trap 'rm -rf "$run_dir"' EXIT
 
 echo "[1/6] the menu exists and offers every area"
 test -f "$MENU"
+rendered="$(BASE_DIR="$ROOT" NO_COLOR=1 bash -c '
+  source "$BASE_DIR/ui/terminal-ui/mq-ui.sh"
+  source "$BASE_DIR/terminal/menus/mq-pulse-menu.sh"
+  print_header() { :; }
+  print_pulse_menu
+')"
 for row in "1. Full Pulse" "2. Attention" "3. Next action" \
            "4. System" "5. Repositories" "6. MQ Stack" \
            "7. Memory" "8. Git / GitHub" "9. Quality" \
-           "10. Refresh" "b. Back"; do
-  grep -qF -- "$row" "$MENU" || {
+           "10. Refresh" "b. Back" "x. Exit mqlaunch"; do
+  grep -qF -- "$row" <<< "$rendered" || {
     echo "FAIL: the menu is missing the row: $row" >&2
     exit 1
   }

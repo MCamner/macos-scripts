@@ -103,6 +103,9 @@ colour when all ten local checks pass.
 - Prompts offer only supported input. `read_menu_choice` and `read_main_choice`
   default to `option or shown key`; command, palette and shell hints are explicit
   arguments on screens that implement them. Back/quit keys stay visible in the panel.
+- Submenus end with a blank row and `surface_menu_navigation`: `b. Back` returns
+  one level; `x. Exit mqlaunch` exits the whole launcher, including child menus.
+  Status and command hints appear above this footer. Main Menu keeps its layout.
 - Submenus buffer their panel rows until `surface_bottom`. Section headings are
   English and use `C_TITLE`. `surface_menu_section` headings appear when the actual
   panel, current header and prompt fit the terminal height. Wrapped rows count too.

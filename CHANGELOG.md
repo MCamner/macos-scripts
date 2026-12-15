@@ -8,6 +8,10 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+* Submenus share a separate bottom navigation row: `b. Back` returns one level;
+  `x. Exit mqlaunch` closes the launcher, including Gitlaunch and child tools.
+  Main Menu and ASCII artwork are unchanged.
+
 * English submenu section headings use the theme accent and appear when the
   rendered panel, header and prompt fit. Each menu counts its own rows, including
   wrapped content; actions, important context and selected gaps remain visible.

@@ -31,14 +31,12 @@ print_pulse_menu() {
   surface_split_row "4. System" "5. Repositories" "$width" "$panel_color"
   surface_split_row "6. MQ Stack" "" "$width" "$panel_color"
   surface_row "" "$width" "$panel_color"
-  surface_menu_section "STATE" "$width" "$panel_color"
+  surface_menu_section "STATE / TOOLS" "$width" "$panel_color"
   surface_split_row "7. Memory" "8. Git / GitHub" "$width" "$panel_color"
-  surface_split_row "9. Quality" "" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_menu_section "TOOLS" "$width" "$panel_color"
-  surface_split_row "10. Refresh" "b. Back" "$width" "$panel_color"
+  surface_split_row "9. Quality" "10. Refresh" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_row "Read-only. Every row runs mqlaunch pulse or next." "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -89,7 +87,8 @@ handle_pulse_menu_choice() {
     8) run_pulse_view git ;;
     9) run_pulse_view quality ;;
     10) run_pulse_view "$MQ_PULSE_LAST_SCOPE" ;;
-    b|B|x|X|exit) return 1 ;;
+    x|X|exit) mq_menu_exit ;;
+    b|B|back) mq_menu_back; return 1 ;;
     *) echo "${C_ERR}Invalid pulse selection:${C_RESET} $choice"; pause_enter ;;
   esac
 

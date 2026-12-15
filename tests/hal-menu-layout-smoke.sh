@@ -27,9 +27,9 @@ grep -q "surface_bottom" "$MENU"
 echo "[7/10] uses pinned mqlaunch prompt"
 grep -q 'read_main_choice "hal"' "$MENU"
 
-echo "[8/10] keeps Back and Exit launcher"
-grep -q "b. Back" "$MENU"
-grep -q "x. Exit launcher" "$MENU"
+echo "[8/10] uses the shared navigation footer"
+grep -q "surface_menu_navigation" "$MENU"
+grep -q "mq_menu_exit" "$MENU"
 
 echo "[9/10] includes HAL intelligence menu items"
 grep -q "INTELLIGENCE" "$MENU"

@@ -133,8 +133,7 @@ print_menu() {
   surface_row "FOCUS" "$width" "$panel_color"
   surface_split_row "1. Start 25/5 Pomodoro" "2. Start 50/10 deep work" "$width" "$panel_color"
   surface_split_row "3. Custom timer" "4. View session log" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_split_row "q. Quit" "" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
 }
 
@@ -173,7 +172,8 @@ main() {
         run_cycle "$work_mins" "$break_mins" "$label"
         ;;
       4) show_log ;;
-      q|Q|x|X|exit) printf 'Exiting focus.\n'; break ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back|q|Q) mq_menu_back; printf 'Exiting focus.\n'; break ;;
       '') continue ;;
       *) printf '%b[?] Unknown option%b\n' "$YELLOW" "$NC" ;;
     esac

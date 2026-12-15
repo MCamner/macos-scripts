@@ -45,11 +45,10 @@ render_help_center_panel() {
   surface_menu_section "SUPPORT" "$width" "$panel_color"
   surface_split_row "5. Repo in browser" "6. Repo folder" "$width" "$panel_color"
 
-  surface_row "" "$width" "$panel_color"
-  surface_split_row "b. Back" "" "$width" "$panel_color"
 
   surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -73,7 +72,8 @@ open_help_center_menu() {
       4) show_release_notes || true ;;
       5) open_repo_browser ;;
       6) open_base_dir ;;
-      b|B|x|X|exit) return ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back) mq_menu_back; return ;;
       *)
         echo "${C_ERR}Invalid selection:${C_RESET} $choice"
         pause_enter

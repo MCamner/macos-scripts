@@ -14,10 +14,9 @@ print_ai_menu() {
   surface_split_row "5. Research" "6. Root Cause" "$width" "$panel_color"
   surface_split_row "7. Problem Solving" "8. Prompt Debugger" "$width" "$panel_color"
   surface_split_row "9. AI Menu" "t. B2 Atlas TUI" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_split_row "b. Back" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -37,7 +36,8 @@ handle_ai_menu_choice() {
     8) safe_run_ai pdebug ;;
     9) safe_run_ai menu ;;
     t|T) PYTHONPATH="${BASE_DIR}" python3 -m mqlaunch.b2_tui.main ;;
-    b|B|x|X|exit) return 1 ;;
+    x|X|exit) mq_menu_exit ;;
+    b|B|back) mq_menu_back; return 1 ;;
     *) echo "${C_ERR}Invalid AI selection:${C_RESET} $choice"; pause_enter ;;
   esac
 

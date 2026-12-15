@@ -289,10 +289,9 @@ print_workflows_menu() {
   surface_row "" "$width" "$panel_color"
   surface_menu_section "HEALTH" "$width" "$panel_color"
   surface_split_row "9. Validate workflows" "10. Demo flow (full stack)" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_split_row "b. Back" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -336,7 +335,8 @@ workflows_menu_loop() {
       # Moved off the Agent menu, which was twenty-one rows deep. This is the
       # other full-stack run, so it belongs beside project boot and check.
       10) run_demo_flow ;;
-      b|B|x|X|exit) ui_ok "Exiting."; break ;;
+      x|X|exit) mq_menu_exit ;;
+      b|B|back) mq_menu_back; ui_ok "Back."; break ;;
       *) ui_err "Invalid option."; pause_enter ;;
     esac
   done

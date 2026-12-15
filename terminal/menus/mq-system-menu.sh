@@ -23,10 +23,9 @@ render_system_panel() {
   surface_menu_section "" "$width" "$panel_color"
   surface_menu_section "OPEN" "$width" "$panel_color"
   surface_split_row "9. Repo folder" "10. Repo in browser" "$width" "$panel_color"
-  surface_row "" "$width" "$panel_color"
-  surface_split_row "b. Back" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -55,8 +54,7 @@ _system_submenu_panel() {
   for row in "$@"; do
     surface_split_row "$row" "" "$width" "$panel_color"
   done
-  surface_row "" "$width" "$panel_color"
-  surface_split_row "b. Back" "" "$width" "$panel_color"
+  surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
   surface_menu_compact || printf '\n'
 }
@@ -80,7 +78,8 @@ system_checks_menu_loop() {
       2) system_check; pause_enter ;;
       3) "$BASE_DIR/tools/scripts/vault-scan.sh"; pause_enter ;;
       4) "$BASE_DIR/bin/mqlaunch" auth status ;;
-      b|B|back|x|X|exit) return ;;
+      b|B|back) mq_menu_back; return ;;
+      x|X|exit) mq_menu_exit ;;
       "") ;;
       *) echo "${C_ERR}Invalid selection:${C_RESET} $choice"; pause_enter ;;
     esac
@@ -100,7 +99,8 @@ system_maintenance_menu_loop() {
       1) "$BASE_DIR/tools/scripts/brew-check.sh"; pause_enter ;;
       2) "$BASE_DIR/tools/scripts/cleanup.sh"; pause_enter ;;
       3) "$BASE_DIR/tools/scripts/rotate-openai-key.sh"; pause_enter ;;
-      b|B|back|x|X|exit) return ;;
+      b|B|back) mq_menu_back; return ;;
+      x|X|exit) mq_menu_exit ;;
       "") ;;
       *) echo "${C_ERR}Invalid selection:${C_RESET} $choice"; pause_enter ;;
     esac
@@ -124,7 +124,8 @@ system_desktop_menu_loop() {
       2) sleep_display ;;
       3) restart_finder ;;
       4) show_date_time ;;
-      b|B|back|x|X|exit) return ;;
+      b|B|back) mq_menu_back; return ;;
+      x|X|exit) mq_menu_exit ;;
       "") ;;
       *) echo "${C_ERR}Invalid selection:${C_RESET} $choice"; pause_enter ;;
     esac
@@ -166,7 +167,8 @@ open_system_menu() {
       8) system_desktop_menu_loop ;;
       9) open_base_dir ;;
       10) open_repo_browser ;;
-      b|B|x|X|exit) return ;;
+      b|B|back) mq_menu_back; return ;;
+      x|X|exit) mq_menu_exit ;;
       *)
         echo "${C_ERR}Invalid selection:${C_RESET} $choice"
         pause_enter
