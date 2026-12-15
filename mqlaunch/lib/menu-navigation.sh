@@ -69,3 +69,62 @@ surface_menu_navigation() {
   surface_row "" "$1" "$2"
   surface_split_row "b. Back" "x. Exit mqlaunch" "$1" "$2"
 }
+
+# Gitlaunch shares this protocol without loading the complete terminal UI.
+mq_menu_selection_interactive() {
+  if command -v mq_has_interactive_tty >/dev/null 2>&1; then
+    mq_has_interactive_tty
+  else
+    [[ -z "${MQ_NO_TUI:-}" && -t 0 && -t 1 ]]
+  fi
+}
+
+# Selection history is process-local and keyed by the panel's canonical title.
+# Only visible action keys can replace it; Back/Exit and invalid input cannot.
+mq_menu_selection_begin() {
+  [[ "$1" != "Command Surface v3" ]] || return 0
+  MQ_MENU_SELECTION_PANEL=""
+  MQ_MENU_SELECTION_KEYS="|"
+  MQ_MENU_SELECTION_LAST=""
+  case "$1" in
+    "Main Menu"|"MQlaunch / "*) MQ_MENU_SELECTION_PANEL="$1" ;;
+    *) return 0 ;;
+  esac
+  local panel key
+  while IFS=$'\t' read -r panel key; do
+    if [[ "$panel" == "$1" ]]; then MQ_MENU_SELECTION_LAST="$key"; break; fi
+  done <<< "${MQ_MENU_SELECTION_HISTORY:-}"
+}
+
+# Replacing the dot keeps every number, column and frame at its original width.
+mq_menu_selection_row() {
+  MQ_MENU_SELECTION_TEXT="$1"
+  [[ -n "${MQ_MENU_SELECTION_PANEL:-}" ]] && mq_menu_selection_interactive || return 0
+  local plain key esc prefix restore
+  esc="$(printf '\033')"
+  plain="$(printf '%s' "$1" | sed "s/${esc}\\[[0-9;]*m//g")"
+  key="${plain%%.*}"
+  [[ "$plain" == "$key. "* && "$key" =~ ^([0-9]+|[a-zA-Z])$ ]] || return 0
+  prefix="${1%%"$key."*}"
+  case "$key" in b|B|x|X|q|Q|0) return 0 ;; esac
+  key="$(printf '%s' "$key" | tr '[:upper:]' '[:lower:]')"
+  MQ_MENU_SELECTION_KEYS="${MQ_MENU_SELECTION_KEYS:-|}${key}|"
+  [[ "$key" == "${MQ_MENU_SELECTION_LAST:-}" ]] || return 0
+  restore="${prefix:-$2}"
+  # Consumed by the shared surface renderers in mq-ui.sh.
+  # shellcheck disable=SC2034
+  MQ_MENU_SELECTION_TEXT="${1/./${C_TITLE:-}▸${C_RESET:-}${restore}}"
+}
+
+mq_menu_selection_remember() {
+  [[ -n "${MQ_MENU_SELECTION_PANEL:-}" ]] && mq_menu_selection_interactive || return 0
+  local selected panel key history=""
+  selected="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')"
+  [[ "${MQ_MENU_SELECTION_KEYS:-|}" == *"|$selected|"* ]] || return 0
+  [[ -n "$selected" ]] || return 0
+  while IFS=$'\t' read -r panel key; do
+    [[ -n "$panel" && "$panel" != "$MQ_MENU_SELECTION_PANEL" ]] || continue
+    history+="$panel"$'\t'"$key"$'\n'
+  done <<< "${MQ_MENU_SELECTION_HISTORY:-}"
+  MQ_MENU_SELECTION_HISTORY="${history}${MQ_MENU_SELECTION_PANEL}"$'\t'"$selected"$'\n'
+}

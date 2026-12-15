@@ -331,7 +331,10 @@ function frame_blank() {
 function frame_row() {
   local text
   text=$(truncate_text "$1" "$UI_INNER")
-  printf "%b│%b %-${UI_INNER}s %b│%b\n" "$C_BORDER" "$C_RESET" "$text" "$C_BORDER" "$C_RESET"
+  text=$(printf "%-${UI_INNER}s" "$text")
+  mq_menu_selection_row "$text" "$C_RESET"
+  text="$MQ_MENU_SELECTION_TEXT"
+  printf "%b│%b %s %b│%b\n" "$C_BORDER" "$C_RESET" "$text" "$C_BORDER" "$C_RESET"
 }
 
 # Formats the row colored border element for terminal output.
@@ -349,7 +352,13 @@ function frame_two_col() {
   right_width=$((UI_INNER - left_width - 1))
   left=$(truncate_text "$1" "$left_width")
   right=$(truncate_text "$2" "$right_width")
-  printf "%b│%b %-${left_width}s %-${right_width}s %b│%b\n" \
+  left=$(printf "%-${left_width}s" "$left")
+  right=$(printf "%-${right_width}s" "$right")
+  mq_menu_selection_row "$left" "$C_RESET"
+  left="$MQ_MENU_SELECTION_TEXT"
+  mq_menu_selection_row "$right" "$C_RESET"
+  right="$MQ_MENU_SELECTION_TEXT"
+  printf "%b│%b %s %s %b│%b\n" \
     "$C_BORDER" "$C_RESET" "$left" "$right" "$C_BORDER" "$C_RESET"
 }
 
@@ -538,6 +547,7 @@ start_dev_mode() {
 
 # Renders the menu view for terminal output.
 function render_menu() {
+  mq_menu_selection_begin "MQlaunch / Git"
   local git_state host_name
   local repo_label branch_label
   update_ui_width
@@ -572,6 +582,7 @@ function render_menu() {
 # or point the launcher at a different repo. Grouping them leaves the front
 # panel holding only the things that read or change the repository.
 render_repo_menu() {
+  mq_menu_selection_begin "MQlaunch / Git / Repo and workspace"
   update_ui_width
 
   frame_top_titled "MQlaunch / Git / Repo and workspace"
@@ -597,6 +608,7 @@ repo_menu_loop() {
       return 1
     fi
     IFS= read -r repo_choice </dev/tty || return 1
+    mq_menu_selection_remember "$repo_choice"
 
     case $repo_choice in
       1)
@@ -671,6 +683,7 @@ function prompt_choice() {
 
   input="${input[1,1]}"
   choice="$input"
+  mq_menu_selection_remember "$choice"
 }
 
 # Pauses inside gitlaunch without changing menu level.

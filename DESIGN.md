@@ -96,6 +96,8 @@ colour when all ten local checks pass.
 
 - One panel per screen: clear, header, rows, bottom, blank line, prompt block.
 - Numbered options; `b`/`B` goes back. An invalid choice gets `ui_err` + `pause_enter`.
+- Tools, System, Dev and Agent mark links to mqlaunch submenu panels with a
+  trailing `>`; ordinary actions retain their labels and keys.
 - Submenu titles show their canonical menu path, e.g. `MQlaunch / Dev / Prompts`.
   Titles stay stable when a menu is opened through a shortcut. Main Menu and
   the ASCII header retain their own titles.
@@ -103,6 +105,10 @@ colour when all ten local checks pass.
 - Prompts offer only supported input. `read_menu_choice` and `read_main_choice`
   default to `option or shown key`; command, palette and shell hints are explicit
   arguments on screens that implement them. Back/quit keys stay visible in the panel.
+- Interactive menus remember the last visible action key separately per panel
+  during the current process. Its dot becomes a theme-accent `▸`, preserving
+  column widths. Back, Exit and invalid input retain the previous selection;
+  piped output and ASCII artwork stay unchanged.
 - Submenus end with a blank row and `surface_menu_navigation`: `b. Back` returns
   one level; `x. Exit mqlaunch` exits the whole launcher, including child menus.
   Status and command hints appear above this footer. Main Menu keeps its layout.

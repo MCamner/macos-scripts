@@ -165,6 +165,7 @@ _surface_menu_flush() {
 
 # Draws the top border of a surface box with a title.
 surface_top() {
+  mq_menu_selection_begin "$1"
   local title="$1"
   local width="$2"
   local color="$3"
@@ -194,6 +195,8 @@ surface_row() {
   local width="$2"
   local color="$3"
   local inner=$(( width - 4 ))
+  mq_menu_selection_row "$text" "$color"
+  text="$MQ_MENU_SELECTION_TEXT"
   # Keep complete paths and labels: overflow wraps instead of moving the border.
   if (( $(surface_visible_len "$text") > inner )); then
     local esc
@@ -213,6 +216,10 @@ surface_split_row() {
   local right="$2"
   local width="$3"
   local color="$4"
+  mq_menu_selection_row "$left" "$color"
+  left="$MQ_MENU_SELECTION_TEXT"
+  mq_menu_selection_row "$right" "$color"
+  right="$MQ_MENU_SELECTION_TEXT"
   local inner left_width right_width
   inner=$(( width - 4 ))
   left_width=$(( inner / 2 ))
@@ -602,7 +609,8 @@ read_menu_choice() {
 
   REPLY=""
   mq_has_interactive_tty || return 1
-  IFS= read -r REPLY
+  IFS= read -r REPLY || return 1
+  mq_menu_selection_remember "$REPLY"
   if [[ -t 0 && -t 1 ]]; then
     printf "\033[2B\r\n"
   fi

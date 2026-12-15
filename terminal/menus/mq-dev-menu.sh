@@ -123,7 +123,7 @@ dev_folders_menu_loop() {
 dev_menus_menu_loop() {
   local choice
   while true; do
-    _dev_submenu_panel "Menus" "1. Network tools" "2. Themes" "3. Tools menu" \
+    _dev_submenu_panel "Menus" "1. Network tools >" "2. Themes >" "3. Tools menu >" \
       "4. HAL terminal guide" "5. Start ComfyUI" "6. Stop ComfyUI"
     read_menu_choice "" "menus" || return
     choice="$REPLY"
@@ -153,13 +153,13 @@ print_dev_menu() {
   print_header
   surface_panel_header "MQlaunch / Dev" "Dev" "$width" "$panel_color"
   surface_menu_section "PROMPTS" "$width" "$panel_color"
-  surface_split_row "1. Prompts" "" "$width" "$panel_color"
+  surface_split_row "1. Prompts >" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_menu_section "MQLAUNCH" "$width" "$panel_color"
   surface_split_row "2. Edit mqlaunch" "3. Backup mqlaunch" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_menu_section "FOLDERS" "$width" "$panel_color"
-  surface_split_row "4. Folders" "" "$width" "$panel_color"
+  surface_split_row "4. Folders >" "" "$width" "$panel_color"
   surface_row "" "$width" "$panel_color"
   surface_menu_section "REPO" "$width" "$panel_color"
   surface_split_row "5. Create repo" "${C_WARN}6. Repo signal folder check${C_RESET}" "$width" "$panel_color"
@@ -169,7 +169,7 @@ print_dev_menu() {
   surface_split_row "9. Excalidraw" "" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_menu_section "MENUS" "$width" "$panel_color"
-  surface_split_row "10. Menus" "a. B2 Atlas Prompt TUI" "$width" "$panel_color"
+  surface_split_row "10. Menus >" "a. B2 Atlas Prompt TUI" "$width" "$panel_color"
   surface_menu_section "" "$width" "$panel_color"
   surface_row "Status: ready" "$width" "$panel_color"
   surface_menu_navigation "$width" "$panel_color"

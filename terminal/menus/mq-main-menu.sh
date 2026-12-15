@@ -558,6 +558,7 @@ read_main_choice() {
     printf "%b%s%b\n" "$C_OK" "$prompt_hint" "$C_RESET"
   fi
 
+  mq_menu_selection_remember "$choice"
   summary="$(surface_choice_summary "$label" "${choice:-menu}")"
   if [[ -n "$choice" ]]; then
     surface_accept_scramble "$C_WARN" "$choice" "$summary"

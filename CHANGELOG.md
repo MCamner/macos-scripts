@@ -8,6 +8,13 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+* Interactive menu panels mark their last selected action with an accent `▸`.
+  Each panel remembers its own choice for the current process; columns, ASCII
+  artwork and plain output retain their layout.
+
+* Tools, System, Dev and Agent mark submenu links with `>` so navigation is
+  visible before selecting an option. Action keys and routing are unchanged.
+
 * Submenus share a separate bottom navigation row: `b. Back` returns one level;
   `x. Exit mqlaunch` closes the launcher, including Gitlaunch and child tools.
   Main Menu and ASCII artwork are unchanged.
