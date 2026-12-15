@@ -44,6 +44,9 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+* Gitlaunch repeats complete Unicode border glyphs instead of passing them
+  through byte-oriented `tr`, preserving valid UTF-8 on Linux and in C locales.
+
 * `mqlaunch self-check` preserves a failing check's exit code instead of
   reporting success to callers and result cards.
 

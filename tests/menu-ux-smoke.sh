@@ -116,6 +116,14 @@ fixture
                 self.assertEqual(plain.count("Check"), 1)
                 self.assertTrue(all(len(line) == 60 for line in plain.splitlines()))
 
+    def test_gitlaunch_border_repetition_keeps_utf8_in_byte_locales(self):
+        body = '''
+GITLAUNCH_SOURCE_ONLY=1 source "$BASE_DIR/terminal/launchers/gitlaunch.sh"
+export LC_ALL=C
+repeat_char "─" 4
+'''
+        self.assertEqual(self.run_shell(body, "zsh", NO_COLOR="1"), "────")
+
     def test_gitlaunch_remembers_its_own_menu_without_loading_shared_ui(self):
         body = '''
 GITLAUNCH_SOURCE_ONLY=1 source "$BASE_DIR/terminal/launchers/gitlaunch.sh"

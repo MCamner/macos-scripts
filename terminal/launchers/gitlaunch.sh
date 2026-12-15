@@ -270,7 +270,13 @@ function use_gum_menu() {
 function repeat_char() {
   local char="$1"
   local count="$2"
-  printf "%${count}s" "" | tr " " "$char"
+  local i out=""
+  # GNU tr and byte locales split multibyte box glyphs into invalid UTF-8.
+  (( count < 0 )) && count=0
+  for (( i = 0; i < count; i++ )); do
+    out+="$char"
+  done
+  printf '%s' "$out"
 }
 
 # Matches mqlaunch surface width so nested gitlaunch panels align visually.
