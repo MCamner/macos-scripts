@@ -8,6 +8,11 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+* English submenu section headings use the theme accent and appear when the
+  rendered panel, header and prompt fit. Each menu counts its own rows, including
+  wrapped content; actions, important context and selected gaps remain visible.
+  Main Menu and ASCII header output are unchanged.
+
 * Submenu titles show canonical paths such as `MQlaunch / System / Maintenance`
   and `MQlaunch / Tools / Skills / Browse`. Main Menu, ASCII headers, menu choices
   and navigation are unchanged.

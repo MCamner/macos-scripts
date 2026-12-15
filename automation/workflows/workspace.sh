@@ -249,7 +249,7 @@ print_menu() {
 
   print_header
   surface_panel_header "MQlaunch / Workflows / Workspace" "Workspace" "$width" "$panel_color"
-  surface_row "SNAPSHOTS" "$width" "$panel_color"
+  surface_menu_section "SNAPSHOTS" "$width" "$panel_color"
   surface_split_row "1. Save current workspace" "2. List snapshots" "$width" "$panel_color"
   surface_split_row "3. Show latest snapshot" "4. Restore latest snapshot" "$width" "$panel_color"
   surface_split_row "5. Restore by snapshot id" "" "$width" "$panel_color"

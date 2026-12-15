@@ -103,11 +103,13 @@ colour when all ten local checks pass.
 - Prompts offer only supported input. `read_menu_choice` and `read_main_choice`
   default to `option or shown key`; command, palette and shell hints are explicit
   arguments on screens that implement them. Back/quit keys stay visible in the panel.
-- On terminals up to 30 lines high, menus omit decorative section rows
-  through `surface_menu_section`, keeping all action labels and shortcuts. The
-  panel/prompt gap is reduced too; ASCII headers remain available. Selected blank
-  rows between work groups and before standalone Back rows remain visible even
-  in compact mode; these use `surface_row` rather than `surface_menu_section`.
+- Submenus buffer their panel rows until `surface_bottom`. Section headings are
+  English and use `C_TITLE`. `surface_menu_section` headings appear when the actual
+  panel, current header and prompt fit the terminal height. Wrapped rows count too.
+- If space remains, optional decorative gaps also appear. Otherwise headings and
+  then optional gaps are omitted together; all actions, context/warnings and the
+  selected `surface_row` gaps remain. Header and prompt spacing still compact on
+  low screens. Main Menu keeps its existing section behaviour and colours.
 
 ---
 

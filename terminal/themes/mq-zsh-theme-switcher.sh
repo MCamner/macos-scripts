@@ -222,7 +222,7 @@ print_menu() {
   panel_color="$(surface_panel_color)"
   print_header
   surface_panel_header "MQlaunch / Themes / ZSH" "Themes" "$width" "$panel_color"
-  surface_row "THEMES" "$width" "$panel_color"
+  surface_menu_section "THEMES" "$width" "$panel_color"
   surface_split_row "1. Show current theme" "2. List themes" "$width" "$panel_color"
   surface_split_row "3. Apply amber" "4. Apply green" "$width" "$panel_color"
   surface_split_row "5. Apply minimal" "6. Apply ice" "$width" "$panel_color"
