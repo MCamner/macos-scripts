@@ -8,6 +8,13 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+* Dashboard 2.0 refreshes local, agent and GitHub sources on separate schedules
+  without overlapping collection batches; manual refresh requests coalesce.
+* Repair Planner History records confirmed copied proposals and fresh before/
+  after observations across dashboard restarts. It never asserts a command ran
+  or that observed recovery was caused by the proposal. Dashboard layout and
+  the manual-only repair boundary are unchanged.
+
 * Interactive menu panels mark their last selected action with an accent `▸`.
   Each panel remembers its own choice for the current process; columns, ASCII
   artwork and plain output retain their layout.

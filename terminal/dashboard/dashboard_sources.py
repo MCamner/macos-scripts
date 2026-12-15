@@ -6,8 +6,8 @@ timeouts. Each result is wrapped in an envelope so the views can tell
 "measured", "failed" and "not collected yet" apart; missing data is never
 treated as success.
 
-Writes are limited to two operator-confirmed actions defined at the bottom
-(export to ~/mq-evidence/dashboard-export and copy to the clipboard).
+Writes are limited to confirmed actions (export and clipboard) and follow-up
+evidence for confirmed repair proposals. Repair commands are never executed.
 """
 from __future__ import annotations
 
@@ -21,8 +21,10 @@ import socket
 import subprocess
 import threading
 import time
+import tempfile
 import urllib.error
 import urllib.request
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -31,6 +33,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 AGENT_DIR = Path(os.environ.get("MQ_AGENT_DIR", str(HOME / "mq-agent")))
 EVIDENCE_DIR = HOME / "mq-evidence"
 EXPORT_DIR = EVIDENCE_DIR / "dashboard-export"
+REPAIR_DIR = EVIDENCE_DIR / "dashboard-repairs"
+_REPAIR_LOCK = threading.Lock()
 LAUNCH_AGENTS = HOME / "Library" / "LaunchAgents"
 OLLAMA_URL = "http://127.0.0.1:11434"
 TIMEOUT = 15
@@ -397,6 +401,7 @@ def source_table() -> dict:
         "gh_auth": ("gh auth status", collect_gh_auth),
         "doctor": ("mqlaunch doctor --fix-plan --json", lambda: script_json("tools/scripts/doctor.sh", "--fix-plan", "--json")),
         "snapshots": ("~/mq-evidence/{stack-status,routing-divergence}/*.json", collect_snapshots),
+        "repair_history": ("local dashboard repair follow-ups", collect_repair_history),
         "host": ("hostname, macOS, user, uptime, local IP, VERSION (screen only)", collect_host),
         "stack": ("mq-agent stack status --json", lambda: agent_json("stack", "status", "--json", timeout=45)),
         "provenance": ("mq-agent stack provenance --json", lambda: agent_json("stack", "provenance", "--json", timeout=30)),
@@ -439,15 +444,24 @@ def run_parallel(fns: dict, workers: int, on_result) -> None:
 
 def envelope(fn) -> dict:
     started = time.monotonic()
+    sample_id = uuid.uuid4().hex
     try:
         data, error = fn(), ""
     except SourceError as exc:
         data, error = None, str(exc) or "failed"
     except Exception as exc:  # a broken source must not take the dashboard down
         data, error = None, f"{type(exc).__name__}: {exc}"[:200]
-    return {"ok": data is not None, "data": data, "error": redact(error),
+    return {"ok": data is not None, "data": data, "error": redact(error), "sample_id": sample_id,
             "elapsed_ms": int((time.monotonic() - started) * 1000),
             "at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
+
+
+def refresh_interval(key: str) -> int:
+    if key == "github" or key == "gh_auth":
+        return 300
+    if key in {"services", "on_demand", "jobs", "ollama", "auth", "host", "snapshots", "repair_history"}:
+        return 15
+    return 60
 
 
 class Collector:
@@ -461,46 +475,67 @@ class Collector:
         self.results: dict = {}
         self.pending: set = set()
         self.generation = 0
+        self.next_due: dict = {}
+        self.refresh_requested = False
 
-    def start(self) -> None:
+    def start(self, keys=None, github=None, *, queue: bool = True) -> bool:
+        selected = dict(self.sources) if keys is None else {k: self.sources[k] for k in keys}
+        include_github = self.github if github is None else github
         with self.lock:
+            if self.pending:
+                if queue:
+                    self.refresh_requested = True
+                return False
+            self.refresh_requested = False
             self.generation += 1
             generation = self.generation
-            self.pending = set(self.sources) | ({"github"} if self.github else set())
-        thread = threading.Thread(target=self._run, args=(generation,), daemon=True)
-        thread.start()
+            self.pending = set(selected) | ({"github"} if include_github else set())
+        if self.pending:
+            threading.Thread(target=self._run, args=(generation, selected, include_github), daemon=True).start()
+        return True
+
+    def refresh_due(self) -> None:
+        """Called by the UI timer; never stacks probes over an active batch/action."""
+        with self.lock:
+            if self.pending:
+                return
+            now = time.monotonic()
+            forced = self.refresh_requested
+            keys = [k for k in self.sources if now >= self.next_due.get(k, 0)]
+            github = self.github and now >= self.next_due.get("github", 0)
+        if forced:
+            self.start()
+        elif keys or github:
+            self.start(keys, github, queue=False)
 
     def _store(self, generation: int, key: str, result: dict) -> None:
         with self.lock:
             if generation != self.generation:
                 return
             self.results[key] = result
+            self.next_due[key] = time.monotonic() + refresh_interval(key)
             self.pending.discard(key)
 
-    def _run(self, generation: int) -> None:
-        # Each result is stored the moment it finishes, so fast sources are not
-        # held behind the slow `stack` call.
-        stack_done = threading.Event()
-
-        def store(key: str, result: dict) -> None:
-            self._store(generation, key, result)
-            if key == "stack":
-                stack_done.set()
-
-        if "stack" not in self.sources:
-            stack_done.set()
-        run_parallel({key: fn for key, (_, fn) in self.sources.items()}, self.workers, store)
-        if self.github:
-            stack_done.wait()
-            with self.lock:
-                stack = self.results.get("stack", {}).get("data") or {}
-            repos = [r.get("github_repo") or r.get("name") for r in stack.get("repos", []) if r.get("exists", True)]
-            if repos:
-                self._store(generation, "github", envelope(lambda: collect_github(repos)))
-            else:
-                self._store(generation, "github", {"ok": False, "data": None, "elapsed_ms": 0,
-                                                   "error": "no repositories from stack status",
-                                                   "at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")})
+    def _run(self, generation: int, selected: dict, github: bool) -> None:
+        run_parallel({key: fn for key, (_, fn) in selected.items()}, self.workers,
+                     lambda key, result: self._store(generation, key, result))
+        if github:
+            def github_snapshot():
+                with self.lock:
+                    stack = self.results.get("stack", {}).get("data") or {}
+                if not isinstance(stack, dict) or not isinstance(stack.get("repos"), list):
+                    raise SourceError("no valid repositories from stack status")
+                repos = []
+                for repo in stack["repos"]:
+                    if not isinstance(repo, dict):
+                        raise SourceError("invalid repository in stack status")
+                    name = repo.get("github_repo") or repo.get("name")
+                    if repo.get("exists", True) and isinstance(name, str) and name:
+                        repos.append(name)
+                if not repos:
+                    raise SourceError("no repositories from stack status")
+                return collect_github(repos)
+            self._store(generation, "github", envelope(github_snapshot))
 
     def run_action(self, key: str, fn) -> None:
         """Run one operator-requested action in the background."""
@@ -560,3 +595,82 @@ def copy_to_clipboard(text: str) -> dict:
     except (OSError, subprocess.SubprocessError) as exc:
         raise SourceError(type(exc).__name__) from None
     return {"copied": text}
+
+
+# ------------------------------------------------- repair follow-up evidence
+
+def collect_repair_history() -> dict:
+    records, errors = [], []
+    for path in sorted(REPAIR_DIR.glob("*.json"), reverse=True)[:100]:
+        try:
+            record = json.loads(redact(path.read_text()))
+            if (not isinstance(record, dict) or record.get("schema") != "mq.dashboard-repair.v1"
+                    or not isinstance(record.get("before"), dict)
+                    or not isinstance(record.get("sources"), dict)
+                    or not isinstance(record.get("after"), dict)
+                    or record.get("id") != path.stem
+                    or not re.fullmatch(r"[A-Za-z0-9_-]+", path.stem)
+                    or not all(isinstance(k, str) and isinstance(v, str) for k, v in record["sources"].items())):
+                raise ValueError("unsupported repair record")
+            records.append(record)
+        except (OSError, ValueError) as exc:
+            errors.append(redact(f"{path.name}: {type(exc).__name__}"))
+    return {"records": records, "errors": errors}
+
+
+def _write_repair(record: dict) -> None:
+    REPAIR_DIR.mkdir(parents=True, exist_ok=True)
+    target = REPAIR_DIR / (record["id"] + ".json")
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", dir=REPAIR_DIR, delete=False) as out:
+            temporary = out.name
+            out.write(redact(json.dumps(record, ensure_ascii=False, indent=2)) + "\n")
+        os.replace(temporary, target)
+    finally:
+        if temporary and os.path.exists(temporary):
+            os.unlink(temporary)
+
+
+def _repair_sample(result: dict) -> str:
+    return str(result.get("sample_id") or result.get("at") or "")
+
+
+def record_repair_plan(issue: dict, source_keys: list, data: dict) -> dict:
+    """Clipboard confirmation proves a proposal was copied, never executed."""
+    stamp = datetime.now(timezone.utc)
+    record = {"schema": "mq.dashboard-repair.v1",
+              "id": stamp.strftime("%Y%m%dT%H%M%S%fZ-") + uuid.uuid4().hex,
+              "copied_at": stamp.isoformat(), "execution": "UNVERIFIED",
+              "before": {k: issue.get(k) for k in ("component", "title", "severity", "evidence", "command", "verify")},
+              "sources": {k: _repair_sample(data.get(k) or {}) for k in source_keys},
+              "after": {"status": "UNVERIFIED", "reason": "awaiting fresh evidence"}}
+    with _REPAIR_LOCK:
+        _write_repair(record)
+    return record
+
+
+def follow_up_repairs(data: dict, issues: list) -> dict:
+    """Observe fresh source results without asserting the proposed command ran."""
+    with _REPAIR_LOCK:
+        history = collect_repair_history()
+        for record in history["records"]:
+            required = record["sources"]
+            samples = {k: _repair_sample(data.get(k) or {}) for k in required}
+            if not required or samples == record.get("last_samples"):
+                continue
+            fresh = all(samples[k] and samples[k] != required[k] for k in required)
+            if not fresh:
+                continue
+            valid = all((data.get(k) or {}).get("ok") and k not in data.get("_pending", ()) for k in required)
+            before = record["before"]
+            current = next((i for i in issues if i.get("component") == before.get("component")
+                            and i.get("evidence") == before.get("evidence")), None)
+            status = "UNVERIFIED" if not valid else ("STILL_PRESENT" if current else "NO_LONGER_DETECTED")
+            record["after"] = {"status": status, "observed_at": datetime.now(timezone.utc).isoformat(),
+                               "severity": current.get("severity") if current and valid else None,
+                               "reason": "fresh source observations; command execution remains unverified" if valid
+                               else "required source unavailable or still collecting"}
+            record["last_samples"] = samples
+            _write_repair(record)
+    return collect_repair_history()
