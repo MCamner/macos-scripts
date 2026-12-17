@@ -29,6 +29,8 @@ exec </dev/null
 export PYTHONPYCACHEPREFIX
 mkdir -p "$PYTHONPYCACHEPREFIX"
 
+bash "$PROJECT_ROOT/tests/panel-menu-smoke.sh"
+
 echo "== Running mqlaunch legacy/bridge checks =="
 "$ROOT/test-mqlaunch.sh"
 

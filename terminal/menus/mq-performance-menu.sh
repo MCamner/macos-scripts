@@ -29,11 +29,27 @@ if ! command -v perf_health_score >/dev/null 2>&1; then
   [[ -f "$BASE_DIR/mqlaunch/lib/performance.sh" ]] && source "$BASE_DIR/mqlaunch/lib/performance.sh"
 fi
 
+# Formats only observed readings; missing/invalid values never become zero.
+perf_menu_signals() {
+  local load_value disk_value battery_value
+  load_value="$(perf_load_1m)"
+  disk_value="$(perf_disk_percent_root)"
+  battery_value="$(perf_battery_display)"
+  LC_ALL=C awk -v load_value="$load_value" -v disk_value="$disk_value" -v battery_value="$battery_value" '
+    function percent(value) {
+      return value ~ /^[0-9]+([.][0-9]+)?$/ && value >= 0 && value <= 100 ? value "%" : "Unavailable"
+    }
+    BEGIN {
+      load_text = load_value ~ /^[0-9]+([.][0-9]+)?$/ ? sprintf("%.2f", load_value) : "Unavailable"
+      printf "Load (1m): %s · Disk: %s · Battery: %s", load_text, percent(disk_value), percent(battery_value)
+    }'
+}
+
 # Renders the performance panel view for terminal output.
 render_performance_panel() {
   local width panel_color score perf_status color output
   width="$(surface_terminal_width)"
-  
+
   panel_color="$(surface_panel_color)"
 
   output="$(perf_health_score)"
@@ -57,27 +73,32 @@ render_performance_panel() {
   surface_split_row "10. MQ Scan" "" "$width" "$panel_color"
 
   surface_menu_section "" "$width" "$panel_color"
-  surface_row "Signals: Load $(perf_load_1m) | Disk $(perf_disk_percent_root)% | Batt $(perf_battery_display)%" "$width" "$panel_color"
+  surface_row "Signals: $(perf_menu_signals)" "$width" "$panel_color"
   surface_menu_navigation "$width" "$panel_color"
   surface_bottom "$width" "$panel_color"
 }
 
 # Opens performance menu.
 open_performance_menu() {
-  local choice perf_shell
+  local choice perf_shell panel_title="MQlaunch / Performance"
+  [[ "${1:-}" != system ]] || panel_title="MQlaunch / System / Performance"
 
   while true; do
-    print_header
-    render_performance_panel
-    
-    # Reuse the main choice reader logic for consistency
-    if command -v read_main_choice >/dev/null 2>&1; then
-      read_main_choice "performance" "option or shown key, !shell, b back, x exit" || return
+    if command -v mq_panel_menu_enabled >/dev/null 2>&1 && mq_panel_menu_enabled && mq_panel_menu_read performance "$panel_title" render_performance_panel; then
+      choice="$REPLY"
     else
-      printf "\nmqlaunch > "
-      # `|| return`, because without it end-of-input left choice empty and the
-      # loop redrew the panel as fast as it could render, forever.
-      read -r choice || return
+      print_header
+      render_performance_panel
+
+      # Reuse the main choice reader logic for consistency
+      if command -v read_main_choice >/dev/null 2>&1; then
+        read_main_choice "performance" "option or shown key, !shell, b back, x exit" || return
+      else
+        printf "\nmqlaunch > "
+        # `|| return`, because without it end-of-input left choice empty and the
+        # loop redrew the panel as fast as it could render, forever.
+        read -r choice || return
+      fi
     fi
 
     case "$choice" in
@@ -93,6 +114,7 @@ open_performance_menu() {
       10) "$PROJECT_ROOT/tools/scripts/scan.sh"; pause_enter ;;
       b|B|back) mq_menu_back; break ;;
       x|X|exit) mq_menu_exit ;;
+      /|:*|@*) mq_panel_menu_command "$choice" ;;
       !*)
         # Shell only when asked for, and only what follows the `!`.
         #

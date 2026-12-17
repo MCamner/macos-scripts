@@ -64,14 +64,18 @@ perf_cpu_count() {
 
 # Prints the 1-minute load average.
 perf_load_1m() {
-  # Split on whitespace, not on ", ". macOS separates the three load averages
-  # with spaces — "load averages: 1.50 1.25 1.10" — so splitting on ", " kept
-  # all three and `tr -d ' '` glued them into "1.501.251.10". That is what the
-  # Performance Hub's Load (1m) field and the menu's Signals row have been
-  # showing. Linux writes "load average:" with commas between the figures, which
-  # the same awk handles: taking field 1 of a whitespace split gives the 1m
-  # value there too, once its trailing comma is dropped.
-  uptime | awk -F'load averages?: ' '{print $2}' | awk '{print $1}' | tr -d ' ,'
+  # macOS can use a decimal comma. Remove only Linux's trailing separator,
+  # then normalise the decimal separator; deleting all commas turns 2,37 into 237.
+  uptime 2>/dev/null | LC_ALL=C awk '
+    /load averages?: / {
+      sub(/^.*load averages?: /, "")
+      value = $1
+      sub(/,$/, "", value)
+      if (value ~ /^[0-9]+([.,][0-9]+)?$/) {
+        gsub(/,/, ".", value)
+        printf "%.2f\n", value
+      }
+    }'
 }
 
 # Prints how full the root volume is, as a number.
