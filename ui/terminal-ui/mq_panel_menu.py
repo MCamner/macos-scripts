@@ -22,6 +22,39 @@ def load_registry(root):
     return result
 
 
+AGENT_DESCRIPTIONS = {
+    'Repo analysis': 'Open submenu: score, signal, summary and tool list. No API key required.',
+    'Audit repository': 'Run mq-agent audit on the current directory.',
+    'Release check': "Run mq-agent release-check --no-dry-run. It runs each repo's release gate and can take minutes.",
+    'Diagnose CI': 'Run mq-agent fix-ci. Effects are defined by mq-agent; review its output.',
+    'Review to brain': 'Open submenu. Its actions write results to mqobsidian.',
+    'Stack health sweep': 'Run mq-agent stack sweep --brain. Writes the sweep to mqobsidian.',
+    'Stack loop plan': 'Run mq-agent stack loop. Listed under STACK, which writes to mqobsidian.',
+    'Co-change and memory': 'Open submenu: co-change intake, review queues and learn promotion through mq-agent.',
+    'MCP server (:8765)': 'Open submenu: status, tool list, start and stop the local MCP server.',
+    'Environment': 'Open submenu: mq-agent doctor and the mq-agent TUI dashboard.',
+    'Score repository': 'Run mq-agent score on the current directory. No API key required.',
+    'Full signal assessment': 'Run mq-agent signal on the current directory. No API key required.',
+    'Repo summary': 'Run mq-agent repo-summary on the current directory.',
+    'List tools': 'List the tools mq-agent provides.',
+    'Review repo → brain': 'Review a repository and write the result to mqobsidian.',
+    'Signal + save to brain': 'Run mq-agent signal --brain. Writes the assessment to mqobsidian.',
+    'Stack truth export': 'Run mq-agent stack truth-export. Writes the stack truth note to mqobsidian.',
+    'Co-change intake': 'Asks for a repo and file, then runs mq-agent memory inbox-cochange.',
+    'Co-change review': 'Open submenu: review status, promote held proposals, resolve supersedes.',
+    'Promote learn pattern': 'Pick a learn/ slug, then run mq-agent learn promote --approve. Writes to memory.',
+    'Status (tiers + held review queues)': 'Run mq-agent memory review-status. Reads only.',
+    'Promote from review (land a held proposal)': 'Asks for a memory_id, then runs promote-from-review --apply. Writes to memory.',
+    'Resolve supersede (accept/reject a conflict)': 'Asks for a memory_id and accept or reject, then applies it. Writes to memory.',
+    'MCP status': 'Run mq-agent mcp status.',
+    'MCP tools list': 'Run mq-agent mcp tools.',
+    'Start MCP server': 'Start the local MCP server on port 8765.',
+    'Stop MCP server': 'Stop the local MCP server.',
+    'Doctor': 'Run mq-agent doctor. This is not mqlaunch doctor.',
+    'TUI dashboard': 'Open the mq-agent TUI dashboard.',
+}
+
+
 class Menu:
     def __init__(self, context, title, source_frame, registry):
         self.context, self.title, self.registry = context, title, registry
@@ -49,6 +82,12 @@ class Menu:
         label = self.actions[index]['label']
         if self.context == 'tools-skills-browse':
             return label + '\n\n' + self.actions[index].get('summary', '') + '\n\nEnter to read SKILL.md.'
+        if self.context.startswith('agent'):
+            # Agent labels such as Doctor name mq-agent actions, not mqlaunch commands.
+            description = AGENT_DESCRIPTIONS.get(label.rstrip(' >').strip())
+            if description:
+                verb = 'open' if label.endswith('>') else 'run'
+                return '{}\n\n{}\n\nEnter to {}.'.format(label, description, verb)
         command = {'Performance >': 'perf', 'Network >': 'net',
                    'Processes': 'reap', 'Doctor': 'doctor',
                    'Debug bundle': 'bundle'}.get(label)
@@ -241,6 +280,7 @@ def render(state, width, height):
         'themes': {'1': 'CURRENT', '2': 'APPLY', '7': 'RESET'},
         'tools': {'1': 'REFERENCE', '5': 'WORKBENCH', '8': 'ECOSYSTEM'},
         'tools-docs': {'1': 'PREVIEW', '6': 'UPDATE'},
+        'agent': {'1': 'ANALYSE', '5': 'STACK', '9': 'LOCAL'},
         'dev': {'1': 'PROMPTS', '2': 'MQLAUNCH', '4': 'FOLDERS', '5': 'REPO', '7': 'TOOLS', '10': 'MENUS'},
     }.get(state.menu.context, {})
     grouped = []

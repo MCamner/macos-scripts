@@ -11,7 +11,7 @@ print_agent_menu() {
   width="$(surface_terminal_width)"
   panel_color="$(surface_panel_color)"
 
-  print_header
+  [[ "${MQ_PANEL_RENDER_ONLY:-}" == 1 ]] || print_header
   surface_panel_header "MQlaunch / Agent" "mq-agent" "$width" "$panel_color"
   surface_menu_section "ANALYSE" "$width" "$panel_color"
   surface_split_row "1. Repo analysis >" "2. Audit repository" "$width" "$panel_color"
@@ -485,7 +485,7 @@ print_agent_cochange_review_menu() {
   local width panel_color
   width="$(surface_terminal_width)"
   panel_color="$(surface_panel_color)"
-  print_header
+  [[ "${MQ_PANEL_RENDER_ONLY:-}" == 1 ]] || print_header
   surface_panel_header "MQlaunch / Agent / Co-change and Memory / Review" "Review" "$width" "$panel_color"
   surface_row "1. Status (tiers + held review queues)" "$width" "$panel_color"
   surface_row "2. Promote from review (land a held proposal)" "$width" "$panel_color"
@@ -501,8 +501,7 @@ print_agent_cochange_review_menu() {
 _agent_menu_cochange_review() {
   local choice mid ar
   while true; do
-    print_agent_cochange_review_menu
-    read_menu_choice "" "review" || return
+    _agent_menu_choice agent-cochange-review "MQlaunch / Agent / Co-change and Memory / Review" print_agent_cochange_review_menu "review" || return
     choice="$REPLY"
     case "$choice" in
       1) _run_agent_menu_wait "Reading co-change review queues" _run_agent memory review-status; pause_enter ;;
@@ -526,6 +525,7 @@ _agent_menu_cochange_review() {
         esac
         pause_enter
         ;;
+      /|:*|@*) mq_panel_menu_command "$choice" ;;
       x|X|exit) mq_menu_exit ;;
       b|B|""|back) mq_menu_back; return 0 ;;
       *) printf "  Invalid selection: %s\n" "$choice" ;;
@@ -655,6 +655,21 @@ run_agent_command() {
 # The five submenus the ten rows above open. Each keeps the actions that used to
 # sit flat in the parent, so nothing became unreachable — only less shouted.
 
+# Uses the optional panel layout when it is enabled; otherwise the classic menu.
+_agent_panel_enabled() {
+  command -v mq_panel_menu_enabled >/dev/null 2>&1 && mq_panel_menu_enabled
+}
+
+# Reads one Agent submenu choice into REPLY. Keys and handlers stay in the loop.
+_agent_menu_choice() {
+  local context="$1" title="$2" renderer="$3" label="$4"
+  if _agent_panel_enabled && mq_panel_menu_read "$context" "$title" "$renderer"; then
+    return 0
+  fi
+  "$renderer"
+  read_menu_choice "" "$label" || return
+}
+
 # Prints the repo analysis submenu.
 print_agent_repo_analysis_menu() {
   local width panel_color
@@ -662,7 +677,7 @@ print_agent_repo_analysis_menu() {
   panel_color="$(surface_panel_color)"
   # shellcheck disable=SC2034
   MQ_SURFACE_WIDTH="$width"
-  print_header
+  [[ "${MQ_PANEL_RENDER_ONLY:-}" == 1 ]] || print_header
   surface_panel_header "MQlaunch / Agent / Repo Analysis" "mq-agent" "$width" "$panel_color"
   surface_menu_section "NO API KEY REQUIRED" "$width" "$panel_color"
   surface_split_row "1. Score repository" "2. Full signal assessment" "$width" "$panel_color"
@@ -678,8 +693,7 @@ print_agent_repo_analysis_menu() {
 agent_repo_analysis_menu_loop() {
   local choice
   while true; do
-    print_agent_repo_analysis_menu
-    read_menu_choice "" "analysis" || return
+    _agent_menu_choice agent-analysis "MQlaunch / Agent / Repo Analysis" print_agent_repo_analysis_menu "analysis" || return
     choice="$REPLY"
     echo
     case "$choice" in
@@ -687,6 +701,7 @@ agent_repo_analysis_menu_loop() {
       2) _run_agent_menu_passthrough "Running signal assessment" _run_agent signal .; pause_enter ;;
       3) _run_agent_menu_passthrough "Building repo summary" _run_agent repo-summary .; pause_enter ;;
       4) _run_agent_menu_passthrough "Listing mq-agent tools" _run_agent tools; pause_enter ;;
+      /|:*|@*) mq_panel_menu_command "$choice" ;;
       x|X|exit) mq_menu_exit ;;
       b|B|back) mq_menu_back; return ;;
       *) printf "%b Invalid selection:%b %s\n" "${C_ERR:-}" "${C_RESET:-}" "$choice"; pause_enter ;;
@@ -701,7 +716,7 @@ print_agent_review_brain_menu() {
   panel_color="$(surface_panel_color)"
   # shellcheck disable=SC2034
   MQ_SURFACE_WIDTH="$width"
-  print_header
+  [[ "${MQ_PANEL_RENDER_ONLY:-}" == 1 ]] || print_header
   surface_panel_header "MQlaunch / Agent / Review to Brain" "mq-agent" "$width" "$panel_color"
   surface_row "WRITES TO mqobsidian" "$width" "$panel_color"
   surface_split_row "1. Review repo → brain" "2. Signal + save to brain" "$width" "$panel_color"
@@ -717,8 +732,7 @@ print_agent_review_brain_menu() {
 agent_review_brain_menu_loop() {
   local choice
   while true; do
-    print_agent_review_brain_menu
-    read_menu_choice "" "review" || return
+    _agent_menu_choice agent-review "MQlaunch / Agent / Review to Brain" print_agent_review_brain_menu "review" || return
     choice="$REPLY"
     echo
     case "$choice" in
@@ -727,6 +741,7 @@ agent_review_brain_menu_loop() {
       # The note the stack sweep reports on. Nothing schedules it, so the only
       # thing keeping it fresh is an operator finding this row.
       3) _run_agent_menu_wait "Exporting stack truth → brain" _run_agent stack truth-export; pause_enter ;;
+      /|:*|@*) mq_panel_menu_command "$choice" ;;
       x|X|exit) mq_menu_exit ;;
       b|B|back) mq_menu_back; return ;;
       *) printf "%b Invalid selection:%b %s\n" "${C_ERR:-}" "${C_RESET:-}" "$choice"; pause_enter ;;
@@ -741,7 +756,7 @@ print_agent_cochange_menu() {
   panel_color="$(surface_panel_color)"
   # shellcheck disable=SC2034
   MQ_SURFACE_WIDTH="$width"
-  print_header
+  [[ "${MQ_PANEL_RENDER_ONLY:-}" == 1 ]] || print_header
   surface_panel_header "MQlaunch / Agent / Co-change and Memory" "mq-agent" "$width" "$panel_color"
   surface_menu_section "MEMORY" "$width" "$panel_color"
   surface_split_row "1. Co-change intake" "2. Co-change review >" "$width" "$panel_color"
@@ -757,14 +772,14 @@ print_agent_cochange_menu() {
 agent_cochange_menu_loop() {
   local choice
   while true; do
-    print_agent_cochange_menu
-    read_menu_choice "" "cochange" || return
+    _agent_menu_choice agent-cochange "MQlaunch / Agent / Co-change and Memory" print_agent_cochange_menu "cochange" || return
     choice="$REPLY"
     echo
     case "$choice" in
       1) _agent_menu_cochange; pause_enter ;;
       2) _agent_menu_cochange_review ;;
       3) _brain_pick_and_promote ;;
+      /|:*|@*) mq_panel_menu_command "$choice" ;;
       x|X|exit) mq_menu_exit ;;
       b|B|back) mq_menu_back; return ;;
       *) printf "%b Invalid selection:%b %s\n" "${C_ERR:-}" "${C_RESET:-}" "$choice"; pause_enter ;;
@@ -779,7 +794,7 @@ print_agent_mcp_menu() {
   panel_color="$(surface_panel_color)"
   # shellcheck disable=SC2034
   MQ_SURFACE_WIDTH="$width"
-  print_header
+  [[ "${MQ_PANEL_RENDER_ONLY:-}" == 1 ]] || print_header
   surface_panel_header "MQlaunch / Agent / MCP Server" "mq-agent" "$width" "$panel_color"
   surface_row "LOCAL TOOLS  (:8765)" "$width" "$panel_color"
   surface_split_row "1. MCP status" "2. MCP tools list" "$width" "$panel_color"
@@ -795,8 +810,7 @@ print_agent_mcp_menu() {
 agent_mcp_menu_loop() {
   local choice
   while true; do
-    print_agent_mcp_menu
-    read_menu_choice "" "mcp" || return
+    _agent_menu_choice agent-mcp "MQlaunch / Agent / MCP Server" print_agent_mcp_menu "mcp" || return
     choice="$REPLY"
     echo
     case "$choice" in
@@ -804,6 +818,7 @@ agent_mcp_menu_loop() {
       2) _run_agent_menu_passthrough "Listing MCP tools" _run_agent mcp tools; pause_enter ;;
       3) _run_agent_menu_wait "Starting MCP server" _mcp_start; pause_enter ;;
       4) _run_agent_menu_wait "Stopping MCP server" _mcp_stop; pause_enter ;;
+      /|:*|@*) mq_panel_menu_command "$choice" ;;
       x|X|exit) mq_menu_exit ;;
       b|B|back) mq_menu_back; return ;;
       *) printf "%b Invalid selection:%b %s\n" "${C_ERR:-}" "${C_RESET:-}" "$choice"; pause_enter ;;
@@ -818,7 +833,7 @@ print_agent_environment_menu() {
   panel_color="$(surface_panel_color)"
   # shellcheck disable=SC2034
   MQ_SURFACE_WIDTH="$width"
-  print_header
+  [[ "${MQ_PANEL_RENDER_ONLY:-}" == 1 ]] || print_header
   surface_panel_header "MQlaunch / Agent / Environment" "mq-agent" "$width" "$panel_color"
   surface_menu_section "ENVIRONMENT" "$width" "$panel_color"
   surface_split_row "1. Doctor" "2. TUI dashboard" "$width" "$panel_color"
@@ -833,13 +848,13 @@ print_agent_environment_menu() {
 agent_environment_menu_loop() {
   local choice
   while true; do
-    print_agent_environment_menu
-    read_menu_choice "" "environment" || return
+    _agent_menu_choice agent-environment "MQlaunch / Agent / Environment" print_agent_environment_menu "environment" || return
     choice="$REPLY"
     echo
     case "$choice" in
       1) _run_agent_menu_wait "Running mq-agent doctor" _run_agent doctor; pause_enter ;;
       2) _run_agent tui ;;
+      /|:*|@*) mq_panel_menu_command "$choice" ;;
       x|X|exit) mq_menu_exit ;;
       b|B|back) mq_menu_back; return ;;
       *) printf "%b Invalid selection:%b %s\n" "${C_ERR:-}" "${C_RESET:-}" "$choice"; pause_enter ;;
@@ -868,6 +883,7 @@ handle_agent_menu_choice() {
     8) agent_cochange_menu_loop ;;
     9) agent_mcp_menu_loop ;;
     10) agent_environment_menu_loop ;;
+    /|:*|@*) mq_panel_menu_command "$choice" ;;
     x|X|exit) mq_menu_exit ;;
     b|B|back) mq_menu_back; return 1 ;;
     *) printf "%b Invalid selection:%b %s\n" "${C_ERR:-}" "${C_RESET:-}" "$choice"; pause_enter ;;
@@ -879,12 +895,16 @@ handle_agent_menu_choice() {
 agent_menu_loop() {
   local choice
   while true; do
-    print_agent_menu
-    if command -v read_main_choice >/dev/null 2>&1; then
-      read_main_choice "mq-agent" || break
+    if _agent_panel_enabled && mq_panel_menu_read agent "MQlaunch / Agent" print_agent_menu; then
+      choice="$REPLY"
     else
-      printf "\nmq-agent > "
-      read -r choice
+      print_agent_menu
+      if command -v read_main_choice >/dev/null 2>&1; then
+        read_main_choice "mq-agent" || break
+      else
+        printf "\nmq-agent > "
+        read -r choice
+      fi
     fi
     echo
     if ! handle_agent_menu_choice "$choice"; then

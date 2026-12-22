@@ -32,6 +32,13 @@ mq_panel_menu_read() {
     tools-skills-browse) selected="${MQ_PANEL_TOOLS_SKILLS_BROWSE_SELECTED:-0}"; scroll="${MQ_PANEL_TOOLS_SKILLS_BROWSE_SCROLL:-0}" ;;
     tools-repos) selected="${MQ_PANEL_TOOLS_REPOS_SELECTED:-0}"; scroll="${MQ_PANEL_TOOLS_REPOS_SCROLL:-0}" ;;
     tools-markdown) selected="${MQ_PANEL_TOOLS_MARKDOWN_SELECTED:-0}"; scroll="${MQ_PANEL_TOOLS_MARKDOWN_SCROLL:-0}" ;;
+    agent) selected="${MQ_PANEL_AGENT_SELECTED:-0}"; scroll="${MQ_PANEL_AGENT_SCROLL:-0}" ;;
+    agent-analysis) selected="${MQ_PANEL_AGENT_ANALYSIS_SELECTED:-0}"; scroll="${MQ_PANEL_AGENT_ANALYSIS_SCROLL:-0}" ;;
+    agent-review) selected="${MQ_PANEL_AGENT_REVIEW_SELECTED:-0}"; scroll="${MQ_PANEL_AGENT_REVIEW_SCROLL:-0}" ;;
+    agent-cochange) selected="${MQ_PANEL_AGENT_COCHANGE_SELECTED:-0}"; scroll="${MQ_PANEL_AGENT_COCHANGE_SCROLL:-0}" ;;
+    agent-cochange-review) selected="${MQ_PANEL_AGENT_COCHANGE_REVIEW_SELECTED:-0}"; scroll="${MQ_PANEL_AGENT_COCHANGE_REVIEW_SCROLL:-0}" ;;
+    agent-mcp) selected="${MQ_PANEL_AGENT_MCP_SELECTED:-0}"; scroll="${MQ_PANEL_AGENT_MCP_SCROLL:-0}" ;;
+    agent-environment) selected="${MQ_PANEL_AGENT_ENVIRONMENT_SELECTED:-0}"; scroll="${MQ_PANEL_AGENT_ENVIRONMENT_SCROLL:-0}" ;;
     *) return 1 ;;
   esac
   shift 3
@@ -70,6 +77,13 @@ mq_panel_menu_read() {
     dev-prompts) MQ_PANEL_DEV_PROMPTS_SELECTED="$selected"; MQ_PANEL_DEV_PROMPTS_SCROLL="$scroll" ;;
     dev-folders) MQ_PANEL_DEV_FOLDERS_SELECTED="$selected"; MQ_PANEL_DEV_FOLDERS_SCROLL="$scroll" ;;
     dev-menus) MQ_PANEL_DEV_MENUS_SELECTED="$selected"; MQ_PANEL_DEV_MENUS_SCROLL="$scroll" ;;
+    agent) MQ_PANEL_AGENT_SELECTED="$selected"; MQ_PANEL_AGENT_SCROLL="$scroll" ;;
+    agent-analysis) MQ_PANEL_AGENT_ANALYSIS_SELECTED="$selected"; MQ_PANEL_AGENT_ANALYSIS_SCROLL="$scroll" ;;
+    agent-review) MQ_PANEL_AGENT_REVIEW_SELECTED="$selected"; MQ_PANEL_AGENT_REVIEW_SCROLL="$scroll" ;;
+    agent-cochange) MQ_PANEL_AGENT_COCHANGE_SELECTED="$selected"; MQ_PANEL_AGENT_COCHANGE_SCROLL="$scroll" ;;
+    agent-cochange-review) MQ_PANEL_AGENT_COCHANGE_REVIEW_SELECTED="$selected"; MQ_PANEL_AGENT_COCHANGE_REVIEW_SCROLL="$scroll" ;;
+    agent-mcp) MQ_PANEL_AGENT_MCP_SELECTED="$selected"; MQ_PANEL_AGENT_MCP_SCROLL="$scroll" ;;
+    agent-environment) MQ_PANEL_AGENT_ENVIRONMENT_SELECTED="$selected"; MQ_PANEL_AGENT_ENVIRONMENT_SCROLL="$scroll" ;;
   esac
 }
 
