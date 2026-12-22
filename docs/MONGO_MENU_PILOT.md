@@ -1,4 +1,4 @@
-# System / Performance / Network / Dev menu pilot
+# System / Performance / Network / Dev / Agent menu pilot
 
 Enable the optional layout for one session:
 
@@ -6,6 +6,7 @@ Enable the optional layout for one session:
 MQ_MENU_STYLE=mongo mqlaunch system
 MQ_MENU_STYLE=mongo mqlaunch perf
 MQ_MENU_STYLE=mongo mqlaunch dev
+MQ_MENU_STYLE=mongo mqlaunch agent
 ```
 
 Or use `MQ_MENU_STYLE=mongo mqlaunch` and open System from the Main Menu.
@@ -129,6 +130,26 @@ their dedicated application/input flows. This pilot changes the mqlaunch menu
 front doors; existing action screens, confirmations and ASCII layouts remain.
 ComfyUI start/stop and Excalidraw still use their owning handlers.
 
+## Agent
+
+Direct `MQ_MENU_STYLE=mongo mqlaunch agent`, or Agent from the Main Menu, opens
+the Agent panel. Its ten choices keep their keys and handlers, grouped as
+ANALYSE, STACK and LOCAL. DETAILS states which actions write to mqobsidian
+(Review to brain, Stack health sweep, Stack loop plan, promotions) and that
+Environment's Doctor is `mq-agent doctor`, not `mqlaunch doctor`.
+
+| Agent path | Pilot panels |
+| --- | --- |
+| Repo analysis | Score, signal assessment, repo summary, tool list |
+| Review to brain | Review, signal and stack-truth exports to mqobsidian |
+| Co-change and memory | Intake, Review submenu, learn promotion |
+| Co-change and memory / Review | Review status, promote held proposal, resolve supersede |
+| MCP server | Status, tool list, start, stop |
+| Environment | mq-agent doctor, mq-agent TUI dashboard |
+
+Each Agent panel remembers its own selection. Prompts for repo, file,
+memory_id or learn slug appear after Enter, outside the panel, as before.
+
 ## Performance readings
 
 The status row labels the one-minute load explicitly and keeps two decimal
@@ -220,5 +241,5 @@ System actions are stubbed during PTY tests so tests cannot run maintenance,
 snapshots or Doctor probes. Existing menu, navigation, performance-output and
 headless contract tests remain the guards for the owning handlers.
 
-Wider rollout to Agent, and changing the default layout, remain
-separate decisions after review of this pilot.
+Changing the default layout remains a separate decision after review of
+this pilot.

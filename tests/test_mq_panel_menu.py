@@ -284,6 +284,50 @@ terminate_process 424242 fixture
         lines, selected = panel.render(state, 60, 20)
         self.assertIn('100. skill-100', lines[selected])
 
+    def test_agent_inventories_groups_and_effect_previews(self):
+        def frame(renderer):
+            result = subprocess.run(['/bin/bash', '-c',
+                'source ui/terminal-ui/mq-ui.sh; source terminal/menus/mq-agent-menu.sh; '
+                'print_header() { printf "HEADER\\n"; }; MQ_PANEL_RENDER_ONLY=1 ' + renderer],
+                cwd=ROOT, capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertNotIn('HEADER', result.stdout)
+            return result.stdout
+        registry = panel.load_registry(ROOT)
+        menu = panel.Menu('agent', 'MQlaunch / Agent', frame('print_agent_menu'), registry)
+        self.assertEqual([a['key'] for a in menu.actions], [str(n) for n in range(1, 11)])
+        # STACK rows write to mqobsidian; the preview must say so, not hide it.
+        for index in (4, 5, 6):
+            self.assertIn('mqobsidian', menu.details(index))
+        self.assertIn('release-check --no-dry-run', menu.details(2))
+        for width, height in ((60, 20), (80, 24), (100, 32), (120, 40)):
+            state = panel.State(menu, selected=9)
+            lines, selected = panel.render(state, width, height)
+            self.assertIn('10. Environment >', lines[selected])
+            self.assertTrue(all(len(line) <= width - 1 for line in lines))
+            if height >= 32:
+                text = '\n'.join(lines)
+                for heading in ('ANALYSE', 'STACK', 'LOCAL'):
+                    self.assertIn(heading, text)
+        fixtures = (
+            ('agent-analysis', 'print_agent_repo_analysis_menu', 4),
+            ('agent-review', 'print_agent_review_brain_menu', 3),
+            ('agent-cochange', 'print_agent_cochange_menu', 3),
+            ('agent-cochange-review', 'print_agent_cochange_review_menu', 3),
+            ('agent-mcp', 'print_agent_mcp_menu', 4),
+            ('agent-environment', 'print_agent_environment_menu', 2))
+        for context, renderer, count in fixtures:
+            with self.subTest(context=context):
+                model = panel.Menu(context, 'MQlaunch / Agent', frame(renderer), registry)
+                self.assertEqual([a['key'] for a in model.actions], [str(n) for n in range(1, count + 1)])
+                for index in range(count):
+                    self.assertNotIn('Uses the existing menu action', model.details(index))
+        environment = panel.Menu('agent-environment', 'MQlaunch / Agent / Environment',
+                                 frame('print_agent_environment_menu'), registry)
+        # Agent's Doctor is mq-agent doctor, not the mqlaunch doctor registry entry.
+        self.assertIn('mq-agent doctor', environment.details(0))
+        self.assertNotIn('Target: mqlaunch doctor', environment.details(0))
+
     def test_python39_syntax(self):
         ast.parse(PATH.read_text(), feature_version=(3, 9))
 
@@ -749,6 +793,68 @@ printf''')
             t.send(selection + '\n')
             t.expect('\x1b[?25h')
             t.finish(exited=True)
+
+    def test_agent_routes_child_focus_and_global_exit(self):
+        body = r"""source "$BASE_DIR/ui/terminal-ui/mq-ui.sh"
+source "$BASE_DIR/terminal/menus/mq-agent-menu.sh"
+print_header() { :; }
+pause_enter() { :; }
+_run_agent() { printf 'ACTION:%s\n' "$*"; }
+_run_agent_menu_wait() { shift; "$@"; }
+_run_agent_menu_passthrough() { shift; "$@"; }
+run_command_palette() { printf 'ACTION:palette\n'; }
+open_agent_menu
+printf 'AGENT_STATE:%s:%s:%s\n' "${MQ_PANEL_AGENT_SELECTED:-none}" "${MQ_PANEL_AGENT_ANALYSIS_SELECTED:-none}" "${MQ_PANEL_AGENT_ENVIRONMENT_SELECTED:-none}"
+read -r finished
+"""
+        for shell in ('/bin/bash', '/bin/zsh'):
+            with self.subTest(shell=shell):
+                t = Terminal([shell, '-c', body])
+                self.addCleanup(t.close)
+                t.expect('MQlaunch / Agent')
+                t.expect('COMMAND')
+                # Arrow selection runs Audit once, after Enter only.
+                t.send('\x1bOB\n')
+                t.expect('ACTION:audit .')
+                t.expect('COMMAND')
+                t.send('1\n')
+                t.expect('Agent / Repo Analysis')
+                t.expect('COMMAND')
+                t.send('3\n')
+                t.expect('ACTION:repo-summary .')
+                t.expect('COMMAND')
+                t.send('b\n')
+                t.expect('COMMAND')
+                t.send('10\n')
+                t.expect('Agent / Environment')
+                t.expect('COMMAND')
+                t.send('1\n')
+                t.expect('ACTION:doctor')
+                t.expect('COMMAND')
+                t.send('b\n')
+                t.expect('COMMAND')
+                t.send('/\n')
+                t.expect('ACTION:palette')
+                t.expect('COMMAND')
+                t.send('nonsense\n')
+                t.expect('Unknown choice')
+                t.send('\x1b')
+                t.send('b\n')
+                t.expect('AGENT_STATE:9:2:0')
+                t.finish()
+                self.assertEqual(t.output.count(b'ACTION:audit .'), 1)
+                self.assertEqual(t.output.count(b'ACTION:repo-summary .'), 1)
+        # x from a child menu leaves the whole launcher, without returning to Agent.
+        t = Terminal(['/bin/bash', '-c', body])
+        self.addCleanup(t.close)
+        t.expect('COMMAND')
+        t.send('9\n')
+        t.expect('Agent / MCP Server')
+        t.expect('COMMAND')
+        t.send('x\n')
+        t.expect('\x1b[?25h')
+        t.finish(exited=True)
+        self.assertNotIn(b'AGENT_STATE:', t.output)
 
     def test_classic_is_default_and_headless_is_unchanged(self):
         for shell in ('/bin/bash', '/bin/zsh'):

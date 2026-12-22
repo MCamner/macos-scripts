@@ -6,8 +6,8 @@ Current version: 2.9.0
 
 `macos-scripts` is the human terminal entrypoint for the MQ stack.
 
-An optional mongoTerminal-inspired panel layout for the System and Dev submenus
-is implemented behind `MQ_MENU_STYLE=mongo`; the classic layout stays the
+An optional mongoTerminal-inspired panel layout for the System, Dev and Agent
+submenus is implemented behind `MQ_MENU_STYLE=mongo`; the classic layout stays the
 default. It is in operator testing and no release version is reserved. See
 [the pilot guide](docs/MONGO_MENU_PILOT.md). v2.9.0 schedules mq-agent's
 follow-up watcher through launchd and makes the agent menu's release check
@@ -19,15 +19,14 @@ mqlaunch submenus, fixes cleanup and env-snap, and pins ShellCheck v0.12.0:
 ```text
 Shipped:  v2.9.0  launchd scheduler for mq-agent follow-up, release check runs the gate
 Before:   v2.8.1  wiki descriptions for the boxed standalone menus
-Next:     optional System/Dev panel layout pilot, in operator testing — no version number reserved
+Next:     optional System/Dev/Agent panel layout pilot, in operator testing — no version number reserved
 ```
 
 ## Next decision
 
-The System/Dev panel pilot is implemented, verified and opt-in. Two items
-remain, both operator decisions: finish extended operator testing of System
-and Dev, then decide separately whether to extend the panel to Agent or make it
-the default layout. See [C5](#c5--verify-and-decide-on-wider-rollout). No
+The System/Dev/Agent panel pilot is implemented, verified and opt-in. Two
+items remain, both operator decisions: finish extended operator testing, then
+decide separately whether to make the panel the default layout. See [C5](#c5--verify-and-decide-on-wider-rollout). No
 version number is reserved.
 
 ### Deferred — not scheduled
@@ -57,10 +56,11 @@ Release: Unassigned; no version number reserved
 
 Give mqlaunch submenus mongoTerminal's selectable list, contextual detail panel
 and fixed COMMAND area. The implemented pilot covers **System**, **Dev** and
-their linked Network, Processes, Themes and Tools menus. Main Menu, its ASCII
+their linked Network, Processes, Themes and Tools menus, and **Agent** with its
+six submenus. Main Menu, its ASCII
 header, Dashboard 2.0 and direct CLI/JSON output stay unchanged. Product labels
-remain English. Agent rollout and changing the default layout remain separate
-decisions after operator testing.
+remain English. Changing the default layout remains a separate decision after
+operator testing.
 
 Use `~/bin/mongoUI` as a design reference, not an installed dependency. Adapt
 presentation inside mqlaunch's own shared UI layer: the reference is Zsh-only
@@ -178,8 +178,9 @@ an action and then Back retains both child and parent selection correctly.
 * [x] Review the initial System/Performance pilot before expanding it. The user
   confirmed functionality and requested System/Dev completion and a local commit.
 * [ ] Complete the user's extended operator testing of System and Dev.
-* [ ] Decide separately whether to extend the pilot to Agent or change the
-  default layout. Neither is included in this commit.
+* [x] Extend the pilot to Agent and its six submenus (2026-12-22). Agent's
+  previews name mqobsidian writes; its Doctor previews `mq-agent doctor`.
+* [ ] Decide separately whether to change the default layout.
 
 ### C6 — Record the complete System/Dev pilot
 
