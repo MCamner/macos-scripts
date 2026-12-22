@@ -47,7 +47,7 @@ _system_submenu_panel() {
   panel_color="$(surface_panel_color)"
   heading="$(printf '%s' "$title" | tr '[:lower:]' '[:upper:]')"
 
-  print_header
+  [[ "${MQ_PANEL_RENDER_ONLY:-}" == 1 ]] || print_header
   surface_panel_header "MQlaunch / System / $title" "System" "$width" "$panel_color"
   surface_menu_section "$heading" "$width" "$panel_color"
   local row
@@ -59,6 +59,17 @@ _system_submenu_panel() {
   surface_menu_compact || printf '\n'
 }
 
+# Reads a System submenu from one shared inventory for both layouts.
+_system_submenu_choice() {
+  local context="$1" title="$2"
+  shift 2
+  if command -v mq_panel_menu_enabled >/dev/null 2>&1 && mq_panel_menu_enabled && mq_panel_menu_read "system-$context" "MQlaunch / System / $title" _system_submenu_panel "$title" "$@"; then
+    return 0
+  fi
+  _system_submenu_panel "$title" "$@"
+  read_menu_choice "" "$context" || return
+}
+
 # Runs the checks submenu.
 #
 # Three checks that sound alike and are not: self-check runs the test suite,
@@ -68,9 +79,8 @@ _system_submenu_panel() {
 system_checks_menu_loop() {
   local choice
   while true; do
-    _system_submenu_panel "Checks" "1. Self-check" "2. System check" "3. Vault scan" \
-      "4. Credentials"
-    read_menu_choice "" "checks" || return
+    _system_submenu_choice checks "Checks" "1. Self-check" "2. System check" "3. Vault scan" \
+      "4. Credentials" || return
     choice="$REPLY"
     echo
     case "$choice" in
@@ -78,6 +88,7 @@ system_checks_menu_loop() {
       2) system_check; pause_enter ;;
       3) ui_run_with_result "Vault scan" "Return to System / Checks" "$BASE_DIR/tools/scripts/vault-scan.sh"; pause_enter ;;
       4) ui_run_with_result "Credentials" "Return to System / Checks" env MQ_DEFER_MENU_PAUSE=1 "$BASE_DIR/bin/mqlaunch" auth status; pause_enter ;;
+      /|:*|@*) mq_panel_menu_command "$choice" ;;
       b|B|back) mq_menu_back; return ;;
       x|X|exit) mq_menu_exit ;;
       "") ;;
@@ -90,15 +101,15 @@ system_checks_menu_loop() {
 system_maintenance_menu_loop() {
   local choice
   while true; do
-    _system_submenu_panel "Maintenance" "1. Brew check" "2. Cleanup" \
-      "3. Rotate OpenAI API key"
-    read_menu_choice "" "maintenance" || return
+    _system_submenu_choice maintenance "Maintenance" "1. Brew check" "2. Cleanup" \
+      "3. Rotate OpenAI API key" || return
     choice="$REPLY"
     echo
     case "$choice" in
       1) "$BASE_DIR/tools/scripts/brew-check.sh"; pause_enter ;;
       2) "$BASE_DIR/tools/scripts/cleanup.sh"; pause_enter ;;
       3) "$BASE_DIR/tools/scripts/rotate-openai-key.sh"; pause_enter ;;
+      /|:*|@*) mq_panel_menu_command "$choice" ;;
       b|B|back) mq_menu_back; return ;;
       x|X|exit) mq_menu_exit ;;
       "") ;;
@@ -114,9 +125,8 @@ system_maintenance_menu_loop() {
 system_desktop_menu_loop() {
   local choice
   while true; do
-    _system_submenu_panel "Desktop" "1. Lock screen" "2. Sleep display" \
-      "3. Restart Finder" "4. Show date and time"
-    read_menu_choice "" "desktop" || return
+    _system_submenu_choice desktop "Desktop" "1. Lock screen" "2. Sleep display" \
+      "3. Restart Finder" "4. Show date and time" || return
     choice="$REPLY"
     echo
     case "$choice" in
@@ -124,6 +134,7 @@ system_desktop_menu_loop() {
       2) sleep_display ;;
       3) restart_finder ;;
       4) show_date_time ;;
+      /|:*|@*) mq_panel_menu_command "$choice" ;;
       b|B|back) mq_menu_back; return ;;
       x|X|exit) mq_menu_exit ;;
       "") ;;
@@ -137,21 +148,25 @@ open_system_menu() {
   local choice
 
   while true; do
-    print_header
-    render_system_panel
-    read_menu_choice "" "system" || return
-    choice="$REPLY"
+    if command -v mq_panel_menu_enabled >/dev/null 2>&1 && mq_panel_menu_enabled && mq_panel_menu_read system "MQlaunch / System" render_system_panel; then
+      choice="$REPLY"
+    else
+      print_header
+      render_system_panel
+      read_menu_choice "" "system" || return
+      choice="$REPLY"
+    fi
     echo
 
     case "$choice" in
-      1) open_performance_menu ;;
+      1) open_performance_menu system ;;
       # The whole network menu, not a copy of two of its rows. This used to be
       # `show_network_info` with the ghost route beside it — the two functions
       # the network menu already offers as its options 1 and 8.
-      2) open_net_menu ;;
+      2) open_net_menu system ;;
       # `reap` is the dispatcher's name for overseer.sh. That route ends in
       # `return $?` with no pause of its own, so this arm keeps pause_enter.
-      3) "$BASE_DIR/bin/mqlaunch" reap; pause_enter ;;
+      3) MQ_PROCESSES_CALLER=system "$BASE_DIR/bin/mqlaunch" reap; pause_enter ;;
       # Through the dispatcher, not the script. It owns the pause too, so this
       # arm no longer calls pause_enter — doing both would stop twice.
       4) ui_run_with_result "Doctor" "Return to System" env MQ_DEFER_MENU_PAUSE=1 "$BASE_DIR/bin/mqlaunch" doctor; pause_enter ;;
@@ -169,6 +184,7 @@ open_system_menu() {
       10) open_repo_browser ;;
       b|B|back) mq_menu_back; return ;;
       x|X|exit) mq_menu_exit ;;
+      /|:*|@*) mq_panel_menu_command "$choice" ;;
       *)
         echo "${C_ERR}Invalid selection:${C_RESET} $choice"
         pause_enter

@@ -94,6 +94,7 @@ _mq_ui_self="${BASH_SOURCE[0]-}"
 source "${_mq_ui_self%/*}/terminal-width.sh"
 # shellcheck source=../../mqlaunch/lib/menu-navigation.sh
 source "${_mq_ui_self%/*}/../../mqlaunch/lib/menu-navigation.sh"
+source "${_mq_ui_self%/*}/../../mqlaunch/lib/panel-menu.sh"
 _MQ_UI_PROGRESS_LIB="${_mq_ui_self%/*}/mq-progress.sh"
 unset _mq_ui_self
 

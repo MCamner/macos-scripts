@@ -233,13 +233,23 @@ main() {
     return
   fi
 
-  local choice
+  local choice pilot panel_title="MQlaunch / Processes"
+  [[ "${MQ_PROCESSES_CALLER:-}" != system ]] || panel_title="MQlaunch / System / Processes"
   while true; do
-    print_header
-    print_menu
-    read_menu_choice "" "overseer" || break
-    choice="$REPLY"
+    pilot=0
+    if mq_panel_menu_enabled && mq_panel_menu_read processes "$panel_title" print_menu; then
+      choice="$REPLY"
+      pilot=1
+    else
+      print_header
+      print_menu
+      read_menu_choice "" "overseer" || break
+      choice="$REPLY"
+    fi
     echo
+    if [[ "$pilot" == 1 ]]; then
+      case "$choice" in 1|2|3|4) print_header ;; esac
+    fi
     case "$choice" in
       1)
         list_processes
@@ -261,6 +271,7 @@ main() {
         search_and_kill_flow
         printf '\n'
         ;;
+      /|:*|@*) mq_panel_menu_command "$choice"; continue ;;
       x|X|exit) mq_menu_exit ;;
       b|B|back|q|Q)
         mq_menu_back

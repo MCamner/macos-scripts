@@ -6,24 +6,29 @@ Current version: 2.9.0
 
 `macos-scripts` is the human terminal entrypoint for the MQ stack.
 
-No next release is scoped. v2.9.0 schedules mq-agent's follow-up watcher
-through launchd and makes the agent menu's release check run each repo's
-gate. v2.8.1 corrected the wiki descriptions of the boxed menus. v2.8.0
-starts and stops ComfyUI from mqlaunch,
-quits apps from the HAL apps menu, boxes the six standalone menus like the
+An optional mongoTerminal-inspired panel layout for the System and Dev submenus
+is implemented behind `MQ_MENU_STYLE=mongo`; the classic layout stays the
+default. It is in operator testing and no release version is reserved. See
+[the pilot guide](docs/MONGO_MENU_PILOT.md). v2.9.0 schedules mq-agent's
+follow-up watcher through launchd and makes the agent menu's release check
+run each repo's gate. v2.8.1 corrected the wiki descriptions of the boxed
+menus. v2.8.0 starts and stops ComfyUI from mqlaunch, quits apps from the
+HAL apps menu, boxes the six standalone menus like the
 mqlaunch submenus, fixes cleanup and env-snap, and pins ShellCheck v0.12.0:
 
 ```text
 Shipped:  v2.9.0  launchd scheduler for mq-agent follow-up, release check runs the gate
 Before:   v2.8.1  wiki descriptions for the boxed standalone menus
-Next:     unscoped — no version number is reserved
+Next:     optional System/Dev panel layout pilot, in operator testing — no version number reserved
 ```
 
 ## Next decision
 
-No implementation work is committed for the next release. First identify a
-concrete operator problem, then scope the smallest change with acceptance
-criteria and an owning repo. No version number is reserved.
+The System/Dev panel pilot is implemented, verified and opt-in. Two items
+remain, both operator decisions: finish extended operator testing of System
+and Dev, then decide separately whether to extend the panel to Agent or make it
+the default layout. See [C5](#c5--verify-and-decide-on-wider-rollout). No
+version number is reserved.
 
 ### Deferred — not scheduled
 
@@ -40,6 +45,187 @@ Unchecked historical items marked deferred, declined or N/A are not a backlog
 for the next release. The `mq.next.v1` consumer decision is closed: it is a local
 mqlaunch document, with no cross-repo compatibility promise. See
 [Settle `mq.next.v1`](#p2--settle-mqnextv1).
+
+## UX pilot — mongoTerminal-inspired submenu layout
+
+Status: System and Dev pilot recorded for operator testing, 2026-12-17.
+User confirmed functionality and requested a local commit; classic stays default.
+Owner: `macos-scripts`
+Release: Unassigned; no version number reserved
+
+### Goal and pilot scope
+
+Give mqlaunch submenus mongoTerminal's selectable list, contextual detail panel
+and fixed COMMAND area. The implemented pilot covers **System**, **Dev** and
+their linked Network, Processes, Themes and Tools menus. Main Menu, its ASCII
+header, Dashboard 2.0 and direct CLI/JSON output stay unchanged. Product labels
+remain English. Agent rollout and changing the default layout remain separate
+decisions after operator testing.
+
+Use `~/bin/mongoUI` as a design reference, not an installed dependency. Adapt
+presentation inside mqlaunch's own shared UI layer: the reference is Zsh-only
+and owns globals, colours and terminal modes, while mqlaunch supports Bash and
+Zsh. Command execution stays with the existing dispatcher and owning delegates.
+
+Implemented pilot interaction:
+
+```text
+System:  Up/Down selects Doctor; Enter runs it
+         4 + Enter also runs Doctor
+         doctor + Enter uses the existing mqlaunch dispatcher
+
+System:  select Performance; Enter opens its submenu
+Back:    b or Esc returns to System with Performance selected
+Exit:    x exits the whole launcher, including child menus
+```
+
+### C0 — Record the interaction contract
+
+* [x] Record the System -> Performance pilot and English labels.
+* [x] Record equivalent numbered and arrow-key selection, command entry,
+  contextual preview, Back and launcher-wide Exit.
+* [x] Preserve Main Menu/ASCII, Dashboard 2.0, existing action numbers and the
+  single command dispatcher as pilot constraints.
+
+Checkpoint: pilot scope is recorded; implementation evidence is tracked below.
+
+### C1 — Add an optional shared renderer
+
+* [x] Define how the operator enables and disables the pilot. Keep the existing
+  layout as the default until the pilot's acceptance checkpoints pass.
+* [x] Add reusable list, selected-row, detail-panel, status and COMMAND building
+  blocks in the mqlaunch UI layer, preserving Bash/Zsh compatibility.
+* [x] Show the detail panel from 100 columns; use a single list at 80 columns.
+  On smaller or shorter terminals, scroll or fall back without hiding actions,
+  the active selection or navigation. Preserve the existing compact fallback.
+* [x] Match the classic white/green/cyan palette (updated 2026-12-17),
+  a visible monochrome selection with `NO_COLOR`,
+  and single-cell symbols that need no patched font.
+* [x] Restore cursor visibility and terminal input mode after Back, Exit,
+  interruption and unexpected failure. Avoid global-name collisions with the
+  current UI and introduce no dependency on another checkout's `~/bin` files.
+
+Checkpoint: render fixtures at 60x20, 80x24, 100x32 and 120x40 without clipped
+frames or unreachable actions. Enabling the pilot does not alter CLI output.
+
+### C2 — Implement navigation and COMMAND entry
+
+* [x] Up/Down changes the focused row and its preview without running anything.
+  When a command is being typed, retain its text and define arrow-key behaviour
+  without discarding input or accidentally changing the executable selection.
+* [x] Enter with an empty COMMAND buffer opens/runs the selected row. A
+  non-empty buffer takes precedence: `4` + Enter runs System's Doctor choice,
+  and `doctor` + Enter resolves through the existing dispatcher.
+* [x] Support multi-digit choices such as `10` without executing on the first
+  digit. Invalid input reports an error in the COMMAND area and stays in place.
+* [x] Treat complete `b`, `x` and `/` input as navigation on Enter, not as
+  immediate actions while typing a command name. Preserve `/` for the palette;
+  never reinterpret an unknown command as shell input.
+* [x] `b` or Esc returns one level and restores that parent's selection and
+  scroll position; while editing text, Esc first cancels the input.
+* [x] `x` exits the whole launcher, including menus in child processes. Reuse
+  the existing session protocol and preserve existing action confirmations.
+
+Checkpoint: `tests/panel-menu-smoke.sh` passes these flows in real Bash/Zsh
+PTYs with stubbed actions: System -> Performance -> Back, arrow/number Doctor,
+named `doctor`, invalid input, `10`, palette return and launcher-wide Exit.
+
+### C3 — Deliver the System pilot
+
+* [x] Present all ten current System actions with their existing numbering,
+  behaviour and submenu links. Do not treat every row as a one-shot command.
+* [x] Populate the detail panel from existing descriptions and registry metadata:
+  purpose, command/menu target and declared effects. Mark unknown metadata
+  honestly; do not infer safety or health from a command name.
+* [x] Show current context and measured/cached status only where a source exists;
+  selection movement must not launch probes, model requests or other actions.
+* [x] Keep result cards visible until acknowledged and reuse the COMMAND area
+  for errors/status without duplicate prompts or automatic re-execution.
+
+Checkpoint: Doctor is discoverable before execution, runs exactly once via
+both input methods, preserves its exit status and returns to a usable menu.
+
+### C4 — Carry the layout into Performance
+
+* [x] Open Performance from System in the same list/detail/COMMAND layout.
+  Preserve its actual ten choices and English labels: Overview, Detailed Health,
+  Top CPU, Top Memory, Disk Usage, Network Overview, Battery Status, Create
+  Snapshot, Quick Watch and MQ Scan. The earlier CPU/Memory sketch is not a
+  replacement action inventory.
+* [x] Show `MQlaunch / System / Performance` when reached from System, with a
+  consistent rule for the existing direct Performance shortcut. Define the
+  displayed navigation path separately from the panel's stable selection key.
+* [x] Back returns to the actual caller: System after opening there, Main Menu
+  after its direct shortcut, and the invoking shell after a direct CLI entry.
+* [x] Preview uses descriptions or existing observations; opening an output view,
+  creating a snapshot and starting Quick Watch remain explicit Enter actions.
+* [x] After a view/watch finishes, restore the Performance selection and input
+  mode. Preserve output, cancellation and error behaviour of each existing action.
+
+Checkpoint: every existing Performance action remains reachable; returning from
+an action and then Back retains both child and parent selection correctly.
+
+### C5 — Verify and decide on wider rollout
+
+* [x] Add renderer/input regression tests for Bash and Zsh, the four terminal
+  sizes above, resize, scrolling, `NO_COLOR`, EOF, failure and interruption.
+* [x] Verify raw headless/JSON output, unchanged Main Menu/ASCII and Dashboard
+  geometry, command-registry parity and the runtime-authority boundary.
+* [x] Run affected tests, shell syntax/lint and the full smoke suite. Record
+  actual results and real PTY flows against each completed checkpoint.
+* [x] Add a short operator guide with the activation method, keys, fallback and
+  screenshots/text captures from the implemented pilot.
+* [x] Review the initial System/Performance pilot before expanding it. The user
+  confirmed functionality and requested System/Dev completion and a local commit.
+* [ ] Complete the user's extended operator testing of System and Dev.
+* [ ] Decide separately whether to extend the pilot to Agent or change the
+  default layout. Neither is included in this commit.
+
+### C6 — Record the complete System/Dev pilot
+
+* [x] Cover System -> Performance, Network, Processes/Overseer, Checks,
+  Maintenance and Desktop with independent panel state and caller breadcrumbs.
+* [x] Cover Dev -> Prompts, Folders and Menus, including linked Network, Themes
+  and Tools. Tools includes Document Functions, Skills/Browse, Repos and Markdown;
+  Dev's Comment scripts child entry uses the same presentation.
+* [x] Preserve every existing key, dispatcher route, confirmation and owning
+  handler. HAL/B2, boot-media/repository wizards and action ASCII screens retain
+  their own input flows. Child Back/Exit uses the existing session protocol.
+* [x] Keep white text/borders, green selection/COMMAND, cyan accents and visible
+  monochrome selection. Fit group spacing and complete effect previews; avoid
+  stale ASCII-header flashes when moving between alternate-screen menus.
+* [x] Format Performance readings as `Load (1m)`, Disk and Battery. Normalise
+  decimal commas without rescaling real large values; show `Unavailable` for
+  missing/invalid readings. Preview movement starts no measurements or models.
+* [x] Record the verified lesson through the existing MQ learn tool and update
+  `skills/mqlaunch-command-surface/SKILL.md`, shared by Codex and Claude.
+
+Learn reference: `learn_20261217_163816_5802` in MQ's canonical learn layer.
+The lesson uses real PTY/test evidence and the user's confirmation; this repo
+keeps the reference rather than a second learning store.
+
+Operator guide and generated text capture: [menu pilot](docs/MONGO_MENU_PILOT.md).
+Activate the saved pilot for testing:
+
+```bash
+MQ_MENU_STYLE=mongo mqlaunch system
+MQ_MENU_STYLE=mongo mqlaunch dev
+```
+
+Unset `MQ_MENU_STYLE`, or set it to `classic`, to return to the existing layout.
+
+Verification for this pilot: 29 pilot tests, 212 Python tests and 16 subtests
+pass. The full `tools/scripts/test-all.sh` smoke suite passes, including ShellCheck
+on 270 files. All 290 shell scripts pass syntax checks. The skill validator,
+repo skill checks and Markdown lint pass. PTYs cover Bash/Zsh, the four target
+sizes, resize, scrolling, monochrome mode, EOF/interruption, child Back/Exit,
+letter/multi-digit choices and cached skill browsing. Effectful maintenance,
+signal, theme, edit and model operations are stubbed in menu tests; the tools'
+own confirmation and behaviour tests remain in place.
+
+Checkpoint: System/Dev is recorded for continued hands-on testing. Local commit
+only; publishing, release version, Agent rollout and any default-layout change
+remain separate decisions.
 
 ## Product boundary
 

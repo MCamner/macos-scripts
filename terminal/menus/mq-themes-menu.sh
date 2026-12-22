@@ -39,7 +39,7 @@ print_themes_menu() {
   width="$(surface_terminal_width)"
   color="$(surface_panel_color)"
 
-  print_header
+  [[ "${MQ_PANEL_RENDER_ONLY:-}" == 1 ]] || print_header
   surface_panel_header "MQlaunch / Themes" "Themes" "$width" "$color"
   surface_split_row " 1. Current theme" " 2. Apply amber" "$width" "$color"
   surface_split_row " 3. Apply green" " 4. Apply minimal" "$width" "$color"
@@ -53,7 +53,7 @@ print_themes_menu() {
 
 # Keeps the themes menu interactive until the user backs out.
 themes_menu_loop() {
-  local choice
+  local choice panel_title="${MQ_PANEL_PARENT:-MQlaunch} / Themes"
   # Read by mqlaunch/lib/themes.sh, which this menu calls into. `local` is
   # deliberate: bash scopes it dynamically, so it applies for the duration of
   # this loop and nowhere else.
@@ -61,9 +61,13 @@ themes_menu_loop() {
   local MQ_THEME_ERROR_HEADING_BOLD=1
 
   while true; do
-    print_themes_menu
-    read_menu_choice "" "themes" || return
-    choice="$REPLY"
+    if mq_panel_menu_enabled && mq_panel_menu_read themes "$panel_title" print_themes_menu; then
+      choice="$REPLY"
+    else
+      print_themes_menu
+      read_menu_choice "" "themes" || return
+      choice="$REPLY"
+    fi
     echo
 
     case "$choice" in
@@ -74,6 +78,7 @@ themes_menu_loop() {
       5) theme_cmd apply ice ;;
       6) theme_cmd apply macos ;;
       7) theme_cmd reset ;;
+      /|:*|@*) mq_panel_menu_command "$choice" ;;
       x|X|exit) mq_menu_exit ;;
       b|B|0|back) mq_menu_back; break ;;
       *) ui_err "Invalid option."; pause_enter ;;

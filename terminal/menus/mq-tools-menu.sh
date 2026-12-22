@@ -778,6 +778,19 @@ run_mq_repos_status() {
   return "$run_status"
 }
 
+# Reads a Tools panel with a stable state key and the actual caller breadcrumb.
+_tools_panel_choice() {
+  local context="$1" classic_context="$2" suffix="$3" renderer="$4"
+  local panel_title="${MQ_TOOLS_PANEL_PATH:-${MQ_PANEL_PARENT:-MQlaunch} / Tools}"
+  shift 4
+  [[ -z "$suffix" ]] || panel_title="$panel_title / $suffix"
+  if mq_panel_menu_enabled && mq_panel_menu_read "$context" "$panel_title" "$renderer" "$@"; then
+    return 0
+  fi
+  "$renderer" "$@"
+  read_menu_choice "" "$classic_context" || return
+}
+
 # Prints document functions menu.
 print_document_functions_menu() {
   local width panel_color
@@ -789,7 +802,7 @@ print_document_functions_menu() {
   # shellcheck disable=SC2034
   MQ_SURFACE_WIDTH="$width"
 
-  clear_screen
+  [[ "${MQ_PANEL_RENDER_ONLY:-}" == 1 ]] || clear_screen
   surface_panel_header "MQlaunch / Tools / Document Functions" "Docs" "$width" "$panel_color"
   surface_menu_section "PREVIEW" "$width" "$panel_color"
   surface_split_row "1. Preview active areas" "2. Preview selected" "$width" "$panel_color"
@@ -811,8 +824,7 @@ document_functions_menu_loop() {
   local choice
 
   while true; do
-    print_document_functions_menu
-    read_menu_choice "" "docs" || return
+    _tools_panel_choice tools-docs docs "Document Functions" print_document_functions_menu || return
     choice="$REPLY"
     echo
 
@@ -826,6 +838,7 @@ document_functions_menu_loop() {
       7) auto_document_functions ;;
       8) run_ollama_document_review ;;
       9) run_mq_mcp_review ;;
+      /|:*|@*) mq_panel_menu_command "$choice" ;;
       x|X|exit) mq_menu_exit ;;
       b|B|back) mq_menu_back; ui_ok "Back."; break ;;
       *) ui_err "Invalid option."; pause_enter ;;
@@ -850,7 +863,7 @@ print_tools_skills_menu() {
   # shellcheck disable=SC2034
   MQ_SURFACE_WIDTH="$width"
 
-  clear_screen
+  [[ "${MQ_PANEL_RENDER_ONLY:-}" == 1 ]] || clear_screen
   surface_panel_header "MQlaunch / Tools / Skills" "Tools" "$width" "$panel_color"
   surface_menu_section "SKILLS" "$width" "$panel_color"
   surface_split_row "1. Audit" "2. Validate" "$width" "$panel_color"
@@ -867,8 +880,7 @@ tools_skills_menu_loop() {
   local choice
 
   while true; do
-    print_tools_skills_menu
-    read_menu_choice "" "skills" || return
+    _tools_panel_choice tools-skills skills "Skills" print_tools_skills_menu || return
     choice="$REPLY"
     echo
 
@@ -877,6 +889,7 @@ tools_skills_menu_loop() {
       2) run_mq_skills_validate ;;
       3) run_mq_skills_ecosystem_validate ;;
       4) tools_skills_browse_loop ;;
+      /|:*|@*) mq_panel_menu_command "$choice" ;;
       x|X|exit) mq_menu_exit ;;
       b|B|back) mq_menu_back; ui_ok "Back."; break ;;
       *) ui_err "Invalid option."; pause_enter ;;
@@ -895,7 +908,7 @@ print_tools_skills_browse() {
   # shellcheck disable=SC2034
   MQ_SURFACE_WIDTH="$width"
 
-  clear_screen
+  [[ "${MQ_PANEL_RENDER_ONLY:-}" == 1 ]] || clear_screen
   surface_panel_header "MQlaunch / Tools / Skills / Browse" "Skills" "$width" "$panel_color"
   surface_row "SKILLS IN $(basename "$BASE_DIR")" "$width" "$panel_color"
   n=0
@@ -913,6 +926,16 @@ print_tools_skills_browse() {
   surface_menu_compact || printf '\n'
 }
 
+# Emits the cached skill inventory without truncating names or descriptions.
+_tools_skills_browse_frame() {
+  local listing="$1" n=0 name description
+  while IFS=$'\t' read -r name description; do
+    [[ -n "$name" ]] || continue
+    n=$(( n + 1 ))
+    printf '│ %s. %s  %s │\n' "$n" "$name" "$description"
+  done <<< "$listing"
+}
+
 # Runs the skill browser: pick a number, read that SKILL.md in a pager.
 #
 # The list is kept as text and picked with sed rather than an array, because
@@ -928,12 +951,17 @@ tools_skills_browse_loop() {
   count="$(printf '%s\n' "$listing" | grep -c .)"
 
   while true; do
-    print_tools_skills_browse "$listing"
-    read_menu_choice "" "browse" || return
-    choice="$REPLY"
+    if (( count > 0 )) && mq_panel_menu_enabled && mq_panel_menu_read tools-skills-browse "${MQ_TOOLS_PANEL_PATH:-${MQ_PANEL_PARENT:-MQlaunch} / Tools} / Skills / Browse" _tools_skills_browse_frame "$listing"; then
+      choice="$REPLY"
+    else
+      print_tools_skills_browse "$listing"
+      read_menu_choice "" "browse" || return
+      choice="$REPLY"
+    fi
     echo
 
     case "$choice" in
+      /|:*|@*) mq_panel_menu_command "$choice"; continue ;;
       x|X|exit) mq_menu_exit ;;
       b|B|back) mq_menu_back; ui_ok "Back."; break ;;
     esac
@@ -960,7 +988,7 @@ print_tools_repos_menu() {
   # shellcheck disable=SC2034
   MQ_SURFACE_WIDTH="$width"
 
-  clear_screen
+  [[ "${MQ_PANEL_RENDER_ONLY:-}" == 1 ]] || clear_screen
   surface_panel_header "MQlaunch / Tools / Repos" "Tools" "$width" "$panel_color"
   surface_menu_section "REPOS" "$width" "$panel_color"
   surface_split_row "1. Summary" "2. Diff summary" "$width" "$panel_color"
@@ -977,8 +1005,7 @@ tools_repos_menu_loop() {
   local choice
 
   while true; do
-    print_tools_repos_menu
-    read_menu_choice "" "repos" || return
+    _tools_panel_choice tools-repos repos "Repos" print_tools_repos_menu || return
     choice="$REPLY"
     echo
 
@@ -986,6 +1013,7 @@ tools_repos_menu_loop() {
       1) run_mq_repos_summary ;;
       2) run_mq_repos_diff_summary ;;
       3) run_mq_repos_status ;;
+      /|:*|@*) mq_panel_menu_command "$choice" ;;
       x|X|exit) mq_menu_exit ;;
       b|B|back) mq_menu_back; ui_ok "Back."; break ;;
       *) ui_err "Invalid option."; pause_enter ;;
@@ -1001,7 +1029,7 @@ print_tools_markdown_menu() {
   # shellcheck disable=SC2034
   MQ_SURFACE_WIDTH="$width"
 
-  clear_screen
+  [[ "${MQ_PANEL_RENDER_ONLY:-}" == 1 ]] || clear_screen
   surface_panel_header "MQlaunch / Tools / Markdown" "Tools" "$width" "$panel_color"
   surface_menu_section "MARKDOWN" "$width" "$panel_color"
   surface_split_row "1. Markdown lint" "2. Markdown fix" "$width" "$panel_color"
@@ -1017,14 +1045,14 @@ tools_markdown_menu_loop() {
   local choice
 
   while true; do
-    print_tools_markdown_menu
-    read_menu_choice "" "markdown" || return
+    _tools_panel_choice tools-markdown markdown "Markdown" print_tools_markdown_menu || return
     choice="$REPLY"
     echo
 
     case "$choice" in
       1) run_markdownlint ;;
       2) run_markdownlint_fix ;;
+      /|:*|@*) mq_panel_menu_command "$choice" ;;
       x|X|exit) mq_menu_exit ;;
       b|B|back) mq_menu_back; ui_ok "Back."; break ;;
       *) ui_err "Invalid option."; pause_enter ;;
@@ -1038,7 +1066,7 @@ print_tools_menu() {
   width="$(surface_terminal_width)"
   panel_color="$(surface_panel_color)"
 
-  print_header
+  [[ "${MQ_PANEL_RENDER_ONLY:-}" == 1 ]] || print_header
   surface_panel_header "MQlaunch / Tools" "Tools" "$width" "$panel_color"
   surface_menu_section "REFERENCE" "$width" "$panel_color"
   surface_split_row "1. Open dashboard" "2. Open terminal guide" "$width" "$panel_color"
@@ -1061,10 +1089,10 @@ print_tools_menu() {
 # Runs the menu loop.
 tools_menu_loop() {
   local choice
+  local MQ_TOOLS_PANEL_PATH="${MQ_PANEL_PARENT:-MQlaunch} / Tools"
 
   while true; do
-    print_tools_menu
-    read_menu_choice "" "tools" || return
+    _tools_panel_choice tools tools "" print_tools_menu || return
     choice="$REPLY"
     echo
 
@@ -1086,6 +1114,7 @@ tools_menu_loop() {
       8) tools_skills_menu_loop ;;
       9) tools_repos_menu_loop ;;
     10) tools_markdown_menu_loop ;;
+      /|:*|@*) mq_panel_menu_command "$choice" ;;
       x|X|exit) mq_menu_exit ;;
       b|B|back) mq_menu_back; ui_ok "Back."; break ;;
       *) ui_err "Invalid option."; pause_enter ;;

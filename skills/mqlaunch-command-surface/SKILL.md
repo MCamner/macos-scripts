@@ -34,6 +34,7 @@ Use this skill when the user asks to:
 * "add a new mqlaunch command for X"
 * "the agent menu needs a new option"
 * "route `mq b2 stack` from the dev menu too"
+* "finish the optional System/Dev menu pilot and all linked submenus"
 * "command works in CLI mode but isn't in any menu"
 
 ### Should not trigger
@@ -106,15 +107,15 @@ example_menu_main() {
       read_main_choice "example" || break
     else
       printf '\nexample> '
-      read -r choice
+      read -r choice || break
     fi
 
     case "$choice" in
       1) run_first_action; pause_enter ;;
       2) run_second_action; pause_enter ;;
-      b|B|back) break ;;
-      x|X) exit 0 ;;
-      *) [[ -n "$choice" ]] && /bin/zsh -lc "$choice" && pause_enter ;;
+      b|B|back) mq_menu_back; break ;;
+      x|X|exit) mq_menu_exit ;;
+      *) printf 'Invalid selection: %s\n' "$choice"; pause_enter ;;
     esac
   done
 }
@@ -127,22 +128,54 @@ fi
 Required conventions:
 
 * Source `ui/terminal-ui/mq-ui.sh` only when `surface_top` is not already available.
-* Render boxes with `surface_panel_header`, `surface_row`, `surface_split_row`, and `surface_bottom`.
-* Use two-column rows for menu actions so the visual rhythm matches other menus.
+* Render classic boxes with `surface_panel_header`, `surface_row`, `surface_split_row`, and `surface_bottom`. Reuse the shared pilot renderer for optional list/detail panels.
+* Use two-column action rows in classic menus; pilot panels use the shared grouped list.
 * Keep section labels short and uppercase: `OBSERVE`, `PLAN`, `TOOLS`, `DEBUG`, `MEMORY`.
 * Include `b. Back` and `x. Exit launcher` unless the screen is not navigational.
-* Use `read_main_choice "label"` for the pinned prompt when available.
+* Preserve the existing context-aware choice reader and always handle EOF.
 * Provide standalone fallback prompts for direct script execution.
 * Wrap `pause_enter` if the menu can run standalone.
 * Keep business logic in commands, bridges, or tools; menu files should own presentation and routing.
-* Do not invent a second UI framework, custom box drawing helpers, or one-off color palettes.
-* Use `surface_terminal_width` and `surface_panel_color`; never hardcode widths or local color schemes.
+* Reuse the existing UI and shared pilot renderer; do not create per-menu drawing frameworks or palettes.
+* Use `surface_terminal_width` and `surface_panel_color` in classic panels; let the shared pilot renderer own its adaptive widths and palette.
 * Text must fit at 60 columns because `surface_terminal_width` clamps there.
 * Keep dynamic status to one or two rows near the top or bottom of the panel.
 * If a dependency is missing, render a panel explaining the missing binary and the exact check command.
 * For reusable box templates and legacy frame math, see `skills/terminal-ui-polisher/assets/box-templates.md`.
 
 This section is the single owner of the menu/GUI standard; `terminal-ui-polisher` references it when reviewing menus.
+
+## Optional System/Dev panel pilot
+
+For pilot work, read [the operator guide](../../docs/MONGO_MENU_PILOT.md) and
+inspect `mqlaunch/lib/panel-menu.sh`, `ui/terminal-ui/mq_panel_menu.py`, and
+`tests/test_mq_panel_menu.py`. The pilot is enabled with `MQ_MENU_STYLE=mongo`;
+classic remains the default. Changing that default is a separate user decision.
+
+* Walk the actual handlers into linked scripts before declaring a menu tree
+  complete. Processes opens Overseer through `mqlaunch reap`; it is a submenu,
+  not a one-shot report. Keep external application/wizard workflows distinct
+  from mqlaunch panels and preserve their existing ASCII and confirmations.
+* Keep the existing action inventory and dispatcher authoritative. Reuse the
+  shared shell adapter/renderer; add a stable state key per panel and construct
+  its displayed breadcrumb from the actual caller. Do not duplicate routing.
+* Preview cached descriptions or existing registry metadata only. Arrow movement
+  must not start probes, model requests, edits, theme changes or signal flows.
+* The curses UI uses the controlling terminal; captured stdout carries only the
+  result protocol. Clear the stale normal-screen image before alternate-screen
+  entry so `endwin` cannot flash an old ASCII banner between menus.
+* Reuse the menu-session Back/Exit protocol. Child-process tests must keep the
+  real pause/session helpers active and stub only effectful actions; replacing
+  the pause helper with a no-op masks launcher-wide Exit propagation.
+* Keep white borders/text, green selection/COMMAND, cyan accents and monochrome
+  selection for this pilot. Fit group spacing and full effect previews within
+  the available height; do not extend empty list dividers across tall windows.
+* Verify Bash/Zsh PTYs, small/large frames, resize, multi-digit and letter keys,
+  cached skill lists, child Back/Exit, terminal restoration and classic fallback.
+  `tests/panel-menu-smoke.sh` runs the pilot contracts. Keep headless/JSON output,
+  existing confirmations and handler exit behaviour covered by their own tests.
+* Unknown input stays an error. Preserve explicit shell entry only in surfaces
+  that already own it, currently Performance; do not add implicit shell fallback.
 
 ## Stack surfaces
 
