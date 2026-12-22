@@ -239,7 +239,10 @@ def draw_rich_header(c: Canvas, data: dict, st: State) -> int:
     x = c.put(1, tx, "DASHBOARD ", "title", curses.A_BOLD)
     c.put(1, x, "2.0", "accent")
     c.put(2, tx, "MQ CONTROL CENTER", "info")
-    c.put(4, tx, "OBSERVE · MANAGE · ANALYZE · IMPROVE", "muted", limit=max(0, left_w - tx))
+    tagline = "OBSERVE · MANAGE · ANALYZE · IMPROVE"
+    if len(tagline) > left_w - tx:
+        tagline = tagline.replace(" · ", "·")
+    c.put(4, tx, tagline, "muted", limit=max(0, left_w - tx))
     mx = 2 + left_w
     for yy in range(1, 6):
         c.put(yy, mx, "│", "border")
@@ -376,8 +379,10 @@ def draw_quick_tiles(c: Canvas, y: int, h: int, st: State, focused: bool) -> Non
         w = (c.w - 3 - tx) if i == per_row - 1 else tile_w - 1
         c.box(ty, tx, 4, w, "", selected)
         c.put(ty + 1, tx + 2, f" {key} ", "select" if selected else "accent")
-        c.put(ty + 1, tx + 6, title, "select" if selected else "title", limit=tile_w - 9)
-        c.put(ty + 2, tx + 6, sub, "muted", limit=tile_w - 9)
+        # Limits follow this tile's width (the last column is wider), keeping
+        # one blank cell inside each border.
+        c.put(ty + 1, tx + 5, title, "select" if selected else "title", limit=w - 7)
+        c.put(ty + 2, tx + 2, sub, "muted", limit=w - 4)
 
 
 def draw_home_full(c: Canvas, data: dict, st: State, top: int = 2, rich: bool = False) -> None:
@@ -417,7 +422,7 @@ def home_compact_lines(data: dict, st: State, width: int) -> tuple[list, list]:
     for n, (title, target, body) in enumerate(views.home_panels(data, width - 2)):
         starts.append(len(lines))
         focused = st.home_focus == n
-        lines += [[], L(S(f" {title} ", "select" if focused else "title"), S(f"  Enter → {target}", "muted") if focused else S(""))]
+        lines += [[], L(S(f" {title} ", "select" if focused else "title"), S(f"  Enter → {views.SECTION_NAMES[target]}", "muted") if focused else S(""))]
         lines += [[S("  ", "normal")] + line for line in body]
     starts.append(len(lines))
     lines += [[], L(S(" QUICK ACTIONS ", "select" if st.home_focus == len(starts) - 1 else "title"))]
