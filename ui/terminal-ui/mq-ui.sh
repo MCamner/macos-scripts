@@ -568,16 +568,18 @@ ui_run_with_result() {
     # shellcheck source=ui/terminal-ui/mq-progress.sh
     source "$_MQ_UI_PROGRESS_LIB"
   fi
-  started="$(/usr/bin/python3 -c 'import time; print(time.monotonic_ns() // 1000000)' 2>/dev/null)" || started=""
+  # Wall clock: Python's monotonic clock starts near zero in each new process on
+  # macOS, so two separate readings cannot be subtracted.
+  started="$(/usr/bin/python3 -c 'import time; print(time.time_ns() // 1000000)' 2>/dev/null)" || started=""
   if "$@"; then result_code=0; else result_code=$?; fi
-  ended="$(/usr/bin/python3 -c 'import time; print(time.monotonic_ns() // 1000000)' 2>/dev/null)" || ended=""
+  ended="$(/usr/bin/python3 -c 'import time; print(time.time_ns() // 1000000)' 2>/dev/null)" || ended=""
   mq_menu_check_exit
   # Back from an interactive child returns directly to its caller's menu.
   if _mq_menu_session_valid && [[ -f "$MQ_MENU_SESSION_DIR/back" ]]; then
     return "$result_code"
   fi
   elapsed="unavailable"
-  if [[ "$started" =~ ^[0-9]+$ && "$ended" =~ ^[0-9]+$ ]]; then
+  if [[ "$started" =~ ^[0-9]+$ && "$ended" =~ ^[0-9]+$ ]] && (( ended >= started )); then
     elapsed="$(LC_ALL=C awk -v ms="$(( ended - started ))" 'BEGIN { printf "%.1f s", ms / 1000 }')"
   fi
   result_kind=PASS

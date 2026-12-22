@@ -191,4 +191,20 @@ for menu_shell in bash zsh; do
   grep -q '^ARG:stack sweep --brain$' <<<"$out"
 done
 
+echo "[16/16] result time measures the wrapped command, not process start-up"
+PYTHONPATH="$ROOT/tests/lib" python3 - "$UI" "$PROGRESS" <<'PY'
+import os, re, sys
+
+from pty_capture import run_pty
+
+ui, progress = sys.argv[1:]
+os.environ.pop("MQ_NO_TUI", None)
+script = f"source '{ui}'; source '{progress}'; ui_run_with_result Sleep 'Return' sleep 0.4"
+status, seen = run_pty(script)
+assert status == 0, status
+match = re.search(r"Time: (-?[0-9.]+) s", seen.decode("utf-8", errors="replace"))
+assert match, seen
+assert 0.3 <= float(match[1]) < 5, match[0]
+PY
+
 echo "OK: progress/result UI smoke passed"
