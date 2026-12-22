@@ -1,5 +1,6 @@
 """MQ Dashboard 2.0 checks: truth rules, sources, layout and keys (no terminal, no network)."""
 import ast
+import re
 import curses
 import json
 import sys
@@ -528,6 +529,34 @@ class Rendering(unittest.TestCase):
             text = self.render(w, 40, dashboard.State())
             for key, title, *_ in views.QUICK_ACTIONS:
                 self.assertIn(f" {key} {title}", text, (w, title))
+
+    def test_reference_layout_cuts_no_label_at_120x46(self):
+        # 120x46 is the documented reference size for the rich layout.
+        data = fixture()
+        data["routing"]["data"]["task_classes"]["docs-review"]["actual"]["window_days"] = 66.652
+        data["routing"]["data"]["thresholds"]["minimum_window_days"] = 14
+        screen = FakeScreen(120, 46)
+        dashboard.draw(screen, dashboard.Theme(False), data, dashboard.State())
+        text = screen.text()
+        self.assertIn("MQ CONTROL CENTER", text)
+        for key, title, sub, *_ in views.QUICK_ACTIONS:
+            self.assertRegex(text, rf" {key} +{re.escape(title)} ", title)
+            self.assertIn(sub, text, sub)
+        self.assertRegex(text, r"OBSERVE ?· ?MANAGE ?· ?ANALYZE ?· ?IMPROVE")
+        # Panel rows must fit on one line, not wrap a value onto the next row.
+        self.assertIn("66 / 14 days", text)
+        self.assertIn("Response time         – AI > OpenAI", text)
+        self.assertNotIn("│   days", text)
+
+    def test_compact_panel_hint_names_its_section_not_an_index(self):
+        # Section indexes look like quick-action keys: "→ 1" read as Doctor.
+        for focus, name in ((0, "Repositories"), (1, "MCP Services"), (5, "GitHub & Releases")):
+            st = dashboard.State()
+            st.home_focus = focus
+            lines, _ = dashboard.home_compact_lines(fixture(), st, 76)
+            joined = "\n".join(views.text_of(x) for x in lines)
+            self.assertIn("Enter → " + name, joined)
+            self.assertNotRegex(joined, r"Enter → \d")
 
     def test_missing_host_data_shows_dashes_not_values(self):
         data = fixture()

@@ -377,6 +377,11 @@ ICONS = {"Repositories": "▤", "GitHub CI": "⎇", "MCP Services": "◈", "Loca
 _MARK = {"pass": "✓", "warn": "!", "fail": "✗", "info": "·", "muted": "–", "normal": "·"}
 
 
+def days(value) -> str:
+    """Whole days, rounded down so a value never overstates its threshold."""
+    return str(int(value)) if isinstance(value, (int, float)) and not isinstance(value, bool) and value >= 0 else "-"
+
+
 def mark(status) -> tuple:
     """✓ / ! / ✗ glyph coloured like the status it stands for."""
     kind = kind_of(status)
@@ -495,7 +500,7 @@ def home_panels(data: dict, width: int = 40) -> list:
               format_row(cols, [S("OpenAI"), (f"● {status}", kind_of(status)), S("Cloud", "muted")], width),
               L(S(f"{'API status':<22}", "muted"), St(str(test.get("status", "untested")).upper())),
               L(S(f"{'Response time':<22}", "muted"),
-                S(f"{test['round_trip_ms']} ms" if test.get("round_trip_ms") else "– (test in AI > OpenAI)", "info"))]
+                S(f"{test['round_trip_ms']} ms" if test.get("round_trip_ms") else "– AI > OpenAI", "info"))]
     panels.append(("AI MODELS", 3, lines))
 
     routing = get(data, "routing") or {}
@@ -509,7 +514,7 @@ def home_panels(data: dict, width: int = 40) -> list:
         lines += [L(S(f"{'Routing readiness':<22}", "muted"), dot(label), S(" "), St(label), S("  "), mark("PASS" if tc.get("eligible") else "WARN")),
                   L(S(f"{'Applied observations':<22}", "muted"), f"{actual.get('observations', '-')} / {th.get('minimum_observations', '-')}"),
                   L(S(f"{'Route coverage':<22}", "muted"), f"{actual.get('candidate_routes', '-')} / {th.get('minimum_candidate_routes', '-')}"),
-                  L(S(f"{'Evidence window':<22}", "muted"), f"{actual.get('window_days', '-')} / {th.get('minimum_window_days', '-')} days"),
+                  L(S(f"{'Evidence window':<22}", "muted"), f"{days(actual.get('window_days'))} / {th.get('minimum_window_days', '-')} days"),
                   L(S(f"{'Promotion approval':<22}", "muted"),
                     *((dot("REQUIRED"), S(" "), St("REQUIRED")) if routing.get("operator_approval_required") else (S("-"),)))]
     else:

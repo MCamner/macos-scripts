@@ -62,6 +62,12 @@ All notable changes to this project will be documented in this file.
 * Gitlaunch repeats complete Unicode border glyphs instead of passing them
   through byte-oriented `tr`, preserving valid UTF-8 on Linux and in C locales.
 
+* Dashboard 2.0 no longer cuts labels at its 120×46 reference size: Quick
+  Action titles and subtitles use each tile's width, the header tagline keeps
+  all four words, and Evidence window and Response time fit on one row. The
+  compact Home hint names the section Enter opens instead of an index that
+  read like a quick-action key.
+
 * `mqlaunch self-check` preserves a failing check's exit code instead of
   reporting success to callers and result cards.
 
