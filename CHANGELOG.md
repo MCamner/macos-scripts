@@ -6,6 +6,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+* Optional panel layout for System, Dev and Agent menus, enabled with
+  `MQ_MENU_STYLE=mongo`: a selectable action list, a details pane from 100
+  columns and a fixed COMMAND area. Arrow keys, numbers and registered command
+  names select the same existing handlers; `b`/Esc goes back and `x` exits the
+  launcher. Previews describe effects, including writes to mqobsidian, and run
+  nothing until Enter. The classic layout remains the default; Main Menu, ASCII
+  header, Dashboard 2.0 and CLI/JSON output are unchanged. See
+  `docs/MONGO_MENU_PILOT.md`.
+
 ### Changed
 
 * The command palette previews description, command, menu path and declared
@@ -43,6 +54,10 @@ All notable changes to this project will be documented in this file.
   and navigation are unchanged.
 
 ### Fixed
+
+* Result cards report the action's real duration. `Time:` was computed from a
+  clock that restarts in each process on macOS, so it showed start-up noise
+  such as `0.0 s` or `-0.1 s`.
 
 * Gitlaunch repeats complete Unicode border glyphs instead of passing them
   through byte-oriented `tr`, preserving valid UTF-8 on Linux and in C locales.
