@@ -6,26 +6,28 @@ Current version: 2.9.0
 
 `macos-scripts` is the human terminal entrypoint for the MQ stack.
 
-The next planned UX work is an optional mongoTerminal-inspired System and
-Performance submenu pilot, with checkpoints below. It is not implemented and
-no release version is reserved. v2.9.0 schedules mq-agent's follow-up watcher
-through launchd and makes the agent menu's release check run each repo's
-gate. v2.8.1 corrected the wiki descriptions of the boxed menus. v2.8.0
-starts and stops ComfyUI from mqlaunch,
-quits apps from the HAL apps menu, boxes the six standalone menus like the
+An optional mongoTerminal-inspired panel layout for the System and Dev submenus
+is implemented behind `MQ_MENU_STYLE=mongo`; the classic layout stays the
+default. It is in operator testing and no release version is reserved. See
+[the pilot guide](docs/MONGO_MENU_PILOT.md). v2.9.0 schedules mq-agent's
+follow-up watcher through launchd and makes the agent menu's release check
+run each repo's gate. v2.8.1 corrected the wiki descriptions of the boxed
+menus. v2.8.0 starts and stops ComfyUI from mqlaunch, quits apps from the
+HAL apps menu, boxes the six standalone menus like the
 mqlaunch submenus, fixes cleanup and env-snap, and pins ShellCheck v0.12.0:
 
 ```text
 Shipped:  v2.9.0  launchd scheduler for mq-agent follow-up, release check runs the gate
 Before:   v2.8.1  wiki descriptions for the boxed standalone menus
-Next:     optional System/Performance layout pilot — no version number reserved
+Next:     optional System/Dev panel layout pilot, in operator testing — no version number reserved
 ```
 
 ## Next decision
 
-The submenu-layout scope below is recorded; implementation has not started.
-Choose the opt-in activation and renderer/input integration for the System
-pilot, then complete its checkpoints before deciding on wider rollout. No
+The System/Dev panel pilot is implemented, verified and opt-in. Two items
+remain, both operator decisions: finish extended operator testing of System
+and Dev, then decide separately whether to extend the panel to Agent or make it
+the default layout. See [C5](#c5--verify-and-decide-on-wider-rollout). No
 version number is reserved.
 
 ### Deferred — not scheduled
