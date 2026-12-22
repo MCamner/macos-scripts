@@ -330,10 +330,13 @@ class Terminal:
         def controlling_terminal():
             os.setsid()
             fcntl.ioctl(self.slave, termios.TIOCSCTTY, 0)
+        # This is a TUI test: release-check exports MQ_NO_TUI=1, which would
+        # silently fall back to the classic layout.
+        base_env = {k: v for k, v in os.environ.items() if k != 'MQ_NO_TUI'}
         self.proc = subprocess.Popen(
             argv, stdin=self.slave, stdout=self.slave, stderr=self.slave,
             cwd=ROOT, preexec_fn=controlling_terminal,
-            env=dict(os.environ, BASE_DIR=str(ROOT), MACOS_SCRIPTS_HOME=str(ROOT),
+            env=dict(base_env, BASE_DIR=str(ROOT), MACOS_SCRIPTS_HOME=str(ROOT),
                      TERM='xterm-256color', LANG='en_US.UTF-8', MQ_MENU_STYLE='mongo',
                      MQ_THEME_FILE='/nonexistent', **env))
         self.output = b''
