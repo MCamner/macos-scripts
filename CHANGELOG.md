@@ -8,6 +8,13 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+* `mqlaunch export-refresh [status|install|enable|disable|uninstall|run]`
+  installs and manages the opt-in LaunchAgent `se.mq.export-refresh`, which runs
+  `mq-agent obsidian exports refresh --confirm` every 6 hours by default
+  (1-12 h) and once when it loads. mqobsidian's export bundle then stays younger
+  than its consumers' one-day max age, instead of going stale until someone
+  refreshes it by hand. A failed rebuild keeps the previous bundle.
+
 * Optional panel layout for System, Dev and Agent menus, enabled with
   `MQ_MENU_STYLE=mongo`: a selectable action list, a details pane from 100
   columns and a fixed COMMAND area. Arrow keys, numbers and registered command

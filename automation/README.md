@@ -77,6 +77,21 @@ Via `mqlaunch`:
 
 * `mqlaunch follow-up`
 
+### `export-refresh/`
+
+LaunchAgent `se.mq.export-refresh` that runs `mq-agent obsidian exports
+refresh --confirm` on an interval, keeping mqobsidian's canonical export bundle
+younger than its one-day max age. mqobsidian builds and validates the bundle;
+this script only installs, loads and unloads the agent.
+
+Script:
+
+* `export-refresh-schedule.sh`
+
+Via `mqlaunch`:
+
+* `mqlaunch export-refresh`
+
 ---
 
 ## Usage
@@ -115,6 +130,7 @@ Current launcher-facing entrypoints include:
 * `mqlaunch shortcuts`
 * `mqlaunch workflows`
 * `mqlaunch follow-up`
+* `mqlaunch export-refresh`
 
 ---
 
