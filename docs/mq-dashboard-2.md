@@ -82,7 +82,7 @@ Mouse input is disabled.
 | Repositories | Overview, Provenance | `mq-agent stack status --json`, `mq-agent stack provenance --json` |
 | MCP Services | Overview, Services, Logs, Tool Surface, Compatibility, Diagnostics | `launchctl print`, `lsof`, `ps`, LaunchAgent plists, `mq-agent mcp status --json`, service log tails |
 | AI Models | Overview, Ollama Models, Running Models, OpenAI, Routing, Diagnostics | Ollama HTTP API (`/api/version`, `/api/tags`, `/api/ps`), `mq-agent models current --json`, `mqlaunch auth status --json`, `sysctl`, `vm_stat` |
-| Evidence & Learning | Overview, Routing, Hybrid Retrieval, Memory, History, Export | `mq-agent route readiness/divergence/history --json`, `mq-agent feedback report/candidates --json`, `mq-agent memory review-status --json`, `mq-agent obsidian inbox list --json` |
+| Evidence & Learning | Overview, Routing, Hybrid Retrieval, Memory, History, Export | `mq-agent route readiness/divergence/history --json`, `mq-agent feedback report/candidates --json`, `mq-agent memory review-status --json`, `mq-agent obsidian inbox list --json`, `mq-agent obsidian exports status --json` |
 | Repair Planner | Overview, Issues, Analysis, Fix Plan, History, Settings | derived from every source above plus `mqlaunch doctor --fix-plan --json` and `mq-agent stack compatibility --json` |
 | GitHub & Releases | Overview, Pull Requests, CI Checks, Releases, Compatibility, History | `gh pr list`, `gh release list`, stack verification scopes, `mq-agent stack compatibility --json` |
 | Automation | Overview, Jobs, History, Failures | `~/Library/LaunchAgents/se.mq.*.plist`, `launchctl print`, `~/mq-evidence/` snapshots and error log |
@@ -133,7 +133,8 @@ The planner follows DETECT → ANALYZE → FIX PLAN → PREVIEW → OPERATOR APP
 
 * Issues are derived from doctor actions, unverified or dirty repositories,
   provenance disagreements, stopped services, failed scheduled jobs, routing
-  and feedback health, contract failures, a stale inbox, an unreachable Ollama
+  and feedback health, contract failures, a rejected or ageing mqobsidian export
+  bundle (a stale inbox when its status is unavailable), an unreachable Ollama
   API and unavailable sources.
 * Each issue carries its evidence source, a root-cause analysis, the affected
   components, a proposed command, risk, reversibility and a verify command.

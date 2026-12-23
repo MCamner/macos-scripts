@@ -8,6 +8,13 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+* Dashboard 2.0 reads `mq-agent obsidian exports status --json` and reports
+  mqobsidian's canonical export bundle under Attention: STALE when mq-agent
+  rejects it, with mq-agent's reason and a manual refresh command; WARN when the
+  last refresh failed or the oldest surface is past half its max age, before
+  the bundle expires. A rejected bundle is no longer reported a second time as
+  a stale promotion inbox.
+
 * `mqlaunch export-refresh [status|install|enable|disable|uninstall|run]`
   installs and manages the opt-in LaunchAgent `se.mq.export-refresh`, which runs
   `mq-agent obsidian exports refresh --confirm` every 6 hours by default
