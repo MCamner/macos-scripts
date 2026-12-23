@@ -414,6 +414,8 @@ def source_table() -> dict:
         "feedback_candidates": ("mq-agent feedback candidates --json", lambda: agent_json("feedback", "candidates", "--json")),
         "memory_review": ("mq-agent memory review-status --json", lambda: agent_json("memory", "review-status", "--json")),
         "inbox": ("mq-agent obsidian inbox list --json", lambda: agent_json("obsidian", "inbox", "list", "--json")),
+        "exports": ("mq-agent obsidian exports status --json",
+                    lambda: agent_json("obsidian", "exports", "status", "--json")),
         "model_profiles": ("mq-agent models current --json", lambda: agent_json("models", "current", "--json")),
         "mcp": ("mq-agent mcp status --json", collect_mcp),
     }

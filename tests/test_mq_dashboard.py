@@ -35,6 +35,18 @@ CONTRACT = ("## Orchestration contract validation — FAIL\n\nChecks: 8 passed, 
             "Profile 'codex' is restricted to Class A/B but includes 'mq_route_shadow' which is Class C.\n")
 
 
+def export_status(*, ready, age, reason=None):
+    """Shaped like `mq-agent obsidian exports status --json` (mq.obsidian-export-status.v1)."""
+    return {"schema": "mq.obsidian-export-status.v1", "checked_at": "2026-12-23T02:22:46Z",
+            "consumer_ready": ready, "reason": reason, "max_manifest_age_seconds": 86400,
+            "surfaces": [{"key": key, "generated_at": "2026-12-23T00:33:46Z", "age_seconds": age}
+                         for key in ("index", "inbox", "scores", "evidence", "promotion-policy")],
+            "last_refresh": {"state": "recorded", "error": None, "record": {
+                "schema": "export-refresh-status.v1", "source": "mqobsidian-export",
+                "attempted_at": "2026-12-23T00:33:46Z", "ok": True, "problems": [],
+                "bundle_generated_at": "2026-12-23T00:33:46Z"}}}
+
+
 def fixture():
     """A realistic snapshot shaped like the real mq-agent / launchd / Ollama output."""
     return {
@@ -335,6 +347,54 @@ class RepairPlanner(unittest.TestCase):
         order = [views._SEVERITY[i["severity"]] for i in self.issues]
         self.assertEqual(order, sorted(order))
         self.assertTrue(any(i["severity"] == "STALE" and i["component"] == "mqobsidian" for i in self.issues))
+
+    def test_rejected_export_bundle_is_stale_with_manual_refresh(self):
+        data = fixture()
+        data["exports"] = env(export_status(ready=False, age=90000, reason="canonical surface is stale: index"))
+        all_issues = views.detect_issues(data)
+        issues = [i for i in all_issues if i["component"] == "mqobsidian exports"]
+        self.assertEqual(len(issues), 1)
+        # The inbox failure is a consequence of the rejected bundle, not a second issue.
+        self.assertFalse([i for i in all_issues if i["evidence"] == "mq-agent obsidian inbox list --json"])
+        self.assertEqual(issues[0]["severity"], "STALE")
+        self.assertIn("canonical surface is stale: index", issues[0]["title"])
+        self.assertEqual(issues[0]["command"], "mq-agent obsidian exports refresh --confirm")
+        self.assertEqual(issues[0]["verify"], "mq-agent obsidian exports status --json")
+
+    def test_export_past_half_its_max_age_warns_before_it_expires(self):
+        data = fixture()
+        data["inbox"] = env({"count": 0, "candidates": []})
+        data["exports"] = env(export_status(ready=True, age=50000))
+        issue = [i for i in views.detect_issues(data) if i["component"] == "mqobsidian exports"][0]
+        self.assertEqual(issue["severity"], "WARN")
+        self.assertIn("expires in 10 h", issue["title"])
+        self.assertIn("export-refresh", issue["command"])
+
+    def test_fresh_export_raises_no_issue(self):
+        data = fixture()
+        data["inbox"] = env({"count": 0, "candidates": []})
+        data["exports"] = env(export_status(ready=True, age=6540))
+        self.assertFalse([i for i in views.detect_issues(data) if i["component"] == "mqobsidian exports"])
+
+    def test_failed_last_refresh_warns_even_while_bundle_is_valid(self):
+        data = fixture()
+        data["inbox"] = env({"count": 0, "candidates": []})
+        status = export_status(ready=True, age=6540)
+        status["last_refresh"]["record"].update(ok=False, problems=["memory_cli export exited 1"])
+        data["exports"] = env(status)
+        issue = [i for i in views.detect_issues(data) if i["component"] == "mqobsidian exports"][0]
+        self.assertEqual(issue["severity"], "WARN")
+        self.assertIn("memory_cli export exited 1", issue["title"])
+
+    def test_inbox_failure_with_a_valid_bundle_is_still_reported(self):
+        data = fixture()
+        data["inbox"] = failed("TimeoutExpired")
+        data["exports"] = env(export_status(ready=True, age=6540))
+        issues = [i for i in views.detect_issues(data) if i["evidence"] == "mq-agent obsidian inbox list --json"]
+        self.assertEqual(len(issues), 1)
+
+    def test_export_status_source_is_read_only_json(self):
+        self.assertEqual(sources.source_table()["exports"][0], "mq-agent obsidian exports status --json")
 
     def test_fix_plan_only_proposes_never_executes(self):
         view = views.build_view(5, 3, fixture())

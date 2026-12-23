@@ -602,6 +602,34 @@ _REASON_ANALYSIS = {
 }
 
 
+def export_issues(status: dict, add) -> None:
+    """mqobsidian's canonical export bundle as mq-agent sees it (mq.obsidian-export-status.v1)."""
+    component, evidence = "mqobsidian exports", "mq-agent obsidian exports status --json"
+    refresh = dict(risk="low: rewrites mqobsidian's generated export files",
+                   reversible="yes (regenerated on the next refresh)", verify=evidence)
+    if not status.get("consumer_ready"):
+        add("STALE", component, "canonical export rejected: " + str(status.get("reason") or "unknown")[:50], evidence,
+            "mq-agent refuses the bundle, so promotion inbox, scores and evidence are unavailable until it is "
+            "regenerated. If the scheduled refresh is installed, check it with: mqlaunch export-refresh status.",
+            "mq-agent obsidian exports refresh --confirm", **refresh)
+        return
+    record = (status.get("last_refresh") or {}).get("record") or {}
+    if record.get("ok") is False:
+        problems = "; ".join(str(p) for p in record.get("problems") or []) or "no detail recorded"
+        add("WARN", component, "last export refresh failed: " + problems[:50], evidence,
+            "The bundle is still valid, but the most recent refresh did not replace it, so it keeps ageing.",
+            "mq-agent obsidian exports refresh --confirm", **refresh)
+        return
+    max_age = status.get("max_manifest_age_seconds")
+    ages = [s.get("age_seconds") for s in status.get("surfaces") or [] if isinstance(s.get("age_seconds"), int)]
+    if isinstance(max_age, int) and max_age > 0 and ages and max(ages) > max_age // 2:
+        left = max(0, max_age - max(ages)) // 3600
+        add("WARN", component, f"canonical export expires in {left} h", evidence,
+            f"The oldest surface is past half of its {max_age // 3600} h limit; the scheduled refresh "
+            "(se.mq.export-refresh, every 6 h by default) is not keeping it fresh.",
+            "mqlaunch export-refresh status", verify=evidence)
+
+
 def detect_issues(data: dict) -> list:
     """DETECT + ANALYZE: cross-source issues, each with a proposed manual fix."""
     issues = []
@@ -697,9 +725,13 @@ def detect_issues(data: dict) -> list:
         add("WARN", "mq-mcp", f"orchestration contract: {match.group(2)} checks failed", "mq-agent mcp status --json",
             "mq-mcp's validate_orchestration_contract reports failing checks; see MCP Services > Compatibility.",
             "mq-agent mcp status --json")
-    if (data.get("inbox") or {}).get("error"):
+    exports = get(data, "exports")
+    if exports:
+        export_issues(exports, add)
+    # A rejected bundle already explains a failing inbox read; anything else does not.
+    if (data.get("inbox") or {}).get("error") and not (exports and not exports.get("consumer_ready")):
         add("STALE", "mqobsidian", "promotion inbox: " + data["inbox"]["error"][:60], "mq-agent obsidian inbox list --json",
-            "mqobsidian's canonical inbox export is older than its source; candidates may be missing.",
+            "mq-agent could not list promotion candidates from mqobsidian's canonical export; see the error.",
             None, verify="mq-agent obsidian inbox list --json")
     if data.get("ollama") and not data["ollama"].get("ok"):
         add("WARN", "ollama", "local Ollama API unreachable", "GET 127.0.0.1:11434/api/version",
