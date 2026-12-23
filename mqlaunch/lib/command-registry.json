@@ -2029,6 +2029,56 @@
       "local_role": "host-operation"
     },
     {
+      "name": "export-refresh",
+      "aliases": [],
+      "namespace": null,
+      "summary": "Opt-in LaunchAgent that keeps mqobsidian exports fresh",
+      "owner": "macos-scripts",
+      "safety": "local-write",
+      "output_modes": [
+        "human"
+      ],
+      "json": false,
+      "interactive": false,
+      "compat_only": false,
+      "delegates_to": null,
+      "unknown_subcommand": "reject",
+      "subcommands": [
+        {
+          "name": "status",
+          "aliases": [],
+          "summary": "Show the LaunchAgent and mq-agent obsidian exports status"
+        },
+        {
+          "name": "install",
+          "aliases": [],
+          "summary": "Install and load the agent; refreshes now and every interval"
+        },
+        {
+          "name": "enable",
+          "aliases": [],
+          "summary": "Load an installed agent again"
+        },
+        {
+          "name": "disable",
+          "aliases": [],
+          "summary": "Unload and keep off across logins; keeps the plist"
+        },
+        {
+          "name": "uninstall",
+          "aliases": [],
+          "summary": "Unload and remove the plist; keeps all exports"
+        },
+        {
+          "name": "run",
+          "aliases": [],
+          "summary": "Refresh mqobsidian exports once now"
+        }
+      ],
+      "operator_surface": false,
+      "local_role": "host-operation"
+    },
+    {
       "name": "verify-changes",
       "aliases": [],
       "namespace": "agent",

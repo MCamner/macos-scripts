@@ -962,6 +962,28 @@ here deletes follow-up tasks. launchd skips firings while the Mac sleeps and
 does not catch up on wake. Errors go to `~/Library/Logs/mq/follow-up.err.log`.
 An unknown verb exits `2`.
 
+### Export refresh scheduler
+
+```bash
+mqlaunch export-refresh                  # same as status
+mqlaunch export-refresh status           # LaunchAgent state + mq-agent obsidian exports status
+mqlaunch export-refresh install          # write and load se.mq.export-refresh (default 6 h)
+mqlaunch export-refresh install --interval 10800  # every 3 h (3600-43200 s)
+mqlaunch export-refresh disable          # unload and keep off across logins; plist stays
+mqlaunch export-refresh enable           # load the installed plist again
+mqlaunch export-refresh uninstall        # unload and remove the plist
+mqlaunch export-refresh run              # one refresh in the foreground
+```
+
+The LaunchAgent runs `mq-agent obsidian exports refresh --confirm`, which asks
+mqobsidian to rebuild, validate and publish its canonical export bundle. Its
+consumers reject a bundle older than one day (`max_manifest_age_seconds`), so
+the interval is capped at 12 hours. The job also refreshes once when it loads
+(install, enable, login). A failed rebuild keeps the previous bundle; nothing
+here deletes exports. launchd skips firings while the Mac sleeps and does not
+catch up on wake. Each run's result goes to `~/Library/Logs/mq/export-refresh.log`.
+An unknown verb exits `2`.
+
 ---
 
 ## Environment variables

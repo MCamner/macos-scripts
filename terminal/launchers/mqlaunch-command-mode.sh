@@ -60,7 +60,7 @@ nearest_cli_command() {
 
   printf '%s\n' \
     about agent architecture ask auth brain bundle check comfyui commands demo dev doctor \
-    feedback excalidraw fix flow focus follow-up ghost git guard hal help index learn mc mcp-status \
+    export-refresh feedback excalidraw fix flow focus follow-up ghost git guard hal help index learn mc mcp-status \
     memory netpulse network next notes obsidian palette perf release release-check \
     repo-health repos review risk-review route scan selftest skills srm stack system \
     theme tools ui version workflows workspace | awk -v target="$unknown" '
@@ -108,6 +108,9 @@ print_namespace_help() {
   case "${1:-}" in
     follow-up)
       "$BASE_DIR/automation/follow-up/follow-up-schedule.sh" help
+      ;;
+    export-refresh)
+      "$BASE_DIR/automation/export-refresh/export-refresh-schedule.sh" help
       ;;
     auth)
       cat <<'HELP'
@@ -369,7 +372,7 @@ dispatch_cli_command() {
   # path and opened the interactive menu, which never returned without a
   # terminal.
   case "$namespace" in
-    agent|auth|dev|follow-up|git|hal|obsidian|release|repos|skills|srm|stack|system)
+    agent|auth|dev|export-refresh|follow-up|git|hal|obsidian|release|repos|skills|srm|stack|system)
       case "$sub" in
         -h|--help|help)
           if [[ $# -ne 2 ]]; then
@@ -444,6 +447,24 @@ dispatch_cli_command() {
           ;;
         *)
           "$BASE_DIR/automation/follow-up/follow-up-schedule.sh" help >&2
+          return 2
+          ;;
+      esac
+      ;;
+
+    export-refresh)
+      # Owner of the bundle is mqobsidian, reached through mq-agent; this only
+      # manages the launchd agent. Unknown words are rejected, never forwarded.
+      case "$sub" in
+        ""|status|install|enable|disable|uninstall|run)
+          shift
+          [[ $# -gt 0 ]] && shift
+          "$BASE_DIR/automation/export-refresh/export-refresh-schedule.sh" "$sub" "$@"
+          command_status=$?
+          return "$command_status"
+          ;;
+        *)
+          "$BASE_DIR/automation/export-refresh/export-refresh-schedule.sh" help >&2
           return 2
           ;;
       esac
