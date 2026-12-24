@@ -103,6 +103,11 @@ printf '%s "$title" "Dev" "$width" "$panel_color"\n' "$fn" > "$WORK/panel1.sh"
 [[ "$(extract_meta "$WORK/panel1.sh")" == "Dev" ]] \
   || fail "panel label fallback was not used: '$(extract_meta "$WORK/panel1.sh")'"
 
+# The breadcrumb form of the same call mixes literal text and a variable.
+printf '%s "MQlaunch / Dev / $title" "Dev" "$width" "$panel_color"\n' "$fn" > "$WORK/panel2.sh"
+[[ "$(extract_meta "$WORK/panel2.sh")" == "Dev" ]] \
+  || fail "breadcrumb panel label was not used: '$(extract_meta "$WORK/panel2.sh")'"
+
 # mqlaunch-command-mode prints help for every namespace. The usage rule took
 # whichever came first, so the page described the whole dispatcher as
 # "Usage: mqlaunch auth <command> [args]". Several different usage lines mean
@@ -134,6 +139,33 @@ offenders="$(awk -F'|' '/^\| `/ && $3 ~ /\$/ { print $2 $3 }' "$generated")"
   exit 1
 }
 
+# A wiki page resolves `../path` to github.com/<repo>/path, which is a 404. Every
+# row must link to the file on main, and the target must exist in this tree.
+# An unescaped pipe in a cell splits the row, and a bare `<command>` is dropped
+# from the rendered page as an unknown HTML tag.
+python3 - "$generated" "$ROOT" <<'PY' || fail "generated table rows are malformed"
+import os, re, sys
+
+page, root = sys.argv[1:]
+prefix = "https://github.com/MCamner/macos-scripts/blob/main/"
+rows = [l for l in open(page, encoding="utf-8").read().splitlines() if l.startswith("| `")]
+bad = [] if rows else ["no table rows at all"]
+for row in rows:
+    cells = re.split(r"(?<!\\)\|", row)[1:-1]
+    if len(cells) != 4:
+        bad.append(f"{len(cells)} cells instead of 4: {row}")
+        continue
+    if "<" in cells[1]:
+        bad.append(f"raw < in description: {row}")
+    link = re.search(r"\]\(([^)]+)\)", cells[3])
+    if not link or not link[1].startswith(prefix):
+        bad.append(f"link does not point at main: {row}")
+    elif not os.path.isfile(os.path.join(root, link[1][len(prefix):])):
+        bad.append(f"link target does not exist: {row}")
+print("\n".join(bad[:10]), file=sys.stderr)
+sys.exit(bool(bad))
+PY
+
 grep -Fq 'mq-ui' "$generated" || fail "generated page lost the mq-ui rows entirely"
 
 # Boxing the six standalone menus (#323, #324, #328) put a
@@ -144,6 +176,7 @@ while IFS='|' read -r script want; do
   got="$(awk -F'|' -v s=" \`$script\` " '$2 == s { gsub(/^ +| +$/, "", $3); print $3 }' "$generated")"
   [[ "$got" == "$want" ]] || fail "$script is described as '$got', expected '$want'"
 done <<'ROWS'
+mq-dev-menu|Dev
 brew-check|HOMEBREW HEALTH CHECK
 cleanup|MACOS CLEANUP TOOL
 env-snap|ENVIRONMENT SNAPSHOT
