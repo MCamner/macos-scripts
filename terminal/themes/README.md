@@ -43,7 +43,7 @@ mqlaunch theme-macos
 Check current theme:
 
 ```bash
-mqlaunch theme-current
+mqlaunch theme current
 ```
 
 Reset the launcher-managed theme lines from `.zshrc`:

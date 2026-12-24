@@ -326,13 +326,11 @@ The repo assistant uses Semantic Repository Memory by default:
 MQ_REPO_VECTOR_STORE_ID=vs_your_repo_store_id
 ```
 
-Query a specific Semantic Repository Memory store with the Responses API:
+Search semantic memory through `mq-agent`:
 
 ```bash
 mqlaunch srm inspect
-mqlaunch srm ask "what repo is indexed here?"
-SRM_VECTOR_STORE_ID=vs_your_semantic_memory_store_id \
-  mqlaunch srm search "vector store upload flow"
+mqlaunch srm search "vector store upload flow"
 ```
 
 Start an interactive session with Atlas — a senior systems engineer

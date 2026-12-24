@@ -69,6 +69,14 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+* The wiki Command-Reference links each script to its file on `main`; the
+  relative links it published returned 404. Descriptions containing `|` or
+  `<command>` render intact, and the Dev menu keeps its description.
+
+* `docs/COMMANDS.md` states the registry's current command counts and describes
+  `srm` as delegated to mq-agent. `SRM_VECTOR_STORE_ID`, which nothing reads, is
+  gone from the docs, and `MQ_MENU_STYLE` is listed.
+
 * Result cards report the action's real duration. `Time:` was computed from a
   clock that restarts in each process on macOS, so it showed start-up noise
   such as `0.0 s` or `-0.1 s`.

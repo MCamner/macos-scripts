@@ -9,7 +9,15 @@ Current version: 2.9.0
 An optional mongoTerminal-inspired panel layout for the System, Dev and Agent
 submenus is implemented behind `MQ_MENU_STYLE=mongo`; the classic layout stays the
 default. It is in operator testing and no release version is reserved. See
-[the pilot guide](docs/MONGO_MENU_PILOT.md). v2.9.0 schedules mq-agent's
+[the pilot guide](docs/MONGO_MENU_PILOT.md).
+
+Also on main and unreleased: `mqlaunch export-refresh` schedules mqobsidian's
+export refresh through launchd (#348), Dashboard 2.0 warns before that bundle
+goes stale (#349) and refreshes its sources on separate schedules (#342), and
+submenus share breadcrumbs, Back/Exit navigation and result cards (#340, #342).
+The full list is under Unreleased in [CHANGELOG.md](CHANGELOG.md).
+
+v2.9.0 schedules mq-agent's
 follow-up watcher through launchd and makes the agent menu's release check
 run each repo's gate. v2.8.1 corrected the wiki descriptions of the boxed
 menus. v2.8.0 starts and stops ComfyUI from mqlaunch, quits apps from the
@@ -47,7 +55,8 @@ mqlaunch document, with no cross-repo compatibility promise. See
 
 ## UX pilot — mongoTerminal-inspired submenu layout
 
-Status: System and Dev pilot recorded for operator testing, 2026-12-17.
+Status: System and Dev pilot recorded for operator testing, 2026-12-17; Agent
+added 2026-12-22 (#344).
 User confirmed functionality and requested a local commit; classic stays default.
 Owner: `macos-scripts`
 Release: Unassigned; no version number reserved
@@ -224,9 +233,9 @@ letter/multi-digit choices and cached skill browsing. Effectful maintenance,
 signal, theme, edit and model operations are stubbed in menu tests; the tools'
 own confirmation and behaviour tests remain in place.
 
-Checkpoint: System/Dev is recorded for continued hands-on testing. Local commit
-only; publishing, release version, Agent rollout and any default-layout change
-remain separate decisions.
+Checkpoint: System/Dev is recorded for continued hands-on testing. The pilot is
+merged to main (#343) and Agent followed (#344); release version and any
+default-layout change remain separate decisions.
 
 ## Product boundary
 
