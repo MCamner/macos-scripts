@@ -37,7 +37,6 @@ tools/scripts/
 ├── port-scan.sh             # local TCP port listener scan
 ├── vault-scan.sh            # scan for secrets / config issues
 ├── system-check.sh          # basic system validation
-├── srm.sh                   # Semantic Repository Memory assistant
 ├── create-debug-bundle.sh   # generate debug snapshot
 ├── document-functions.sh    # add comments above shell functions
 ├── brew-check.sh            # Homebrew health dashboard
@@ -45,7 +44,6 @@ tools/scripts/
 ├── focus.sh                 # Pomodoro focus timer with notifications
 ├── env-snap.sh              # environment snapshots (PATH, env, git, disk)
 ├── blackout.sh              # experimental focus / screen effect tool
-├── mqlaunch_desktop.sh      # desktop integration
 ├── test-*.sh                # test scripts
 ├── netpulse.sh              # network latency + WiFi diagnostic
 └── README.md
@@ -64,7 +62,6 @@ tools/scripts/
 | `port-scan.sh` | Network | 🟢 Stable | Local TCP port listener scan |
 | `vault-scan.sh` | Security | 🟢 Stable | Scan for secrets / config issues |
 | `system-check.sh` | Diagnostics | 🟢 Stable | Basic system validation |
-| `srm.sh` | AI / Repo memory | 🟡 Beta | Query SRM vector store |
 | `create-debug-bundle.sh` | Support | 🟢 Stable | Generate debug snapshot |
 | `document-functions.sh` | Maintenance | 🟡 Beta | Add function comments |
 | `brew-check.sh` | Maintenance | 🟢 Stable | Homebrew health dashboard |
@@ -73,7 +70,6 @@ tools/scripts/
 | `env-snap.sh` | Observability | 🟡 Beta | Environment snapshots |
 | `netpulse.sh` | Observability | 🟡 Beta | Network latency + WiFi diagnostic |
 | `blackout.sh` | UX / Experimental | 🔴 Experimental | Focus effect tool |
-| `mqlaunch_desktop.sh` | Integration | 🟡 Beta | Desktop helper |
 | `test-*.sh` | Testing | 🟢 Stable | Test and validation scripts |
 
 ---

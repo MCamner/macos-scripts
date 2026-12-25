@@ -8,6 +8,8 @@ set -euo pipefail
 BASE_DIR="${MACOS_SCRIPTS_HOME:-$HOME/macos-scripts}"
 WIKI_DIR="$HOME/macos-scripts.wiki"
 OUTPUT="$WIKI_DIR/Command-Reference.md"
+# Absolute, because a wiki page resolves `../path` to github.com/<repo>/path.
+BLOB_URL="https://github.com/MCamner/macos-scripts/blob/main"
 
 # ── helpers ────────────────────────────────────────────────────────────────
 
@@ -42,10 +44,10 @@ extract_meta() {
   accept_title "$title" && { printf '%s' "$title"; return; }
 
   # 2b. Panel label. A menu that draws every panel through
-  # `surface_panel_header "$title" "Dev"` has no literal title, but the second
-  # argument names the menu.
-  title=$(grep -m1 -E 'surface_panel_header "\$[^"]*" "[^"$]+"' "$file" 2>/dev/null \
-    | sed -E 's/.*surface_panel_header "\$[^"]*" "([^"$]+)".*/\1/' | xargs || true)
+  # `surface_panel_header "MQlaunch / Dev / $title" "Dev"` has no literal title,
+  # but the second argument names the menu.
+  title=$(grep -m1 -E 'surface_panel_header "[^"]*\$[^"]*" "[^"$]+"' "$file" 2>/dev/null \
+    | sed -E 's/.*surface_panel_header "[^"]*\$[^"]*" "([^"$]+)".*/\1/' | xargs || true)
   accept_title "$title" && { printf '%s' "$title"; return; }
 
   # 3. Banner line (-- SOMETHING --), as printed by printf/echo in the script's
@@ -126,7 +128,12 @@ while IFS= read -r file; do
   desc=$(extract_meta "$file")
   usage=$(extract_usage "$file")
 
-  row="| \`$name\` | ${desc:-—} | \`${usage:-—}\` | [\`$rel\`](../$rel) |"
+  # A bare pipe splits the table cell; GitHub drops `<command>` as unknown HTML.
+  # sed rather than ${var//}: bash 5.2 and 3.2 treat `&` and `\` differently there.
+  desc=$(printf '%s' "$desc" | sed -e 's/|/\\|/g' -e 's/</\&lt;/g')
+  usage=$(printf '%s' "$usage" | sed -e 's/|/\\|/g')
+
+  row="| \`$name\` | ${desc:-—} | \`${usage:-—}\` | [\`$rel\`]($BLOB_URL/$rel) |"
   cat_rows["$category"]+="$row"$'\n'
 
 done < <(find "$BASE_DIR" -name '*.sh' -not -path '*/.git/*' | sort)

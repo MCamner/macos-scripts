@@ -34,9 +34,9 @@ terminal/
 ## Optional menu layout
 
 The [menu pilot](../docs/MONGO_MENU_PILOT.md) adds arrow-key selection, contextual
-details and a fixed COMMAND area to System, Dev and their linked menus. Enable
-it with `MQ_MENU_STYLE=mongo mqlaunch system` or `MQ_MENU_STYLE=mongo mqlaunch dev`;
-classic remains the default.
+details and a fixed COMMAND area to System, Dev, Agent and their linked menus.
+Enable it with `MQ_MENU_STYLE=mongo` before `mqlaunch system`, `mqlaunch dev` or
+`mqlaunch agent`; classic remains the default.
 
 ## Recommended entrypoints
 
