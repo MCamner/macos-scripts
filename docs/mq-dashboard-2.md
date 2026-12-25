@@ -122,6 +122,10 @@ Rules the views enforce, each covered by `tests/test_mq_dashboard.py`:
   commit on GitHub, not this machine's install; Repositories > Provenance shows
   the local layers.
 * OpenAI stays UNTESTED until the operator runs the explicit test.
+* Automation shows a successful exit only for code `0`; a job that has never
+  exited remains neutral. Schedule labels distinguish hourly and daily jobs.
+  Next-run predictions cover explicit minutes with an optional hour; other
+  calendar forms and invalid times show `see plist` rather than a guessed time.
 * The Security card counts dangerous MCP tools, permission-class violations
   reported by mq-mcp's orchestration contract, and an auth mismatch between the
   process environment and the Keychain. It is not a full security audit.
