@@ -526,6 +526,53 @@ read -r finished
             t.finish(exited=True)
             self.assertNotIn(b'FINISHED:', t.output)
 
+    def test_interrupt_pending_during_blocking_read(self):
+        # Ctrl-C while a frame is drawn can land between Python's last signal
+        # check and the read, and then waited for the next key. Signalling
+        # another thread gives the same state every time: Python has the signal,
+        # but the main thread's read is not interrupted.
+        code = r'''
+import curses, signal, sys, threading, time
+sys.path.insert(0, 'ui/terminal-ui')
+import mq_panel_menu as panel
+panel.render = lambda state, width, height: (['READY'] + [''] * (height - 1), 0)
+def interrupt():
+    time.sleep(1)
+    signal.pthread_kill(threading.get_ident(), signal.SIGINT)
+threading.Thread(target=interrupt, daemon=True).start()
+try:
+    curses.wrapper(panel.interact, None)
+except KeyboardInterrupt:
+    print('INTERRUPTED')
+'''
+        t = Terminal([sys.executable, '-c', code])
+        self.addCleanup(t.close)
+        t.expect('READY')
+        t.expect('INTERRUPTED')
+        t.finish(exited=True)
+
+    def test_read_error_is_not_mistaken_for_an_idle_timeout(self):
+        # An idle timeout keeps waiting; an immediate error must reach the
+        # caller, which falls back to the classic menu, instead of spinning.
+        class Screen:
+            calls = 0
+            def getmaxyx(self):
+                return 24, 80
+            def get_wch(self):
+                self.calls += 1
+                if self.calls < 3:
+                    time.sleep(panel.KEY_WAIT_MS / 1000)
+                raise curses.error('no input')
+            def __getattr__(self, name):
+                return lambda *args: None
+        screen = Screen()
+        with patch.object(panel, 'render', lambda *args: ([''] * 24, 0)), \
+                patch.object(panel.curses, 'curs_set'), \
+                patch.dict(os.environ, NO_COLOR='1'), \
+                self.assertRaises(curses.error):
+            panel.interact(screen, None)
+        self.assertEqual(screen.calls, 3)
+
     def test_direct_performance_back_and_renderer_failure(self):
         for shell in ('/bin/bash', '/bin/zsh'):
             body = self.body.replace('open_system_menu\nprintf', 'open_performance_menu\nprintf')

@@ -69,6 +69,9 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+* Ctrl-C in the optional panel layout works while the menu is being drawn. It
+  could stay pending until the next key press.
+
 * The wiki Command-Reference links each script to its file on `main`; the
   relative links it published returned 404. Descriptions containing `|` or
   `<command>` render intact, and the Dev menu keeps its description.
