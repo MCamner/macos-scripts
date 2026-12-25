@@ -1441,16 +1441,28 @@ def _gh_compat(data, ui):
                 cols, rows, lambda r: [kv("Releases", ", ".join(x["tagName"] for x in r.get("releases") or []) or "none")])
 
 
+def _simple_calendar(calendar):
+    """Only predict schedules with an explicit minute and optional hour."""
+    entries = calendar if isinstance(calendar, list) else [calendar]
+    for entry in entries:
+        if not isinstance(entry, dict) or set(entry) - {"Hour", "Minute"} or "Minute" not in entry:
+            return None
+        for key, limit in (("Hour", 23), ("Minute", 59)):
+            if key in entry and (type(entry[key]) is not int or not 0 <= entry[key] <= limit):
+                return None
+    return entries
+
+
 def next_run(calendar, now: datetime | None = None) -> str:
     """Next StartCalendarInterval occurrence for Hour/Minute entries."""
     if not calendar:
         return "-"
     now = now or datetime.now()
-    entries = calendar if isinstance(calendar, list) else [calendar]
+    entries = _simple_calendar(calendar)
+    if entries is None:
+        return "see plist"
     candidates = []
     for entry in entries:
-        if set(entry) - {"Hour", "Minute"}:
-            return "see plist"
         at = now.replace(hour=entry.get("Hour", now.hour), minute=entry.get("Minute", 0), second=0, microsecond=0)
         if at <= now:
             at += timedelta(days=1) if "Hour" in entry else timedelta(hours=1)
@@ -1460,9 +1472,13 @@ def next_run(calendar, now: datetime | None = None) -> str:
 
 def schedule_text(job: dict) -> str:
     if job.get("calendar"):
-        entries = job["calendar"] if isinstance(job["calendar"], list) else [job["calendar"]]
-        return "daily " + ",".join(f"{e.get('Hour', '*'):02}:{e.get('Minute', 0):02}" if isinstance(e.get("Hour"), int)
-                                   else f"*:{e.get('Minute', 0):02}" for e in entries)
+        entries = _simple_calendar(job["calendar"])
+        if entries is None:
+            return "see plist"
+        times = [f"{e['Hour']:02}:{e['Minute']:02}" if "Hour" in e else f"*:{e['Minute']:02}" for e in entries]
+        frequency = "daily " if all("Hour" in e for e in entries) else (
+            "hourly " if all("Hour" not in e for e in entries) else "calendar ")
+        return frequency + ",".join(times)
     if job.get("interval"):
         return f"every {job['interval']}s"
     if job.get("keep_alive"):
@@ -1474,15 +1490,17 @@ def _auto_rows(data):
     cols = [Col("Job", 26), Col("Schedule", 18, 1), Col("State", 12), Col("Last exit", 14), Col("Next run", 12, 2)]
     rows = []
     for j in get(data, "jobs") or []:
-        code = str(j.get("last_exit") or "-")
-        kind = "pass" if code in ("0", "(never exited)") else ("muted" if code in ("-", "143") else "fail")
+        value = j.get("last_exit")
+        code = "-" if value is None or value == "" else str(value)
+        kind = "pass" if code == "0" else ("muted" if code in ("-", "143", "(never exited)") else "fail")
         rows.append(([S(j["label"]), S(schedule_text(j), "muted"), St(j["state"].upper()), S(code, kind),
                       S(next_run(j.get("calendar")), "muted")], j))
     return cols, rows
 
 
 def _job_detail(j):
-    return [kv("Program", j.get("program")), kv("Runs", j.get("runs")), kv("Loaded", j.get("loaded")),
+    return [kv("Schedule", schedule_text(j)), kv("Next run", next_run(j.get("calendar"))),
+            kv("Program", j.get("program")), kv("Runs", j.get("runs")), kv("Loaded", j.get("loaded")),
             kv("Run at load", j.get("run_at_load")), kv("stdout", j.get("stdout")), kv("stderr", j.get("stderr"))]
 
 

@@ -549,6 +549,34 @@ class Formatting(unittest.TestCase):
         self.assertEqual(views.next_run({"Hour": 8, "Minute": 0}, now), "10-18 08:00")
         self.assertEqual(views.next_run({"Weekday": 1, "Hour": 8}, now), "see plist")
 
+    def test_schedule_labels_distinguish_hourly_daily_and_complex(self):
+        self.assertEqual(views.schedule_text({"calendar": {"Minute": 15}}), "hourly *:15")
+        self.assertEqual(views.schedule_text({"calendar": {"Hour": 8, "Minute": 0}}), "daily 08:00")
+        for calendar in ({"Weekday": 1, "Hour": 8}, {"Hour": 8}, {"Hour": 25, "Minute": 0},
+                         {"Minute": "15"}, [None], "invalid"):
+            with self.subTest(calendar=calendar):
+                self.assertEqual(views.schedule_text({"calendar": calendar}), "see plist")
+                self.assertEqual(views.next_run(calendar), "see plist")
+
+    def test_hourly_next_run_rolls_over(self):
+        self.assertEqual(views.next_run({"Minute": 15}, datetime(2026, 12, 31, 23, 30)), "01-01 00:15")
+
+    def test_job_details_keep_schedule_when_columns_are_hidden(self):
+        job = fixture()["jobs"]["data"][1]
+        lines = [views.text_of(line) for line in views._job_detail(job)]
+        self.assertIn("Schedule              daily 08:00,20:00", lines)
+        self.assertTrue(any(line.startswith("Next run ") for line in lines))
+
+    def test_automation_exit_codes_preserve_zero_and_unknown(self):
+        for code, expected, kind in ((0, "0", "pass"), ("0", "0", "pass"),
+                                     (None, "-", "muted"), ("", "-", "muted"),
+                                     ("(never exited)", "(never exited)", "muted"), (1, "1", "fail")):
+            with self.subTest(code=code):
+                data = fixture()
+                data["jobs"]["data"][0]["last_exit"] = code
+                _, rows = views._auto_rows(data)
+                self.assertEqual(rows[0][0][3], (expected, kind))
+
     def test_parse_time_variants(self):
         for value in ("2026-10-15T10:02:34.792776437+02:00", "2026-10-16T19:00:00Z", "2026-10-16T19:00:00.03Z"):
             self.assertIsNotNone(views.parse_time(value), value)
