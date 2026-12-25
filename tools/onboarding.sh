@@ -22,7 +22,7 @@ main() {
   print_line "Recommended first commands:"
   print_line "  mqlaunch demo"
   print_line "  mqlaunch theme"
-  print_line "  mqlaunch theme-current"
+  print_line "  mqlaunch theme current"
   print_line "  mqlaunch dev"
   print_line ""
   print_line "Theme:"
