@@ -10,6 +10,7 @@ import re
 import signal
 import sys
 import textwrap
+import time
 from pathlib import Path
 
 
@@ -346,8 +347,12 @@ def render(state, width, height):
     return [line[:limit] for line in lines], selected_row
 
 
+KEY_WAIT_MS = 250
+
+
 def interact(screen, state):
     screen.keypad(True)
+    screen.timeout(KEY_WAIT_MS)
     normal = green = cyan = 0
     coloured = not os.environ.get('NO_COLOR') and curses.has_colors()
     if coloured:
@@ -385,7 +390,17 @@ def interact(screen, state):
             except curses.error:
                 pass
         screen.refresh()
-        choice = state.feed(screen.get_wch())
+        # A signal that lands after Python's last check but before the blocking
+        # read stays pending until the next key. A bounded wait lets it through.
+        while True:
+            started = time.monotonic()
+            try:
+                key = screen.get_wch()
+                break
+            except curses.error:
+                if time.monotonic() - started < KEY_WAIT_MS / 2000:
+                    raise  # A real read error, not an idle timeout.
+        choice = state.feed(key)
         if choice is not None:
             return choice
 
