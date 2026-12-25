@@ -14,7 +14,10 @@ set -euo pipefail
 #
 #   docs/COMMANDS.md   "Complete command listing" — coverage required in both
 #                      directions. Every command has a documented name or alias,
-#                      and every documented word dispatches.
+#                      and every documented word dispatches. The command counts
+#                      and the list of unadvertised commands in its prose must
+#                      match the registry too: they went from 76 to 86 commands
+#                      unnoticed while only the names were checked.
 #   mqlaunch help      curated, but no longer by whoever last edited the text.
 #                      The registry's `operator_surface` field decides what is
 #                      advertised, so help must show exactly the public
@@ -175,6 +178,62 @@ def advertised_groups(path):
     return groups
 
 
+NUMBER_WORDS = ("zero one two three four five six seven eight nine ten eleven "
+                "twelve thirteen fourteen fifteen sixteen").split()
+
+
+def count_failures(path, commands):
+    """Compare the counts written in the reference with the registry.
+
+    Each pattern must match exactly once. A sentence that is reworded so its
+    number can no longer be found fails too, instead of leaving it unchecked.
+    """
+    text = open(path, encoding="utf-8").read()
+    public = [c for c in commands if c["operator_surface"]]
+    local = [c for c in commands if c["owner"] == "macos-scripts"]
+    owner_of = {c["namespace"]: c["owner"] for c in public}
+    unlabelled = [n for n, owner in owner_of.items() if owner == "macos-scripts"]
+    expected = [
+        ("all commands", r"all (\w+) commands", len(commands)),
+        ("public commands", r"show the (\w+) that\s+are\s+public", len(public)),
+        ("local commands", r"For the (\w+) owned\s+by\s+`macos-scripts`", len(local)),
+        ("unadvertised commands", r"The (\w+) that help stays quiet",
+         len(commands) - len(public)),
+        ("unlabelled headings", r"on (\w+) of \w+ headings", len(unlabelled)),
+        ("help headings", r"on \w+ of (\w+) headings", len(owner_of)),
+    ]
+    for role in ("terminal-ux", "host-operation", "thin-entrypoint"):
+        expected.append((f"{role} commands",
+                         rf"(?m)^\| `{role}` \|.*\| (\w+) \|$",
+                         sum(c.get("local_role") == role for c in local)))
+
+    failures = []
+    for label, pattern, want in expected:
+        found = re.findall(pattern, text)
+        if len(found) != 1:
+            failures.append(f"count of {label}: expected one statement in "
+                            f"docs/COMMANDS.md, found {len(found)}")
+            continue
+        word = found[0]
+        got = NUMBER_WORDS.index(word) if word in NUMBER_WORDS else word
+        if str(got) != str(want):
+            failures.append(f"count of {label}: docs/COMMANDS.md says {word}, "
+                            f"the registry has {want}")
+
+    section = re.search(r"that help stays quiet.*?\n\n(.*?)\n\n", text, re.S)
+    # Parentheses hold the advertised spelling, not another hidden command.
+    bullets = re.sub(r"\([^)]*\)", "", section.group(1)) if section else ""
+    listed = set(re.findall(r"`([a-z][a-z0-9-]*)`", bullets))
+    hidden = {c["name"] for c in commands} - {c["name"] for c in public}
+    if listed != hidden:
+        failures.append("unadvertised commands listed in docs/COMMANDS.md differ "
+                        "from the registry — missing: "
+                        + (" ".join(sorted(hidden - listed)) or "none")
+                        + "; extra: "
+                        + (" ".join(sorted(listed - hidden)) or "none"))
+    return failures
+
+
 def main():
     registry = json.load(open(sys.argv[1], encoding="utf-8"))
     commands = registry["commands"]
@@ -196,7 +255,7 @@ def main():
     palette = palette_words(sys.argv[4])
     index = advertised_words(sys.argv[5], indent=r" {1,2}")
 
-    failures = []
+    failures = count_failures(sys.argv[2], commands)
 
     # Same list, two renderings. Set difference rather than a text diff: the
     # index adds a banner and a footer, so the two captures are not meant to be
@@ -355,7 +414,7 @@ if grep -q $'\033' "$run_dir/index.txt"; then
 fi
 printf '  ok: %s bytes\n' "$(wc -c <"$run_dir/index.txt" | tr -d ' ')"
 
-echo "[5/7] every command is documented, nothing documented is a ghost, and the two curated surfaces agree"
+echo "[5/7] every command is documented, nothing documented is a ghost, counts match, and the two curated surfaces agree"
 python3 "$run_dir/consumers.py" "$REGISTRY" "$DOCS" "$run_dir/help.txt" \
   "$LAUNCHER" "$run_dir/index.txt"
 
@@ -496,7 +555,40 @@ fixture_help_deprecated = run_dir / "help-deprecated.txt"
 fixture_help_deprecated.write_text(
     help_text + f"\n  mqlaunch {hit}  the retired spelling\n", encoding="utf-8")
 
+# 5. Every count in the reference, made wrong one at a time, and a command
+# dropped from the unadvertised list.
+docs_text = pathlib.Path(docs_path).read_text(encoding="utf-8")
+stale_docs = []
+for label, pattern in (
+    ("all commands", r"(all )\w+( commands)"),
+    ("public commands", r"(show the )\w+( that)"),
+    ("local commands", r"(For the )\w+( owned)"),
+    ("unadvertised commands", r"(The )\w+( that help stays quiet)"),
+    ("unlabelled headings", r"(on )\w+( of \w+ headings)"),
+    ("help headings", r"(on \w+ of )\w+( headings)"),
+    ("terminal-ux commands", r"(?m)^(\| `terminal-ux` .*\| )\w+( \|)$"),
+    ("host-operation commands", r"(?m)^(\| `host-operation` .*\| )\w+( \|)$"),
+    ("thin-entrypoint commands", r"(?m)^(\| `thin-entrypoint` .*\| )\w+( \|)$"),
+):
+    changed, hits = re.subn(pattern, r"\g<1>999\g<2>", docs_text)
+    if hits != 1:
+        sys.exit(f"fixture for the count of {label} matched {hits} times")
+    stale_docs.append((f"a stale count of {label}", changed,
+                       f"count of {label}: docs/COMMANDS.md says 999"))
+changed, hits = re.subn(r"`comfyui`,\s+`repl`", "`repl`", docs_text)
+if hits != 1:
+    sys.exit(f"fixture for the unadvertised list matched {hits} times")
+stale_docs.append(("a command missing from the unadvertised list", changed,
+                   "missing: comfyui; extra: none"))
+stale_cases = []
+for number, (label, changed, reason) in enumerate(stale_docs):
+    fixture = run_dir / f"docs-stale-{number}.md"
+    fixture.write_text(changed, encoding="utf-8")
+    stale_cases.append((label, [checker, registry_path, str(fixture), help_txt,
+                                launcher_path, index_txt], reason))
+
 for label, args, reason in (
+    *stale_cases,
     ("an undocumented command",
      [checker, str(fixture_registry), docs_path, help_txt, launcher_path, index_txt],
      "neither name nor alias in docs/COMMANDS.md"),
@@ -524,8 +616,8 @@ for label, args, reason in (
     if reason not in result.stderr.decode():
         sys.exit(f"{label} failed for the wrong reason:\n"
                  + result.stderr.decode())
-print("  ok: all four consumers are checked, and each of the five drifts "
-      "is detected for its own reason")
+print("  ok: all four consumers are checked, and each of the "
+      f"{len(stale_cases) + 5} drifts is detected for its own reason")
 PY
 
 bash -n "$0"
