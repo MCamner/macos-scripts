@@ -28,6 +28,8 @@ These scripts are designed to be:
 
 ## 📦 Contents
 
+The main tools. See [More scripts](#more-scripts) for the rest.
+
 ```text
 tools/scripts/
 ├── doctor.sh                # environment readiness check
@@ -71,6 +73,66 @@ tools/scripts/
 | `netpulse.sh` | Observability | 🟡 Beta | Network latency + WiFi diagnostic |
 | `blackout.sh` | UX / Experimental | 🔴 Experimental | Focus effect tool |
 | `test-*.sh` | Testing | 🟢 Stable | Test and validation scripts |
+
+### More scripts
+
+These are not rated in the table above. "Used by" names what starts the script.
+
+#### Commands
+
+| Script | Used by | Description |
+| --- | --- | --- |
+| `ask.sh` | `mqlaunch ask` | Answer a question about the repo with OpenAI |
+| `auth.sh` | `mqlaunch auth` | Compare Keychain and process credentials, or test OpenAI access |
+| `chat.sh` | `mqlaunch chat` | AI chat with memory of the conversation |
+| `comfyui.sh` | `mqlaunch comfyui` | Start, stop and check ComfyUI on the MQ-AI drive |
+| `excalidraw.sh` | `mqlaunch excalidraw` | Start the local Excalidraw frontend and AI proxy, then open it |
+| `fix.sh` | `mqlaunch fix` | Get shell commands for an error or task from OpenAI |
+| `hal-terminal-guide.sh` | `mqlaunch apps` | HAL terminal guide |
+| `markdownlint.sh` | `mqlaunch markdownlint` | Lint Markdown in the current repo |
+| `mq-repos.py` | `mqlaunch repos` | Inspect the local MQ repositories |
+| `mq-skills.py` | `mqlaunch skills` | Audit, validate, browse and scaffold MQ skills |
+| `next.sh` | `mqlaunch next` | Show the single next action |
+| `ollama-document-review.py` | `mqlaunch ollama-review` | Suggest comment and docstring improvements with a local model; changes no files |
+| `pulse.sh` | `mqlaunch pulse` | Read-only operator cockpit |
+| `scan.sh` | `mqlaunch scan` | CPU and memory scan |
+
+#### Menu actions and helpers
+
+| Script | Used by | Description |
+| --- | --- | --- |
+| `git-restore-to-base.sh` | Git menu, `gitlaunch` | Return the checkout to the base branch after a PR-branch push |
+| `mq-palette-preview.py` | `mqlaunch palette` | Render the palette preview; runs no commands |
+| `rotate-openai-key.sh` | System menu, Maintenance | Replace the OpenAI key in Keychain, with verification and rollback |
+| `start-vscode-mq.sh` | Main menu, `v` | Start VS Code with the OpenAI key from Keychain |
+
+#### Setup and maintenance
+
+| Script | Used by | Description |
+| --- | --- | --- |
+| `generate-help-list.py` | Run directly | Write the `mqlaunch help` list from the command registry; `--check` only compares |
+| `generate-wiki-command-ref.sh` | `release.sh --publish-wiki` | Generate the wiki Command-Reference page |
+| `install-godmode.sh` | Run directly | Install the shared `/godmode` prompt for Codex and Claude |
+| `inventory-command-surfaces.py` | `scripts/check-runtime-authority.sh` | List how each menu action reaches a command |
+| `validate-command-registry.py` | `tests/command-registry-smoke.sh` | Check the command registry against the dispatcher |
+
+#### Checks
+
+| Script | Used by | Description |
+| --- | --- | --- |
+| `install-smoke.sh` | Tools menu | Check that the `mqlaunch` installation is in place |
+| `lint.sh` | `test-all.sh`, CI | ShellCheck gate |
+| `normalize-performance-screen.py` | `tests/performance-screens-golden-smoke.sh` | Mask changing values in Performance screens |
+| `shellcheck-report.sh` | Run directly | Show what a stricter ShellCheck level would report |
+
+#### Not wired to a command or menu
+
+| Script | Used by | Description |
+| --- | --- | --- |
+| `b2tui.py` | Run directly | Standalone B2 prompt interface; `mqlaunch b2tui` runs `mqlaunch/b2_tui` instead |
+| `mq-mcp-review.py` | Run directly | Send selected scripts through the mq-mcp review engine; changes no files |
+| `mq-prompt-preview.sh` | Run directly | Preview a terminal prompt header |
+| `watch.sh` | Run directly | Refresh `scan.sh` continuously |
 
 ---
 
