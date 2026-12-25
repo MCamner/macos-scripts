@@ -54,26 +54,11 @@ UNKNOWN_SUBCOMMAND = {"reject", "forward"}
 #                    and owns nothing but the invocation
 LOCAL_ROLES = {"terminal-ux", "host-operation", "thin-entrypoint"}
 
-# The one command that cannot honestly carry any of the three, with the reason
-# and the removal condition beside it rather than in someone's memory.
-#
-# `srm` is not a launcher at all below its first four verbs. `cochange`,
-# `review-status`, `promote-from-review` and `resolve-supersede` delegate to
-# `mq-agent memory-*`, which is a real thin entrypoint. Everything else falls
-# through to tools/scripts/srm.sh, 156 lines that build a system prompt and call
-# https://api.openai.com/v1/responses directly with file_search against a
-# hardcoded vector store. That is semantic memory cognition in shell: memory
-# belongs to mqobsidian and orchestration to mq-agent, and ROADMAP.md lists
-# "do not implement memory promotion in shell" as a v2.0.0 non-goal.
-#
-# Classifying it `thin-entrypoint` would record the breach in the registry as
-# approved, which is the opposite of what this gate is for.
-#
-# REMOVE THIS ENTRY when `srm ask|search|inspect` and the fall-through have been
-# moved to their owning repo or retired. `srm` then classifies normally and
-# LOCAL_ROLE_EXEMPT goes back to being empty. The list must never grow: a second
-# unclassifiable command is a second breach, and the answer is to fix it rather
-# than to name it here.
+# Local commands excused from declaring a role. Empty, and it must stay empty:
+# tests/command-registry-smoke.sh fails otherwise. An unclassifiable local
+# command is a breach of the boundary above, and the answer is to fix the
+# command rather than to name it here. `srm` was the one exemption until its
+# local OpenAI path was retired; mq-agent owns it now.
 LOCAL_ROLE_EXEMPT: set[str] = set()
 
 # A deprecated alias still dispatches — that is the point of deprecating rather
