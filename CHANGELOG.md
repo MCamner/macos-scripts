@@ -31,6 +31,10 @@ All notable changes to this project will be documented in this file.
   header, Dashboard 2.0 and CLI/JSON output are unchanged. See
   `docs/MONGO_MENU_PILOT.md`.
 
+* Skill `verifier-mq-terminal` for Codex and Claude Code: verifies a terminal
+  change by running mqlaunch, its menus or Dashboard 2.0 in an isolated tmux
+  session. Includes a fixture script with launchd jobs that are not real.
+
 ### Changed
 
 * The command palette previews description, command, menu path and declared

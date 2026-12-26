@@ -1,0 +1,4 @@
+interface:
+  display_name: "Verify MQ Terminal"
+  short_description: "Run terminal changes and capture evidence"
+  default_prompt: "Use $verifier-mq-terminal to verify my current macos-scripts change by running it, and report what the screen showed."
