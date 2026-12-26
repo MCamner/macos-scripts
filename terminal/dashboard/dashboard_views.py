@@ -113,8 +113,9 @@ def text_of(line: list) -> str:
 
 
 class Col:
-    def __init__(self, title: str, width: int, priority: int = 0):
+    def __init__(self, title: str, width: int, priority: int = 0, whole_items: bool = False):
         self.title, self.width, self.priority = title, width, priority
+        self.whole_items = whole_items  # shorten a comma list between items, never inside one
 
 
 class View:
@@ -144,6 +145,8 @@ def format_row(cols: list, cells: list, width: int) -> list:
         text, kind = cells[i] if isinstance(cells[i], tuple) else (str(cells[i]), "normal")
         w = width - used if n == len(keep) - 1 else cols[i].width
         cell = text[:max(0, w)]
+        if cols[i].whole_items and "," in cell[:-1] and len(text) > w:
+            cell = cell[:-1].rpartition(",")[0] + ",…"
         line.append((cell.ljust(w) if n < len(keep) - 1 else cell, kind))
         if n < len(keep) - 1:
             line.append((" ", "normal"))
@@ -1487,7 +1490,7 @@ def schedule_text(job: dict) -> str:
 
 
 def _auto_rows(data):
-    cols = [Col("Job", 26), Col("Schedule", 18, 1), Col("State", 12), Col("Last exit", 14), Col("Next run", 12, 2)]
+    cols = [Col("Job", 26), Col("Schedule", 18, 1, whole_items=True), Col("State", 12), Col("Last exit", 14), Col("Next run", 12, 2)]
     rows = []
     for j in get(data, "jobs") or []:
         value = j.get("last_exit")
