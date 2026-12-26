@@ -558,6 +558,24 @@ class Formatting(unittest.TestCase):
                 self.assertEqual(views.schedule_text({"calendar": calendar}), "see plist")
                 self.assertEqual(views.next_run(calendar), "see plist")
 
+    def test_long_schedule_drops_whole_times_in_the_table(self):
+        at = lambda *hours: [{"Hour": h, "Minute": 0} for h in hours]
+        for calendar, expected in ((at(8, 20), "daily 08:00,20:00"),
+                                   (at(8, 12, 20), "daily 08:00,…"),
+                                   ([{"Hour": 8, "Minute": 0}, {"Minute": 30}], "calendar 08:00,…"),
+                                   ([{"Minute": m} for m in (0, 15, 30, 45)], "hourly *:00,*:15,…")):
+            with self.subTest(expected=expected):
+                data = fixture()
+                data["jobs"]["data"][0]["calendar"] = calendar
+                cols, rows = views._auto_rows(data)
+                full = views.schedule_text(rows[0][1])
+                self.assertEqual(views.format_row(cols, rows[0][0], 100)[2][0], expected.ljust(cols[1].width))
+                self.assertTrue(views.text_of(views._job_detail(rows[0][1])[0]).endswith(full))
+                # The filter must still find a time the table has no room for.
+                last = full.rpartition(",")[2]
+                view = views.View([], cols, rows[:1], views._job_detail)
+                self.assertEqual(len(dashboard.filtered_rows(view, last)), 1)
+
     def test_hourly_next_run_rolls_over(self):
         self.assertEqual(views.next_run({"Minute": 15}, datetime(2026, 12, 31, 23, 30)), "01-01 00:15")
 
