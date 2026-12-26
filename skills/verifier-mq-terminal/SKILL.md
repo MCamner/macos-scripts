@@ -99,7 +99,9 @@ Do at least one probe next to the change, not only the expected path:
 * **Filter:** `/`, a text, Enter. Search for a value the table has shortened.
 * **Input:** an unknown key, Esc, Ctrl-C, quick repeated arrows.
 * **Data:** missing, invalid and very long values.
-* **Colour:** capture with `-e`, and run once with `NO_COLOR=1`.
+* **Colour:** agent shells may set `NO_COLOR=1`, and tmux passes it on. Start the
+  program with `env -u NO_COLOR` and capture with `-e`. Then run once with
+  `NO_COLOR=1`; that capture should have no colour codes.
 
 Moving the selection is safe. Enter can run an action. Never confirm one that
 deletes, kills, rotates keys, publishes, sleeps the display or calls a paid API.
