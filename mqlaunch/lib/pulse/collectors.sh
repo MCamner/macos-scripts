@@ -364,12 +364,15 @@ print(f"CLEAN\t{len(clean)}\t{len(repos)}\t")
   done <<< "$rows"
 }
 
-# MQ STACK — whether each repo in the stack is present and what mq-agent says
-# about it.
+# MQ STACK — whether each repo in the stack is present and whether mq-agent
+# could verify the commit checked out in it.
 #
 # `mq-agent stack status --json` is the canonical stack truth, and mqlaunch
 # delegates to it rather than deriving a second one. When mq-agent is not
 # installed the whole area is UNAVAILABLE — one item, not five guesses.
+#
+# It reads `mq.stack-status.v2` and nothing else: another schema is a gap, not a
+# pass. The mapping is stated in docs/PULSE_CONTRACT.md.
 pulse_collect_stack() {
   local agent_home="${MQ_AGENT_BIN:-$HOME/mq-agent}"
   local started ended
@@ -404,28 +407,49 @@ pulse_collect_stack() {
 import json, sys
 
 try:
-    repos = json.load(sys.stdin)
+    document = json.load(sys.stdin)
 except json.JSONDecodeError:
+    document = None
+
+known = isinstance(document, dict) and document.get("schema") == "mq.stack-status.v2"
+repos = document.get("repos") if known else None
+if not isinstance(repos, list) or not repos or not all(isinstance(r, dict) for r in repos):
     print("PARSE")
     raise SystemExit(0)
 
-if not isinstance(repos, list):
-    print("PARSE")
-    raise SystemExit(0)
-
-present = []
+verified = 0
 for repo in repos:
     name = repo.get("name", "?")
     if not repo.get("exists", False):
-        print(f"UNAVAILABLE\t{name}\tnot present locally\t")
+        print(f"UNAVAILABLE\t{name}\tnot present locally")
         continue
-    action = (repo.get("next_action") or "").strip()
-    if action:
-        print(f"WARN\t{name}\t{action}\t")
-        continue
-    present.append(name)
 
-print(f"PRESENT\t{len(present)}\t{len(repos)}\t")
+    evidence = repo.get("verification") or {}
+    status = evidence.get("status")
+    reason = " ".join(str(evidence.get("reason") or "no reason given").split())
+    code, _, detail = reason.partition(": ")
+    words = code.replace("-", " ")
+
+    if status == "VERIFIED":
+        verified += 1
+    elif status == "FAIL":
+        print(f"FAIL\t{name}\t{words}: {detail}" if detail else f"FAIL\t{name}\t{words}")
+    elif status == "STALE":
+        print(f"WARN\t{name}\t{words}")
+    elif status == "UNVERIFIED" and reason == "working-tree-dirty":
+        # REPOSITORIES keys on the checkout name, which is the GitHub repo name;
+        # mq-agent calls macos-scripts "mqlaunch".
+        checkout = repo.get("github_repo") or name
+        print(f"WARN\t{name}\t{words}\t{reason}\tworktree:{checkout}")
+    elif status == "UNVERIFIED":
+        # The missing checks can be a long list: count here, names as evidence.
+        done, needed = evidence.get("verified_count", "?"), evidence.get("required_count", "?")
+        print(f"UNAVAILABLE\t{name}\t{words} ({done} of {needed} checks)\t{reason}")
+    else:
+        print(f"UNAVAILABLE\t{name}\tunknown verification status {status}")
+
+if verified:
+    print(f"VERIFIED\t{verified}\t{len(repos)}")
 '
 )"
 
@@ -437,16 +461,19 @@ print(f"PRESENT\t{len(present)}\t{len(repos)}\t")
     return 0
   fi
 
-  local state subject summary rest
-  while IFS=$'\t' read -r state subject summary rest; do
+  local state subject summary evidence dedupe
+  local -a extra
+  while IFS=$'\t' read -r state subject summary evidence dedupe; do
     [[ -z "$state" ]] && continue
-    if [[ "$state" == "PRESENT" ]]; then
+    if [[ "$state" == "VERIFIED" ]]; then
       pulse_item_add stack stack PASS "MQ stack" \
-        "$subject of $summary repos present, none flagged" \
+        "$subject of $summary repos verified" \
         duration_ms="$((ended - started))"
       continue
     fi
-    pulse_item_add stack stack "$state" "$subject" "$summary" \
-      next_command="mqlaunch stack"
+    extra=(next_command="mqlaunch stack")
+    [[ -n "$evidence" ]] && extra+=(evidence="$evidence")
+    [[ -n "$dedupe" ]] && extra+=(dedupe_key="$dedupe")
+    pulse_item_add stack stack "$state" "$subject" "$summary" "${extra[@]}"
   done <<< "$rows"
 }

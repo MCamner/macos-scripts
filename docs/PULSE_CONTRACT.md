@@ -169,6 +169,21 @@ a signal rather than reporting one — the exact thing this contract forbids. A
 failing gate names itself, and a gate that is not installed reports
 `UNAVAILABLE`, because a check that is not there is not a check that passed.
 
+### Stack verification
+
+`MQ STACK` reads mq-agent's `mq.stack-status.v2` document, which says whether
+the exact commit checked out in each repo has passed its required checks:
+
+| mq-agent reports | Pulse reports |
+| --- | --- |
+| `VERIFIED` | counted in one `PASS` item |
+| `FAIL` | `FAIL`, naming the failed checks |
+| `STALE` | `WARN`, green evidence older than mq-agent's window |
+| `UNVERIFIED`, working tree dirty | `WARN` |
+| `UNVERIFIED`, any other reason | `UNAVAILABLE`, because the evidence is missing |
+| repo not present | `UNAVAILABLE` |
+| another status or another schema | `UNAVAILABLE` |
+
 ### The review queue
 
 `MEMORY` reads the held/review queues from `mq-agent memory review-status
