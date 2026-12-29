@@ -202,7 +202,7 @@ print(f"stack truth {state}{suffix}")
   } <<< "$truth"
 
   local -a truth_extra=(duration_ms="$truth_ms")
-  [[ "$truth_status" != "PASS" ]] && truth_extra+=(next_command="mqlaunch obsidian status")
+  [[ "$truth_status" != "PASS" ]] && truth_extra+=(next_command="mqlaunch stack truth-export")
   pulse_item_add memory memory "$truth_status" "Stack truth" "$truth_summary" "${truth_extra[@]}"
 }
 

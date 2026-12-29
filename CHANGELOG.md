@@ -78,6 +78,10 @@ All notable changes to this project will be documented in this file.
   not readable". Verified repos are now counted, and failed, stale, dirty and
   unverified ones are listed with mq-agent's reason.
 
+* `mqlaunch pulse` suggests `mqlaunch stack truth-export` when the stack-truth
+  note is old. It suggested `mqlaunch obsidian status`, which checks the vault
+  views and does not write a new note.
+
 * Ctrl-C in the optional panel layout works while the menu is being drawn. It
   could stay pending until the next key press.
 
