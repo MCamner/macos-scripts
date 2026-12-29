@@ -98,6 +98,11 @@ summary="$(pulse_item_field "${PULSE_ITEMS[0]}" summary)"
 aging="$(pulse_item_field "${PULSE_ITEMS[2]}" summary)"
 [[ "$aging" == "stack truth stale, 31 days old" ]] || {
   echo "FAIL: aging summary was '$aging'" >&2; exit 1; }
+# The command has to be the one that writes a new note, or following it leaves
+# the warning in place.
+command="$(pulse_item_field "${PULSE_ITEMS[2]}" next_command)"
+[[ "$command" == "mqlaunch stack truth-export" ]] || {
+  echo "FAIL: stale stack truth suggested '$command'" >&2; exit 1; }
 
 write_agent <<'EOF'
 #!/bin/sh
