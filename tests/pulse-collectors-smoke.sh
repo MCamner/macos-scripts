@@ -268,24 +268,75 @@ echo "[9/11] the stack collector delegates, and says so when it cannot"
 # With mq-agent present, the delegate is stubbed through `uv` on PATH.
 agent_home="$run_dir/mq-agent"
 mkdir -p "$agent_home" "$run_dir/bin"
+# It answers in mq.stack-status.v2, the document mq-agent publishes.
 cat > "$run_dir/bin/uv" <<'EOF'
 #!/bin/sh
-cat <<'JSON'
-[{"name":"mq-agent","exists":true,"next_action":""},
- {"name":"mq-mcp","exists":true,"next_action":"mq-agent stack release --repo mq-mcp"},
- {"name":"mqobsidian","exists":false,"next_action":""}]
-JSON
+cat "$STACK_DOCUMENT"
 EOF
 chmod +x "$run_dir/bin/uv"
+export STACK_DOCUMENT="$run_dir/stack-status.json"
+cat > "$STACK_DOCUMENT" <<'JSON'
+{"schema":"mq.stack-status.v2","overall":"FAIL","repos":[
+ {"name":"green","exists":true,"dirty":false,"verification":{"status":"VERIFIED",
+  "verified_count":3,"required_count":3,"reason":"all-required-checks-passed"}},
+ {"name":"red","exists":true,"dirty":false,"verification":{"status":"FAIL",
+  "verified_count":2,"required_count":3,"reason":"required-check-failed: Python tests"}},
+ {"name":"old","exists":true,"dirty":false,"verification":{"status":"STALE",
+  "verified_count":3,"required_count":3,"reason":"evidence-older-than-86400s"}},
+ {"name":"edited","github_repo":"edited-repo","exists":true,"dirty":true,"verification":{"status":"UNVERIFIED",
+  "verified_count":3,"required_count":3,"reason":"working-tree-dirty"}},
+ {"name":"unchecked","exists":true,"dirty":false,"verification":{"status":"UNVERIFIED",
+  "verified_count":0,"required_count":2,
+  "reason":"required-check-evidence-incomplete: parity, markdownlint"}},
+ {"name":"absent","exists":false,"dirty":null,"verification":{"status":"UNVERIFIED",
+  "verified_count":0,"required_count":2,"reason":"repo-not-present"}},
+ {"name":"novel","exists":true,"dirty":false,"verification":{"status":"SOMETHING_NEW",
+  "verified_count":2,"required_count":2,"reason":"unheard-of"}}]}
+JSON
 ( BASE_DIR="$stub_root"; export MQ_AGENT_BIN="$agent_home"; PATH="$run_dir/bin:$PATH"
   pulse_items_reset; pulse_collect_stack
-  states="$(pulse_items_states | tr '\n' ' ')"
-  [[ "$states" == "WARN UNAVAILABLE PASS " ]] || {
-    echo "FAIL: stack states were '$states'" >&2; exit 1; }
-  action="$(pulse_item_field "${PULSE_ITEMS[0]}" summary)"
-  [[ "$action" == "mq-agent stack release --repo mq-mcp" ]] || {
-    echo "FAIL: next_action not carried: '$action'" >&2; exit 1; }
+  actual=""
+  for record in "${PULSE_ITEMS[@]}"; do
+    actual+="$(pulse_item_field "$record" status)|$(pulse_item_field "$record" subject)|$(pulse_item_field "$record" summary)"$'\n'
+  done
+  expected="FAIL|red|required check failed: Python tests
+WARN|old|evidence older than 86400s
+WARN|edited|working tree dirty
+UNAVAILABLE|unchecked|required check evidence incomplete (0 of 2 checks)
+UNAVAILABLE|absent|not present locally
+UNAVAILABLE|novel|unknown verification status SOMETHING_NEW
+PASS|MQ stack|1 of 7 repos verified
+"
+  [[ "$actual" == "$expected" ]] || {
+    echo "FAIL: stack items were:" >&2; printf '%s' "$actual" >&2; exit 1; }
+  # The list of missing checks can be long, so it is evidence, not summary.
+  evidence="$(pulse_item_field "${PULSE_ITEMS[3]}" evidence)"
+  [[ "$evidence" == "required-check-evidence-incomplete: parity, markdownlint" ]] || {
+    echo "FAIL: reason not carried as evidence: '$evidence'" >&2; exit 1; }
+  # REPOSITORIES sees the same dirty worktree; attention must raise it once.
+  # It names repos by checkout, and mq-agent calls macos-scripts "mqlaunch".
+  key="$(pulse_item_field "${PULSE_ITEMS[2]}" dedupe_key)"
+  [[ "$key" == "worktree:edited-repo" ]] || {
+    echo "FAIL: dirty worktree dedupe key was '$key'" >&2; exit 1; }
+  [[ "${PULSE_ITEMS[0]}" != *"dedupe_key="* && "${PULSE_ITEMS[0]}" != *"evidence="* ]] || {
+    echo "FAIL: empty optional fields were recorded" >&2; exit 1; }
 )
+
+# Nothing verified is not a pass, and a shape this repo does not know is a gap.
+for document in \
+  '{"schema":"mq.stack-status.v2","repos":[]}' \
+  '{"schema":"mq.stack-status.v3","repos":[{"name":"mq-agent","exists":true}]}' \
+  '{"schema":"mq.stack-status.v2","repos":["mq-agent"]}' \
+  '[{"name":"mq-agent","exists":true,"next_action":""}]' \
+  'not json'; do
+  printf '%s\n' "$document" > "$STACK_DOCUMENT"
+  ( BASE_DIR="$stub_root"; export MQ_AGENT_BIN="$agent_home"; PATH="$run_dir/bin:$PATH"
+    pulse_items_reset; pulse_collect_stack
+    states="$(pulse_items_states | tr '\n' ' ')"
+    [[ "$states" == "UNAVAILABLE " ]] || {
+      echo "FAIL: '$document' gave '$states'" >&2; exit 1; }
+  )
+done
 echo "  ok: absent mq-agent is one UNAVAILABLE item; present, its verdict is mapped"
 
 echo "[10/11] the entrypoint honours --no-stack, and its exit code is the verdict"
